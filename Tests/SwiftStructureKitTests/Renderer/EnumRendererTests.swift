@@ -216,7 +216,7 @@ import SwiftStructureKitTestSupport
 			AssociatedValueEnumCaseDescriptor(
 				"success",
 				associatedValues: [
-					EnumCaseAssociatedValueDescriptor(type: .data),
+					EnumCaseAssociatedValueDescriptor(type: .Foundation.data),
 					EnumCaseAssociatedValueDescriptor(type: .string, defaultValue: .literal(.string(""))),
 				],
 			)

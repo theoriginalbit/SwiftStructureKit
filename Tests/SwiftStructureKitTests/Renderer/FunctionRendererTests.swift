@@ -315,7 +315,7 @@ import SwiftStructureKitTestSupport
 			comment: "Performs process.",
 			kind: .function("process"),
 			parameters: [
-				.init("input", type: .data, comment: "The input data to process.")
+				.init("input", type: .Foundation.data, comment: "The input data to process.")
 			]
 		)
 		let output = RenderTest.render { writer in

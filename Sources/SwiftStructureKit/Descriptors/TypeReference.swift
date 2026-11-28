@@ -220,6 +220,11 @@ public extension TypeReference {
 		.identifier("Equatable")
 	}
 
+	/// A type reference to `Hashable`.
+	static var hashable: Self {
+		.identifier("Hashable")
+	}
+
 	/// A type reference to `Void`.
 	static var void: Self {
 		// hello reader, did you know that Void is declared as a
@@ -243,23 +248,32 @@ public extension TypeReference {
 // MARK: Foundation types
 
 public extension TypeReference {
+	enum Foundation {}
+}
+
+public extension TypeReference.Foundation {
+	/// A type reference to `LocalizedError`.
+	static var localizedError: TypeReference {
+		.identifier("LocalizedError")
+	}
+
 	/// A type reference to `Data`.
-	static var data: Self {
+	static var data: TypeReference {
 		.identifier("Data")
 	}
 
 	/// A type reference to `Date`.
-	static var date: Self {
+	static var date: TypeReference {
 		.identifier("Date")
 	}
 
 	/// A type reference to `URL`.
-	static var url: Self {
+	static var url: TypeReference {
 		.identifier("URL")
 	}
 
 	/// A type reference to `TimeInterval`.
-	static var timeInterval: Self {
+	static var timeInterval: TypeReference {
 		.identifier("TimeInterval")
 	}
 }
