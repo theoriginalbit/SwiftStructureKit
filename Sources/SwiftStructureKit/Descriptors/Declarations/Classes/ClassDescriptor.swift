@@ -101,6 +101,74 @@ public struct ClassDescriptor: Sendable {
 		self.conformances = conformances
 		self.members = members()
 	}
+
+	/// Creates a class descriptor.
+	///
+	/// - Parameters:
+	///   - identifier: The name of the class.
+	///   - comment: An optional documentation comment for the class.
+	///   - accessModifier: An optional access level modifier for the class.
+	///   - attributes: The attributes applied to the class.
+	///   - isFinal: Whether the class should have the `final` keyword attached.
+	///   - genericParameters: The generic parameters associated with the class.
+	///   - genericRequirements: The generic `where` requirements declared by the class.
+	///   - conformances: The types or protocols the class conforms to.
+	///   - members: The member declarations contained within the class.
+	public init(
+		_ identifier: String,
+		comment: DocCommentDescriptor? = nil,
+		accessModifier: AccessModifierDescriptor,
+		attributes: [AttributeDescriptor] = [],
+		isFinal: Bool = false,
+		genericParameters: [GenericParameterDescriptor] = [],
+		genericRequirements: [TypeConstraintDescriptor] = [],
+		conformances: [TypeReference] = [],
+		members: [DeclarationDescriptor] = [],
+	) {
+		self.comment = comment
+		self.accessModifier = .base(accessModifier)
+		self.attributes = attributes
+		self.isFinal = isFinal
+		self.identifier = identifier
+		self.genericParameters = genericParameters
+		self.genericRequirements = genericRequirements
+		self.conformances = conformances
+		self.members = members
+	}
+
+	/// Creates a class descriptor using a result builder to define its members.
+	///
+	/// - Parameters:
+	///   - identifier: The name of the class.
+	///   - comment: An optional documentation comment for the class.
+	///   - accessModifier: An optional access level modifier for the class.
+	///   - attributes: The attributes applied to the class.
+	///   - isFinal: Whether the class should have the `final` keyword attached.
+	///   - genericParameters: The generic parameters associated with the class.
+	///   - genericRequirements: The generic `where` requirements declared by the class.
+	///   - conformances: The types or protocols the class conforms to.
+	///   - members: A result builder closure producing the class's member declarations.
+	public init(
+		_ identifier: String,
+		comment: DocCommentDescriptor? = nil,
+		accessModifier: AccessModifierDescriptor,
+		attributes: [AttributeDescriptor] = [],
+		isFinal: Bool = false,
+		genericParameters: [GenericParameterDescriptor] = [],
+		genericRequirements: [TypeConstraintDescriptor] = [],
+		conformances: [TypeReference] = [],
+		@DeclarationBuilder members: () -> [DeclarationDescriptor],
+	) {
+		self.comment = comment
+		self.accessModifier = .base(accessModifier)
+		self.attributes = attributes
+		self.isFinal = isFinal
+		self.identifier = identifier
+		self.genericParameters = genericParameters
+		self.genericRequirements = genericRequirements
+		self.conformances = conformances
+		self.members = members()
+	}
 }
 
 public extension ArrayBuilder<DeclarationDescriptor> {
