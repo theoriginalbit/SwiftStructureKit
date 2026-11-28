@@ -114,9 +114,9 @@ import SwiftStructureKitTestSupport
 		([.init("Sendable")], EffectSpecifiers<ThrowingSpecifier>.none, "@Sendable (Int) -> Void"),
 		([.mainActor, .init("Sendable")], EffectSpecifiers<ThrowingSpecifier>.none, "@MainActor @Sendable (Int) -> Void"),
 		([.init("Sendable")], .async, "@Sendable (Int) async -> Void"),
-		([.init("Sendable")], .throws, "@Sendable (Int) throws -> Void"),
+		([.init("Sendable")], .throws, "@Sendable (Int) throws(any Error) -> Void"),
 		([.init("Sendable")], .throws(.identifier("ReadError")), "@Sendable (Int) throws(ReadError) -> Void"),
-		([.init("Sendable")], EffectSpecifiers<ThrowingSpecifier>(isAsync: true, throwingSpecifier: .throws), "@Sendable (Int) async throws -> Void"),
+		([.init("Sendable")], EffectSpecifiers<ThrowingSpecifier>(isAsync: true, throwingSpecifier: .throws), "@Sendable (Int) async throws(any Error) -> Void"),
 	] as [([AttributeDescriptor], EffectSpecifiers<ThrowingSpecifier>, String)])
 	func renderClosure(
 		attributes: [AttributeDescriptor],

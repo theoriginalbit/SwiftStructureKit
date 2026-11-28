@@ -147,7 +147,7 @@ import SwiftStructureKitTestSupport
 			FunctionRenderer.renderSignature(signature, to: &writer)
 		}
 		let expected = """
-		func perform(value: inout SomeObj, completion: @MainActor @Sendable @escaping (Int) async throws -> Void)
+		func perform(value: inout SomeObj, completion: @MainActor @Sendable @escaping (Int) async throws(any Error) -> Void)
 
 		"""
 		expectRendered(output, equals: expected)
@@ -164,7 +164,7 @@ import SwiftStructureKitTestSupport
 			FunctionRenderer.renderSignature(signature, to: &writer)
 		}
 		let expected = """
-		func fetchData() async throws
+		func fetchData() async throws(any Error)
 		
 		"""
 		expectRendered(output, equals: expected)

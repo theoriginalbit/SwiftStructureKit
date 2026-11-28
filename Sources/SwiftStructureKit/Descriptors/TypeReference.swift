@@ -110,6 +110,11 @@ public extension ArrayBuilder<TupleElementDescriptor> {
 // MARK: Built-in types
 
 public extension TypeReference {
+	/// A type reference to `Error`.
+	static var error: Self {
+		.identifier("Error")
+	}
+
 	/// A type reference to `String`.
 	static var string: Self {
 		.identifier("String")

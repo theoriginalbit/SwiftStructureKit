@@ -6,23 +6,31 @@ public protocol ThrowingSpecifierDescriptor: Hashable, Sendable {}
 
 /// The throwing behavior available to closures and property getters.
 public enum ThrowingSpecifier: ThrowingSpecifierDescriptor {
-	/// Can throw an error (`throws`).
-	case `throws`
-
 	/// Throws a specific error type (`throws(MyError)`).
 	case typed(TypeReference)
 }
 
+public extension ThrowingSpecifier {
+	/// Can throw an error (`throws`).
+	static var `throws`: Self {
+		.typed(.any(.error))
+	}
+}
+
 /// The throwing behavior available to function declarations.
 public enum FunctionThrowingSpecifier: ThrowingSpecifierDescriptor {
-	/// A function that can throw an error (`throws`).
-	case `throws`
-
 	/// A function that rethrows errors thrown by its closure parameters (`rethrows`).
 	case `rethrows`
 
 	/// A function that throws a specific error type (`throws(MyError)`).
 	case typed(TypeReference)
+}
+
+public extension FunctionThrowingSpecifier {
+	/// A function that can throw an error (`throws`).
+	static var `throws`: Self {
+		.typed(.any(.error))
+	}
 }
 
 /// The asynchronous and throwing behavior of a declaration or type.

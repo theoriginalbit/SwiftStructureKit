@@ -112,8 +112,6 @@ enum CodeRenderingSupport {
 
 	static func renderedThrowingSpecifier(_ specifier: ThrowingSpecifier) -> String {
 		switch specifier {
-		case .throws:
-			return "throws"
 		case let .typed(type):
 			return TokenWriter.render { writer in
 				writer.write("throws")
@@ -126,8 +124,6 @@ enum CodeRenderingSupport {
 
 	static func renderedThrowingSpecifier(_ specifier: FunctionThrowingSpecifier) -> String {
 		switch specifier {
-		case .throws:
-			return renderedThrowingSpecifier(ThrowingSpecifier.throws)
 		case .rethrows:
 			return "rethrows"
 		case let .typed(type):

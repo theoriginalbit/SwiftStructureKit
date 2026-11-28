@@ -265,7 +265,7 @@ import SwiftStructureKitTestSupport
 
 		expectRendered(output, equals: """
 			var value: String {
-			    get async throws {}
+			    get async throws(any Error) {}
 			}
 
 			""")

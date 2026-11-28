@@ -40,4 +40,11 @@ import Testing
 	]) func nonemptyClosureAndPropertyEffects(effects: EffectSpecifiers<ThrowingSpecifier>) {
 		#expect(effects.hasEffects == true)
 	}
+
+	@Test func throwsRendersAsAnyErrorTypedThrows() {
+		let output = CodeRenderingSupport.renderedThrowingSpecifier(ThrowingSpecifier.throws)
+		let fnOutput = CodeRenderingSupport.renderedThrowingSpecifier(FunctionThrowingSpecifier.throws)
+		#expect(output == "throws(any Error)")
+		#expect(fnOutput == "throws(any Error)")
+	}
 }
