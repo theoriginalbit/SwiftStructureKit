@@ -30,6 +30,35 @@ enum CommentRenderer {
         }
     }
 
+    static func renderDocComment(
+        _ comment: DocCommentDescriptor?,
+        with parameters: ParametersList,
+        to writer: inout CodeWriter,
+    ) {
+        guard let comment else { return }
+        CommentRenderer.render(comment, to: &writer)
+
+        // As long as one parameter has a comment, the parameters comment list will be generated
+        guard parameters.contains(where: { $0.comment != nil }) else { return }
+
+        writer.writeLine("///")
+        if parameters.count == 1, let param = parameters.first, let comment = param.comment {
+            writer.writeLine("- Parameter \(SwiftIdentifier.sanitized(param.identifier, position: .documentation)): \(comment.value)", prefix: "/// ")
+        } else {
+            writer.writeLine("/// - Parameters:")
+            for param in parameters {
+                // The parameter will get rendered into the list, whether it has a comment or not, to guarantee
+                // valid DocC is generated.
+                let name = SwiftIdentifier.sanitized(param.identifier, position: .documentation)
+                if let comment = param.comment?.value, !comment.isEmpty {
+                    writer.writeLine("- \(name): \(comment)", prefix: "///   ")
+                } else {
+                    writer.writeLine("- \(name):", prefix: "///   ")
+                }
+            }
+        }
+    }
+
     private static func escapingNewlines(in value: String) -> String {
         guard value.contains(where: \.isNewline) else { return value }
 

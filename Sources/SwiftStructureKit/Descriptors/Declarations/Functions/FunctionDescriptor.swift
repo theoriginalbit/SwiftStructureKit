@@ -63,49 +63,6 @@ public struct FunctionDescriptor: Sendable {
 }
 
 public extension FunctionDescriptor {
-    /// Creates a member descriptor for an initializer.
-    ///
-    /// - Parameters:
-    ///   - comment: An optional documentation comment for the initializer.
-    ///   - accessModifier: An optional access modifier (e.g. `public`, `private`) for the initializer.
-    ///   - attributes: Attributes applied to the initializer.
-    ///   - failable: Whether the initializer is failable (i.e. `init?`).
-    ///   - parameters: The list of parameters the initializer accepts. Defaults to an empty list.
-    ///   - genericParameters: The generic parameters declared by the initializer.
-    ///   - genericRequirements: The generic `where` requirements declared by the initializer.
-    ///   - effects: Effect specifiers (e.g. `throws`, `async`) for the initializer.
-    ///   - body: A ``CodeBlockBuilder`` closure that produces the statements making up the initializer's body.
-    /// - Returns: A `.function` member descriptor configured as an initializer.
-    static func initializer(
-        comment: DocCommentDescriptor? = nil,
-        accessModifier: AccessModifierDescriptor? = nil,
-        attributes: [AttributeDescriptor] = [],
-        failable: Bool = false,
-        convenience: Bool = false,
-        parameters: ParametersList = [],
-        genericParameters: [GenericParameterDescriptor] = [],
-        genericRequirements: [TypeConstraintDescriptor] = [],
-        effects: EffectSpecifiers<FunctionThrowingSpecifier> = .none,
-        @CodeBlockBuilder body: () -> [StatementDescriptor] = { [] },
-    ) -> Self {
-        FunctionDescriptor(
-            signature: .init(
-                comment: comment,
-                accessModifier: accessModifier,
-                attributes: attributes,
-                kind: .initializer(
-                    failable: failable,
-                    convenience: convenience
-                ),
-                parameters: parameters,
-                genericParameters: genericParameters,
-                genericRequirements: genericRequirements,
-                effects: effects,
-            ),
-            body: body,
-        )
-    }
-
     /// Creates a member descriptor for a function.
     ///
     /// - Parameters:
@@ -155,43 +112,6 @@ public extension FunctionDescriptor {
 }
 
 public extension DeclarationDescriptor {
-    /// Creates a member descriptor for an initializer.
-    ///
-    /// - Parameters:
-    ///   - comment: An optional documentation comment for the initializer.
-    ///   - accessModifier: An optional access modifier (e.g. `public`, `private`) for the initializer.
-    ///   - attributes: Attributes applied to the initializer.
-    ///   - failable: Whether the initializer is failable (i.e. `init?`).
-    ///   - parameters: The list of parameters the initializer accepts. Defaults to an empty list.
-    ///   - genericParameters: The generic parameters declared by the initializer.
-    ///   - genericRequirements: The generic `where` requirements declared by the initializer.
-    ///   - effects: Effect specifiers (e.g. `throws`, `async`) for the initializer.
-    ///   - body: A ``CodeBlockBuilder`` closure that produces the statements making up the initializer's body.
-    /// - Returns: A `.function` member descriptor configured as an initializer.
-    static func initializer(
-        comment: DocCommentDescriptor? = nil,
-        accessModifier: AccessModifierDescriptor? = nil,
-        attributes: [AttributeDescriptor] = [],
-        failable: Bool = false,
-        parameters: ParametersList = [],
-        genericParameters: [GenericParameterDescriptor] = [],
-        genericRequirements: [TypeConstraintDescriptor] = [],
-        effects: EffectSpecifiers<FunctionThrowingSpecifier> = .none,
-        @CodeBlockBuilder body: () -> [StatementDescriptor] = { [] },
-    ) -> Self {
-        Self.function(FunctionDescriptor.initializer(
-            comment: comment,
-            accessModifier: accessModifier,
-            attributes: attributes,
-            failable: failable,
-            parameters: parameters,
-            genericParameters: genericParameters,
-            genericRequirements: genericRequirements,
-            effects: effects,
-            body: body,
-        ))
-    }
-
     /// Creates a member descriptor for a function.
     ///
     /// - Parameters:

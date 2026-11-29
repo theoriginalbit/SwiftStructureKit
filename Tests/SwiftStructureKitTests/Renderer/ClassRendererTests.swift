@@ -86,9 +86,8 @@ import SwiftStructureKitTestSupport
 	@Test("Render struct with members")
 	func renderStructWithMembers() {
 		let descriptor = ClassDescriptor("User") {
-			DeclarationDescriptor.initializer(
+			InitializerDescriptor(
 				accessModifier: .public,
-				failable: false,
 				parameters: [.init("id", type: .string)]
 			) {}
 			DeclarationDescriptor.function(

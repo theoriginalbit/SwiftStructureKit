@@ -85,7 +85,6 @@ import SwiftStructureKitTestSupport
 		let structDescriptor = StructDescriptor("User") {
 			DeclarationDescriptor.initializer(
 				accessModifier: .public,
-				failable: false,
 				parameters: [.init("id", type: .string)]
 			) {}
 			DeclarationDescriptor.function(
