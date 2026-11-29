@@ -132,6 +132,47 @@ public extension ArrayBuilder<DeclarationDescriptor> {
     }
 }
 
+public extension ClassDeclarationDescriptor {
+	/// Creates a member descriptor for a struct.
+	///
+	/// - Parameters:
+	///   - identifier: The name of the struct.
+	///   - comment: An optional documentation comment for the struct.
+	///   - accessModifier: An optional access level modifier for the struct.
+	///   - attributes: Attributes applied to the struct.
+	///   - genericParameters: The generic parameters associated with the struct.
+	///   - genericRequirements: The generic `where` requirements associated with the struct.
+	///   - conformances: The types or protocols the struct conforms to.
+	///   - members: A result builder closure producing the struct's member declarations.
+	static func `struct`(
+		_ identifier: String,
+		comment: DocCommentDescriptor? = nil,
+		accessModifier: AccessModifierDescriptor? = nil,
+		attributes: [AttributeDescriptor] = [],
+		genericParameters: [GenericParameterDescriptor] = [],
+		genericRequirements: [TypeConstraintDescriptor] = [],
+		conformances: [TypeReference] = [],
+		@DeclarationBuilder members: () -> [DeclarationDescriptor] = { [] },
+	) -> Self {
+		.struct(StructDescriptor(
+			identifier,
+			comment: comment,
+			accessModifier: accessModifier,
+			attributes: attributes,
+			genericParameters: genericParameters,
+			genericRequirements: genericRequirements,
+			conformances: conformances,
+			members: members
+		))
+	}
+}
+
+public extension ArrayBuilder<ClassDeclarationDescriptor> {
+	static func buildExpression(_ expression: StructDescriptor) -> [T] {
+		[.struct(expression)]
+	}
+}
+
 public extension TopLevelDeclarationDescriptor {
     /// Creates a member descriptor for a struct.
     ///

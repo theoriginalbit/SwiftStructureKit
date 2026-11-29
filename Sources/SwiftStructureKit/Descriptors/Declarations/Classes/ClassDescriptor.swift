@@ -32,7 +32,7 @@ public struct ClassDescriptor: Sendable {
     public let conformances: [TypeReference]
 
     /// The member declarations contained within the class.
-    public let members: [DeclarationDescriptor]
+    public let members: [ClassDeclarationDescriptor]
 
     /// Creates a class descriptor.
     ///
@@ -55,7 +55,7 @@ public struct ClassDescriptor: Sendable {
         genericParameters: [GenericParameterDescriptor] = [],
         genericRequirements: [TypeConstraintDescriptor] = [],
         conformances: [TypeReference] = [],
-        members: [DeclarationDescriptor] = [],
+        members: [ClassDeclarationDescriptor] = [],
     ) {
         self.comment = comment
         self.accessModifier = accessModifier
@@ -89,7 +89,7 @@ public struct ClassDescriptor: Sendable {
         genericParameters: [GenericParameterDescriptor] = [],
         genericRequirements: [TypeConstraintDescriptor] = [],
         conformances: [TypeReference] = [],
-        @DeclarationBuilder members: () -> [DeclarationDescriptor],
+        @ClassDeclarationBuilder members: () -> [ClassDeclarationDescriptor],
     ) {
         self.comment = comment
         self.accessModifier = accessModifier
@@ -123,10 +123,10 @@ public struct ClassDescriptor: Sendable {
         genericParameters: [GenericParameterDescriptor] = [],
         genericRequirements: [TypeConstraintDescriptor] = [],
         conformances: [TypeReference] = [],
-        members: [DeclarationDescriptor] = [],
+        members: [ClassDeclarationDescriptor] = [],
     ) {
         self.comment = comment
-        self.accessModifier = .base(accessModifier)
+        self.accessModifier = ClassAccessModifierDescriptor(from: accessModifier)
         self.attributes = attributes
         self.isFinal = isFinal
         self.identifier = identifier
@@ -157,10 +157,10 @@ public struct ClassDescriptor: Sendable {
         genericParameters: [GenericParameterDescriptor] = [],
         genericRequirements: [TypeConstraintDescriptor] = [],
         conformances: [TypeReference] = [],
-        @DeclarationBuilder members: () -> [DeclarationDescriptor],
+        @ClassDeclarationBuilder members: () -> [ClassDeclarationDescriptor],
     ) {
         self.comment = comment
-        self.accessModifier = .base(accessModifier)
+		self.accessModifier = ClassAccessModifierDescriptor(from: accessModifier)
         self.attributes = attributes
         self.isFinal = isFinal
         self.identifier = identifier
@@ -193,7 +193,7 @@ public extension DeclarationDescriptor {
         genericParameters: [GenericParameterDescriptor] = [],
         genericRequirements: [TypeConstraintDescriptor] = [],
         conformances: [TypeReference] = [],
-        @DeclarationBuilder members: () -> [DeclarationDescriptor] = { [] },
+        @ClassDeclarationBuilder members: () -> [ClassDeclarationDescriptor] = { [] },
     ) -> Self {
         .class(ClassDescriptor(
             identifier,
@@ -213,6 +213,50 @@ public extension ArrayBuilder<DeclarationDescriptor> {
     static func buildExpression(_ expression: ClassDescriptor) -> [T] {
         [.class(expression)]
     }
+}
+
+public extension ClassDeclarationDescriptor {
+	/// Creates a member descriptor for a class.
+	///
+	/// - Parameters:
+	///   - identifier: The name of the class.
+	///   - comment: An optional documentation comment for the class.
+	///   - accessModifier: An optional access level modifier for the class.
+	///   - attributes: Attributes applied to the class.
+	///   - isFinal: Whether the class should have the `final` keyword attached.
+	///   - genericParameters: The generic parameters associated with the class.
+	///   - genericRequirements: The generic `where` requirements associated with the class.
+	///   - conformances: The types or protocols the class conforms to.
+	///   - members: A result builder closure producing the class's member declarations.
+	static func `class`(
+		_ identifier: String,
+		comment: DocCommentDescriptor? = nil,
+		accessModifier: ClassAccessModifierDescriptor? = nil,
+		attributes: [AttributeDescriptor] = [],
+		isFinal: Bool = false,
+		genericParameters: [GenericParameterDescriptor] = [],
+		genericRequirements: [TypeConstraintDescriptor] = [],
+		conformances: [TypeReference] = [],
+		@ClassDeclarationBuilder members: () -> [ClassDeclarationDescriptor] = { [] },
+	) -> Self {
+		.class(ClassDescriptor(
+			identifier,
+			comment: comment,
+			accessModifier: accessModifier,
+			attributes: attributes,
+			isFinal: isFinal,
+			genericParameters: genericParameters,
+			genericRequirements: genericRequirements,
+			conformances: conformances,
+			members: members,
+		))
+	}
+}
+
+public extension ArrayBuilder<ClassDeclarationDescriptor> {
+	static func buildExpression(_ expression: ClassDescriptor) -> [T] {
+		[.class(expression)]
+	}
 }
 
 public extension TopLevelDeclarationDescriptor {
@@ -237,7 +281,7 @@ public extension TopLevelDeclarationDescriptor {
         genericParameters: [GenericParameterDescriptor] = [],
         genericRequirements: [TypeConstraintDescriptor] = [],
         conformances: [TypeReference] = [],
-        @DeclarationBuilder members: () -> [DeclarationDescriptor] = { [] },
+        @ClassDeclarationBuilder members: () -> [ClassDeclarationDescriptor] = { [] },
     ) -> Self {
         .class(ClassDescriptor(
             identifier,

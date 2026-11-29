@@ -48,6 +48,24 @@ public extension ArrayBuilder<DeclarationDescriptor> {
     }
 }
 
+public extension ClassDeclarationDescriptor {
+	/// Creates a mark-comment member.
+	///
+	/// - Parameters:
+	///   - value: The optional mark text.
+	///   - sectionBreak: Whether to render a section break after the text.
+	/// - Returns: A type member containing the mark comment.
+	static func mark(_ value: String?, sectionBreak: Bool = false) -> Self {
+		Self.mark(MarkCommentDescriptor(value, sectionBreak: sectionBreak))
+	}
+}
+
+public extension ArrayBuilder<ClassDeclarationDescriptor> {
+	static func buildExpression(_ expression: MarkCommentDescriptor) -> [T] {
+		[.mark(expression)]
+	}
+}
+
 public extension TopLevelDeclarationDescriptor {
     /// Creates a mark-comment member.
     ///

@@ -147,6 +147,47 @@ public extension ArrayBuilder<DeclarationDescriptor> {
     }
 }
 
+public extension ClassDeclarationDescriptor {
+	/// Creates a member descriptor for a protocol.
+	///
+	/// - Parameters:
+	///   - identifier: The name of the protocol.
+	///   - comment: An optional documentation comment for the protocol.
+	///   - accessModifier: An optional access level modifier for the protocol.
+	///   - attributes: Attributes applied to the protocol.
+	///   - genericParameters: The generic parameters associated with the protocol.
+	///   - genericRequirements: The generic `where` requirements associated with the protocol.
+	///   - conformances: The types or protocols the protocol inherits from.
+	///   - members: A result builder closure producing the protocol's member declarations.
+	static func `protocol`(
+		_ identifier: String,
+		comment: DocCommentDescriptor? = nil,
+		accessModifier: AccessModifierDescriptor? = nil,
+		attributes: [AttributeDescriptor] = [],
+		genericParameters: [GenericParameterDescriptor] = [],
+		genericRequirements: [TypeConstraintDescriptor] = [],
+		conformances: [TypeReference] = [],
+		@ProtocolMemberBuilder members: () -> [ProtocolMemberDescriptor] = { [] },
+	) -> Self {
+		.protocol(ProtocolDescriptor(
+			identifier,
+			comment: comment,
+			accessModifier: accessModifier,
+			attributes: attributes,
+			genericParameters: genericParameters,
+			genericRequirements: genericRequirements,
+			conformances: conformances,
+			members: members
+		))
+	}
+}
+
+public extension ArrayBuilder<ClassDeclarationDescriptor> {
+	static func buildExpression(_ expression: ProtocolDescriptor) -> [T] {
+		[.protocol(expression)]
+	}
+}
+
 public extension TopLevelDeclarationDescriptor {
     /// Creates a member descriptor for a protocol.
     ///

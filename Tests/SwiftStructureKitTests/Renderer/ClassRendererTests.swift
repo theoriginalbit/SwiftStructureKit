@@ -90,7 +90,7 @@ import SwiftStructureKitTestSupport
                 accessModifier: .public,
                 parameters: [.init("id", type: .string)]
             ) {}
-            DeclarationDescriptor.function(
+            FunctionDescriptor(
                 comment: "Gets the identifier.",
                 accessModifier: .public,
                 name: "getIdentifier",
