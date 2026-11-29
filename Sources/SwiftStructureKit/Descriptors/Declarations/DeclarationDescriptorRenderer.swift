@@ -33,6 +33,9 @@ enum DeclarationDescriptorRenderer {
         case let .struct(descriptor):
             StructRenderer.render(descriptor, to: &writer)
 
+        case let .subscript(descriptor):
+            SubscriptRenderer.render(descriptor, to: &writer)
+
         case let .typealias(descriptor):
             TypealiasRenderer.render(descriptor, to: &writer)
         }

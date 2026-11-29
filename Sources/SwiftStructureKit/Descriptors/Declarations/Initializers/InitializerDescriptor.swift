@@ -10,11 +10,11 @@ public struct InitializerDescriptor: Sendable {
     /// The body definition of the initializer.
     public let body: CodeBlockDescriptor
 
-    /// A function descriptor.
+    /// An initializer descriptor.
     ///
     /// - Parameters:
-    ///   - signature: The function signature.
-    ///   - body: The statements in the function body.
+    ///   - signature: The initializer signature.
+    ///   - body: The statements in the initializer body.
     public init(signature: InitializerSignatureDescriptor, body: CodeBlockDescriptor) {
         self.signature = signature
         self.body = body
@@ -23,14 +23,15 @@ public struct InitializerDescriptor: Sendable {
     /// Creates an initializer signature.
     ///
     /// - Parameters:
-    ///   - comment: An optional documentation comment for the function.
-    ///   - accessModifier: An optional access modifier for the function.
-    ///   - attributes: The attributes applied to the function.
+    ///   - comment: An optional documentation comment for the initializer.
+    ///   - accessModifier: An optional access modifier for the initializer.
+    ///   - attributes: The attributes applied to the initializer.
     ///   - failable: Whether the initializer should be declared as `init`, `init?`, or `init!`.
-    ///   - parameters: The parameters accepted by the function.
-    ///   - genericParameters: The generic parameters declared by the function.
-    ///   - genericRequirements: The generic `where` requirements declared by the function.
-    ///   - effects: The function's `async` and throwing specifiers.
+    ///   - parameters: The parameters accepted by the initializer.
+    ///   - genericParameters: The generic parameters declared by the initializer.
+    ///   - genericRequirements: The generic `where` requirements declared by the initializer.
+    ///   - effects: The initializer's `async` and throwing specifiers.
+    ///   - body: The statements in the initializer body.
     public init(
         comment: DocCommentDescriptor? = nil,
         accessModifier: AccessModifierDescriptor? = nil,
@@ -59,11 +60,11 @@ public struct InitializerDescriptor: Sendable {
 }
 
 public extension InitializerDescriptor {
-    /// An initializer.
+    /// An initializer descriptor.
     ///
     /// - Parameters:
-    ///   - signature: The function signature.
-    ///   - body: The statements in the function body.
+    ///   - signature: The initializer signature.
+    ///   - body: The statements in the initializer body.
     init(
         signature: InitializerSignatureDescriptor,
         @CodeBlockBuilder body: () -> [StatementDescriptor],
@@ -74,14 +75,15 @@ public extension InitializerDescriptor {
     /// Creates an initializer signature.
     ///
     /// - Parameters:
-    ///   - comment: An optional documentation comment for the function.
-    ///   - accessModifier: An optional access modifier for the function.
-    ///   - attributes: The attributes applied to the function.
+    ///   - comment: An optional documentation comment for the initializer.
+    ///   - accessModifier: An optional access modifier for the initializer.
+    ///   - attributes: The attributes applied to the initializer.
     ///   - failable: Whether the initializer should be declared as `init`, `init?`, or `init!`.
-    ///   - parameters: The parameters accepted by the function.
-    ///   - genericParameters: The generic parameters declared by the function.
-    ///   - genericRequirements: The generic `where` requirements declared by the function.
-    ///   - effects: The function's `async` and throwing specifiers.
+    ///   - parameters: The parameters accepted by the initializer.
+    ///   - genericParameters: The generic parameters declared by the initializer.
+    ///   - genericRequirements: The generic `where` requirements declared by the initializer.
+    ///   - effects: The initializer's `async` and throwing specifiers.
+    ///   - body: The statements in the initializer body.
     init(
         comment: DocCommentDescriptor? = nil,
         accessModifier: AccessModifierDescriptor? = nil,
@@ -122,7 +124,7 @@ public extension DeclarationDescriptor {
     ///   - genericRequirements: The generic `where` requirements declared by the initializer.
     ///   - effects: Effect specifiers (e.g. `throws`, `async`) for the initializer.
     ///   - body: A ``CodeBlockBuilder`` closure that produces the statements making up the initializer's body.
-    /// - Returns: A `.function` member descriptor configured as an initializer.
+    /// - Returns: A ``DeclarationDescriptor/initializer(_:)`` member descriptor configured as an initializer.
     static func initializer(
         comment: DocCommentDescriptor? = nil,
         accessModifier: AccessModifierDescriptor? = nil,

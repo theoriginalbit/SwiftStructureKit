@@ -322,14 +322,20 @@ public enum ProtocolMemberDescriptor: Sendable {
     /// An associated type requirement.
     case `associatedtype`(ProtocolAssociatedtypeDescriptor)
 
-    /// A typealias declaration.
-    case `typealias`(ProtocolTypealiasDescriptor)
+    /// A function requirement.
+    case function(FunctionSignatureDescriptor)
+
+    /// An initializer requirement.
+    case initializer(InitializerSignatureDescriptor)
 
     /// A property requirement.
     case property(ProtocolPropertyDescriptor)
 
-    /// A function requirement.
-    case function(FunctionSignatureDescriptor)
+    /// A subscript requirement.
+    case `subscript`(SubscriptSignatureDescriptor)
+
+    /// A typealias declaration.
+    case `typealias`(ProtocolTypealiasDescriptor)
 }
 
 /// A result builder for assembling protocol member declarations.
@@ -350,6 +356,14 @@ extension ArrayBuilder where T == ProtocolMemberDescriptor {
 
     public static func buildExpression(_ expression: ProtocolTypealiasDescriptor) -> Result {
         [.typealias(expression)]
+    }
+
+    public static func buildExpression(_ expression: InitializerSignatureDescriptor) -> Result {
+        [.initializer(expression)]
+    }
+
+    public static func buildExpression(_ expression: SubscriptSignatureDescriptor) -> Result {
+        [.subscript(expression)]
     }
 }
 

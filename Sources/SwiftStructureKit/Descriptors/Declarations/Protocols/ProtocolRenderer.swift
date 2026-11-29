@@ -23,12 +23,21 @@ enum ProtocolRenderer {
         switch member {
         case let .associatedtype(descriptor):
             render(descriptor, to: &writer)
+
         case let .typealias(descriptor):
             TypealiasRenderer.render(descriptor.descriptor, to: &writer)
+
         case let .property(descriptor):
             render(descriptor, to: &writer)
+
         case let .function(descriptor):
             FunctionRenderer.renderSignature(descriptor, to: &writer)
+
+        case let .initializer(descriptor):
+            InitializerRenderer.renderSignature(descriptor, to: &writer)
+
+        case let .subscript(descriptor):
+            SubscriptRenderer.renderSignature(descriptor, to: &writer)
         }
     }
 

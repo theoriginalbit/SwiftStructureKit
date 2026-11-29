@@ -17,11 +17,6 @@ enum FunctionRenderer {
 
         writer.writeLine { line in
             renderSignature(signature, to: &line)
-            if case .subscript = signature.kind {
-                line.punctuation(.leftBrace)
-                line.token("get")
-                line.punctuation(.rightBrace)
-            }
         }
     }
 
@@ -34,19 +29,11 @@ enum FunctionRenderer {
             line.token(CodeRenderingSupport.renderedAccessModifier(accessModifier))
         }
 
-        switch signature.kind {
-        case let .function(name, _, isStatic):
-            if isStatic {
-                line.token("static")
-            }
-            line.token("func")
-            line.token(SwiftIdentifier.sanitized(name))
-        case let .subscript(_, isStatic):
-            if isStatic {
-                line.token("static")
-            }
-            line.token("subscript")
+        if signature.isStatic {
+            line.token("static")
         }
+        line.token("func")
+        line.token(SwiftIdentifier.sanitized(signature.name))
 
         CodeRenderingSupport.renderGenericSignature(signature.genericParameters, to: &line)
         ParametersListRenderer.render(signature.parameters, into: &line)
@@ -55,12 +42,7 @@ enum FunctionRenderer {
             line.token(CodeRenderingSupport.renderedEffects(signature.effects))
         }
 
-        let returns: TypeReference? = switch signature.kind {
-        case let .function(_, returns, _): returns
-        case let .subscript(returns, _): returns
-        }
-
-        if let returns {
+        if let returns = signature.returns {
             line.punctuation(.arrow)
             line.token(CodeRenderingSupport.renderedType(returns))
         }

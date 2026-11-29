@@ -15,43 +15,45 @@ public struct FunctionDescriptor: Sendable {
     /// - Parameters:
     ///   - signature: The function signature.
     ///   - body: The statements in the function body.
-    public init(
-        signature: FunctionSignatureDescriptor,
-        @CodeBlockBuilder body: () -> [StatementDescriptor],
-    ) {
+    public init(signature: FunctionSignatureDescriptor, body: CodeBlockDescriptor) {
         self.signature = signature
-        self.body = CodeBlockDescriptor(body)
+        self.body = body
     }
 
     /// A function descriptor.
     ///
     /// - Parameters:
     ///   - comment: An optional documentation comment for the function.
-    ///   - accessModifier: An optional access modifier for the function.
     ///   - attributes: The attributes applied to the function.
-    ///   - kind: Whether the declaration is an initializer, named function, or subscript.
+    ///   - accessModifier: An optional access modifier for the function.
+    ///   - isStatic: Whether the function is statically accessible.
+    ///   - name: The identifier of the function.
     ///   - parameters: The parameters accepted by the function.
     ///   - genericParameters: The generic parameters declared by the function.
     ///   - genericRequirements: The generic `where` requirements declared by the function.
     ///   - effects: The function's `async` and throwing specifiers.
+    ///   - returns: A ``TypeReference`` describing the function's return type.
     ///   - body: The statements in the function body.
     public init(
         comment: DocCommentDescriptor? = nil,
-        accessModifier: AccessModifierDescriptor? = nil,
         attributes: [AttributeDescriptor] = [],
-        kind: FunctionSignatureDescriptor.Kind,
+        accessModifier: AccessModifierDescriptor? = nil,
+        isStatic: Bool = false,
+        name: String,
         parameters: ParametersList = [],
         genericParameters: [GenericParameterDescriptor] = [],
         genericRequirements: [TypeConstraintDescriptor] = [],
         effects: EffectSpecifiers<FunctionThrowingSpecifier> = .none,
-        @CodeBlockBuilder body: () -> [StatementDescriptor],
+        returns: TypeReference? = nil,
+        body: CodeBlockDescriptor = [],
     ) {
         self.init(
             signature: .init(
                 comment: comment,
-                accessModifier: accessModifier,
                 attributes: attributes,
-                kind: kind,
+                accessModifier: accessModifier,
+                isStatic: isStatic,
+                name: name,
                 parameters: parameters,
                 genericParameters: genericParameters,
                 genericRequirements: genericRequirements,
@@ -63,50 +65,60 @@ public struct FunctionDescriptor: Sendable {
 }
 
 public extension FunctionDescriptor {
-    /// Creates a member descriptor for a function.
+    /// A function descriptor.
+    ///
+    /// - Parameters:
+    ///   - signature: The function signature.
+    ///   - body: The statements in the function body.
+    init(
+        signature: FunctionSignatureDescriptor,
+        @CodeBlockBuilder body: () -> [StatementDescriptor],
+    ) {
+        self.signature = signature
+        self.body = CodeBlockDescriptor(body)
+    }
+
+    /// A function descriptor.
     ///
     /// - Parameters:
     ///   - comment: An optional documentation comment for the function.
-    ///   - accessModifier: An optional access modifier (e.g. `public`, `private`) for the function.
-    ///   - attributes: Attributes applied to the function.
-    ///   - name: The name of the function.
-    ///   - returns: An optional ``TypeReference`` describing the function's return type. Defaults to `nil` (no return value).
-    ///   - isStatic: Whether the function is a static member. Defaults to `false`.
-    ///   - parameters: The list of parameters the function accepts. Defaults to an empty list.
+    ///   - attributes: The attributes applied to the function.
+    ///   - accessModifier: An optional access modifier for the function.
+    ///   - isStatic: Whether the function is statically accessible.
+    ///   - name: The identifier of the function.
+    ///   - parameters: The parameters accepted by the function.
     ///   - genericParameters: The generic parameters declared by the function.
     ///   - genericRequirements: The generic `where` requirements declared by the function.
-    ///   - effects: Effect specifiers (e.g. `throws`, `async`) for the function.
-    ///   - body: A ``CodeBlockBuilder`` closure that produces the statements making up the function's body.
-    /// - Returns: A `.function` member descriptor configured as a named function.
-    static func function(
+    ///   - effects: The function's `async` and throwing specifiers.
+    ///   - returns: A ``TypeReference`` describing the function's return type.
+    ///   - body: The statements in the function body.
+    init(
         comment: DocCommentDescriptor? = nil,
-        accessModifier: AccessModifierDescriptor? = nil,
         attributes: [AttributeDescriptor] = [],
-        name: String,
-        returns: TypeReference? = nil,
+        accessModifier: AccessModifierDescriptor? = nil,
         isStatic: Bool = false,
+        name: String,
         parameters: ParametersList = [],
         genericParameters: [GenericParameterDescriptor] = [],
         genericRequirements: [TypeConstraintDescriptor] = [],
         effects: EffectSpecifiers<FunctionThrowingSpecifier> = .none,
-        @CodeBlockBuilder body: () -> [StatementDescriptor] = { [] },
-    ) -> Self {
-        FunctionDescriptor(
-            signature: .init(
-                comment: comment,
-                accessModifier: accessModifier,
-                attributes: attributes,
-                kind: .function(
-                    name,
-                    returns: returns,
-                    isStatic: isStatic
-                ),
-                parameters: parameters,
-                genericParameters: genericParameters,
-                genericRequirements: genericRequirements,
-                effects: effects,
-            ),
-            body: body,
+        returns: TypeReference? = nil,
+        @CodeBlockBuilder body: () -> [StatementDescriptor],
+    ) {
+        self.init(
+			signature: .init(
+				comment: comment,
+				attributes: attributes,
+				accessModifier: accessModifier,
+				isStatic: isStatic,
+				name: name,
+				parameters: parameters,
+				genericParameters: genericParameters,
+				genericRequirements: genericRequirements,
+				effects: effects,
+				returns: returns,
+			),
+            body: CodeBlockDescriptor(body),
         )
     }
 }
@@ -129,28 +141,28 @@ public extension DeclarationDescriptor {
     /// - Returns: A `.function` member descriptor configured as a named function.
     static func function(
         comment: DocCommentDescriptor? = nil,
-        accessModifier: AccessModifierDescriptor? = nil,
         attributes: [AttributeDescriptor] = [],
-        name: String,
-        returns: TypeReference? = nil,
+        accessModifier: AccessModifierDescriptor? = nil,
         isStatic: Bool = false,
+        name: String,
         parameters: ParametersList = [],
         genericParameters: [GenericParameterDescriptor] = [],
         genericRequirements: [TypeConstraintDescriptor] = [],
         effects: EffectSpecifiers<FunctionThrowingSpecifier> = .none,
+        returns: TypeReference? = nil,
         @CodeBlockBuilder body: () -> [StatementDescriptor] = { [] },
     ) -> Self {
-        Self.function(FunctionDescriptor.function(
+        Self.function(FunctionDescriptor(
             comment: comment,
-            accessModifier: accessModifier,
             attributes: attributes,
-            name: name,
-            returns: returns,
+            accessModifier: accessModifier,
             isStatic: isStatic,
+            name: name,
             parameters: parameters,
             genericParameters: genericParameters,
             genericRequirements: genericRequirements,
             effects: effects,
+            returns: returns,
             body: body,
         ))
     }
@@ -191,17 +203,17 @@ public extension TopLevelDeclarationDescriptor {
         effects: EffectSpecifiers<FunctionThrowingSpecifier> = .none,
         @CodeBlockBuilder body: () -> [StatementDescriptor] = { [] },
     ) -> Self {
-        Self.function(FunctionDescriptor.function(
+        Self.function(FunctionDescriptor(
             comment: comment,
-            accessModifier: accessModifier,
             attributes: attributes,
-            name: name,
-            returns: returns,
+            accessModifier: accessModifier,
             isStatic: isStatic,
+            name: name,
             parameters: parameters,
             genericParameters: genericParameters,
             genericRequirements: genericRequirements,
             effects: effects,
+            returns: returns,
             body: body,
         ))
     }

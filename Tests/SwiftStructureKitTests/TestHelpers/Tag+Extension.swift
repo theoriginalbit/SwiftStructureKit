@@ -5,6 +5,6 @@
 import Testing
 
 extension Tag {
-	@Tag static var renderer: Self
-	@Tag static var declaration: Self
+    @Tag static var renderer: Self
+    @Tag static var declaration: Self
 }

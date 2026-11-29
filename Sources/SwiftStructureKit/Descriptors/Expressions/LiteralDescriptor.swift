@@ -54,7 +54,7 @@ extension LiteralDescriptor: ExpressibleByStringLiteral {
 }
 
 extension LiteralDescriptor: ExpressibleByIntegerLiteral {
-    /// Creates a literal from an integer literal, producing a ``LiteralDescriptor/integer(_:)`` value.
+    /// Creates a literal from an integer literal, producing a ``LiteralDescriptor/integer(_:)-type.method`` value.
     public init(integerLiteral value: IntegerLiteralType) {
         self = .integer(.decimal(value))
     }

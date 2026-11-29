@@ -31,6 +31,9 @@ public enum DeclarationDescriptor: Sendable {
     /// A member that is a struct, represented by its ``StructDescriptor``.
     case `struct`(StructDescriptor)
 
+    /// A member that is a subscript function, represented by its ``SubscriptDescriptor``
+    case `subscript`(SubscriptDescriptor)
+
     /// A member that is a typealias, represented by its ``TypealiasDescriptor``.
     case `typealias`(TypealiasDescriptor)
 }

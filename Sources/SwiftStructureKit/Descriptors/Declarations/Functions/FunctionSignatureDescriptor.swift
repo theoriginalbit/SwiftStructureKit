@@ -4,26 +4,20 @@
 
 /// A function signature.
 public struct FunctionSignatureDescriptor: Sendable {
-    /// A function kind: `func` or `subscript`.
-    public enum Kind: Sendable {
-        /// A function. Can be global or inhabiting a type as an instance function or static function.
-        case function(_ name: String, returns: TypeReference? = nil, isStatic: Bool = false)
-
-        /// A subscript.
-        case `subscript`(returns: TypeReference, isStatic: Bool = false)
-    }
-
     /// A comment to document the function.
     public let comment: DocCommentDescriptor?
-
-    /// An access modifier.
-    public let accessModifier: AccessModifierDescriptor?
 
     /// The attributes applied to the function.
     public let attributes: [AttributeDescriptor]
 
-    /// The kind of the function, such as `init` or `func`; which requires a name and whether it is static.
-    public let kind: Kind
+    /// An access modifier.
+    public let accessModifier: AccessModifierDescriptor?
+
+    /// Whether the function is statically accessible.
+    public let isStatic: Bool
+
+    /// The identifier of the function.
+    public let name: String
 
     /// The function parameters that would be accepted as arguments.
     public let parameters: ParametersList
@@ -37,34 +31,43 @@ public struct FunctionSignatureDescriptor: Sendable {
     /// The effect specifiers of the function, such as `async` and `throws`.
     public let effects: EffectSpecifiers<FunctionThrowingSpecifier>
 
+    /// A ``TypeReference`` describing the function's return type.
+    public let returns: TypeReference?
+
     /// Creates a function signature.
     ///
     /// - Parameters:
     ///   - comment: An optional documentation comment for the function.
-    ///   - accessModifier: An optional access modifier for the function.
     ///   - attributes: The attributes applied to the function.
-    ///   - kind: Whether the declaration is an initializer, named function, or subscript.
+    ///   - accessModifier: An optional access modifier for the function.
+    ///   - isStatic: Whether the function is statically accessible.
+    ///   - name: The identifier of the function.
     ///   - parameters: The parameters accepted by the function.
     ///   - genericParameters: The generic parameters declared by the function.
     ///   - genericRequirements: The generic `where` requirements declared by the function.
     ///   - effects: The function's `async` and throwing specifiers.
+    ///   - returns: A ``TypeReference`` describing the function's return type.
     public init(
         comment: DocCommentDescriptor? = nil,
-        accessModifier: AccessModifierDescriptor? = nil,
         attributes: [AttributeDescriptor] = [],
-        kind: Kind,
+        accessModifier: AccessModifierDescriptor? = nil,
+        isStatic: Bool = false,
+        name: String,
         parameters: ParametersList = [],
         genericParameters: [GenericParameterDescriptor] = [],
         genericRequirements: [TypeConstraintDescriptor] = [],
-        effects: EffectSpecifiers<FunctionThrowingSpecifier> = .none
+        effects: EffectSpecifiers<FunctionThrowingSpecifier> = .none,
+        returns: TypeReference? = nil,
     ) {
         self.comment = comment
         self.accessModifier = accessModifier
+        self.isStatic = isStatic
         self.attributes = attributes
-        self.kind = kind
+        self.name = name
         self.parameters = parameters
         self.genericParameters = genericParameters
         self.genericRequirements = genericRequirements
         self.effects = effects
+        self.returns = returns
     }
 }

@@ -7,225 +7,225 @@ import Testing
 import SwiftStructureKitTestSupport
 
 @Suite(.tags(.renderer)) struct ExpressionRendererTests {
-	@Test func ifElseExpression() {
-		let input = ExpressionDescriptor.if(
-			.raw("value > 0"),
-			.literal(.integer(1))
-		).elseIf(
-			.raw("value < 0"),
-			body: .literal(.integer(-1))
-		).else(
-			body: .literal(.integer(0))
-		)
-		let output = RenderTest.renderLine { writer in
-			ExpressionRenderer.render(.ifElse(input), to: &writer)
-		}
+    @Test func ifElseExpression() {
+        let input = ExpressionDescriptor.if(
+            .raw("value > 0"),
+            .literal(.integer(1))
+        ).elseIf(
+            .raw("value < 0"),
+            body: .literal(.integer(-1))
+        ).else(
+            body: .literal(.integer(0))
+        )
+        let output = RenderTest.renderLine { writer in
+            ExpressionRenderer.render(.ifElse(input), to: &writer)
+        }
 
-		expectRendered(output, equals: """
-			if value > 0 {
-				1
-			} else if value < 0 {
-				-1
-			} else {
-				0
-			}
-			""")
-	}
+        expectRendered(output, equals: """
+        if value > 0 {
+        	1
+        } else if value < 0 {
+        	-1
+        } else {
+        	0
+        }
+        """)
+    }
 
-	@Test func ifExpressionUsesConfiguredIndentation() {
+    @Test func ifExpressionUsesConfiguredIndentation() {
 
-		let input = ExpressionDescriptor.if(
-			.identifier("isEnabled"),
-			.literal(.integer(1)),
-			else: .literal(.integer(2)),
-		)
-		let output = RenderTest.renderLine { writer in
-			ExpressionRenderer.render(input, to: &writer)
-		}
+        let input = ExpressionDescriptor.if(
+            .identifier("isEnabled"),
+            .literal(.integer(1)),
+            else: .literal(.integer(2)),
+        )
+        let output = RenderTest.renderLine { writer in
+            ExpressionRenderer.render(input, to: &writer)
+        }
 
-		expectRendered(output, equals: """
-			if isEnabled {
-				1
-			} else {
-				2
-			}
-			""")
-	}
+        expectRendered(output, equals: """
+        if isEnabled {
+        	1
+        } else {
+        	2
+        }
+        """)
+    }
 
-	@Test func `composing try await with control transfer`() {
-		let input = StatementDescriptor.return(
-			.try(.await(.functionCall("fn")))
-		)
-		let output = RenderTest.render { writer in
-			StatementRenderer.render(input, to: &writer)
-		}
-		expectRendered(output, equals: """
-			return try await fn()
+    @Test func `composing try await with control transfer`() {
+        let input = StatementDescriptor.return(
+            .try(.await(.functionCall("fn")))
+        )
+        let output = RenderTest.render { writer in
+            StatementRenderer.render(input, to: &writer)
+        }
+        expectRendered(output, equals: """
+        return try await fn()
+        
+        """)
+    }
 
-			""")
-	}
+    @Test func optionalTry() {
+        let input = ExpressionDescriptor.optionalTry(.functionCall("fn"))
+        let output = RenderTest.renderLine { writer in
+            ExpressionRenderer.render(input, to: &writer)
+        }
+        expectRendered(output, equals: "try? fn()")
+    }
 
-	@Test func optionalTry() {
-		let input = ExpressionDescriptor.optionalTry(.functionCall("fn"))
-		let output = RenderTest.renderLine { writer in
-			ExpressionRenderer.render(input, to: &writer)
-		}
-		expectRendered(output, equals: "try? fn()")
-	}
+    @Test func inOut() {
+        let input = ExpressionDescriptor.inOut(.identifier("writer"))
+        let output = RenderTest.renderLine { writer in
+            ExpressionRenderer.render(input, to: &writer)
+        }
+        expectRendered(output, equals: "&writer")
+    }
 
-	@Test func inOut() {
-		let input = ExpressionDescriptor.inOut(.identifier("writer"))
-		let output = RenderTest.renderLine { writer in
-			ExpressionRenderer.render(input, to: &writer)
-		}
-		expectRendered(output, equals: "&writer")
-	}
+    @Test func forcedValue() {
+        let input = ExpressionDescriptor.memberAccess(
+            .forcedValue(.identifier("provider")),
+            "value"
+        )
+        let output = RenderTest.renderLine { writer in
+            ExpressionRenderer.render(input, to: &writer)
+        }
+        expectRendered(output, equals: "provider!.value")
+    }
 
-	@Test func forcedValue() {
-		let input = ExpressionDescriptor.memberAccess(
-			.forcedValue(.identifier("provider")),
-			"value"
-		)
-		let output = RenderTest.renderLine { writer in
-			ExpressionRenderer.render(input, to: &writer)
-		}
-		expectRendered(output, equals: "provider!.value")
-	}
+    @Test func optionalChaining() {
+        let input = ExpressionDescriptor.memberAccess(
+            .optionalChaining(.identifier("provider")),
+            "value"
+        )
+        let output = RenderTest.renderLine { writer in
+            ExpressionRenderer.render(input, to: &writer)
+        }
+        expectRendered(output, equals: "provider?.value")
+    }
 
-	@Test func optionalChaining() {
-		let input = ExpressionDescriptor.memberAccess(
-			.optionalChaining(.identifier("provider")),
-			"value"
-		)
-		let output = RenderTest.renderLine { writer in
-			ExpressionRenderer.render(input, to: &writer)
-		}
-		expectRendered(output, equals: "provider?.value")
-	}
+    @Test func `optional chaining invokes an optional closure`() {
+        let input = ExpressionDescriptor.functionCall(.optionalChaining(.identifier("completionHandler")))
+        let output = RenderTest.renderLine { writer in
+            ExpressionRenderer.render(input, to: &writer)
+        }
+        expectRendered(output, equals: "completionHandler?()")
+    }
 
-	@Test func `optional chaining invokes an optional closure`() {
-		let input = ExpressionDescriptor.functionCall(.optionalChaining(.identifier("completionHandler")))
-		let output = RenderTest.renderLine { writer in
-			ExpressionRenderer.render(input, to: &writer)
-		}
-		expectRendered(output, equals: "completionHandler?()")
-	}
+    @Test(arguments: [
+        (.nilCoalescing("a", "b"), "a ?? b"),
+        (.nilCoalescing(.nilCoalescing("a", "b"), "c"), "a ?? b ?? c"),
+        (.nilCoalescing("a", .nilCoalescing("b", "c")), "a ?? b ?? c"),
+        (.memberAccess(.parenthesized(.nilCoalescing("a", .literal(.integer(6)))), "value"), "(a ?? 6).value"),
+        (
+            .memberAccess(.parenthesized(.optionalTry(.nilCoalescing("v", .literal(.integer(6))))), "hashValue"),
+            "(try? v ?? 6).hashValue"
+        ),
+    ] as [(ExpressionDescriptor, String)])
+    func nilCoalescing(input: ExpressionDescriptor, expected: String) {
+        let output = RenderTest.renderLine { writer in
+            ExpressionRenderer.render(input, to: &writer)
+        }
+        expectRendered(output, equals: expected)
+    }
 
-	@Test(arguments: [
-		(.nilCoalescing("a", "b"), "a ?? b"),
-		(.nilCoalescing(.nilCoalescing("a", "b"), "c"), "a ?? b ?? c"),
-		(.nilCoalescing("a", .nilCoalescing("b", "c")), "a ?? b ?? c"),
-		(.memberAccess(.parenthesized(.nilCoalescing("a", .literal(.integer(6)))), "value"), "(a ?? 6).value"),
-		(
-			.memberAccess(.parenthesized(.optionalTry(.nilCoalescing("v", .literal(.integer(6))))), "hashValue"),
-			"(try? v ?? 6).hashValue"
-		),
-	] as [(ExpressionDescriptor, String)])
-	func nilCoalescing(input: ExpressionDescriptor, expected: String) {
-		let output = RenderTest.renderLine { writer in
-			ExpressionRenderer.render(input, to: &writer)
-		}
-		expectRendered(output, equals: expected)
-	}
+    @Test func tuple() {
+        let input = ExpressionDescriptor.tuple(TupleExpressionDescriptor(
+            ExpressionDescriptor.literal("1"),
+            ExpressionDescriptor.literal(2),
+            ExpressionDescriptor.literal(3),
+            TupleExpressionDescriptor.TupleElement(label: "foo", .literal("bar")),
+            TupleExpressionDescriptor.TupleElement(.literal(true)),
+        ))
+        let output = RenderTest.renderLine { writer in
+            ExpressionRenderer.render(input, to: &writer)
+        }
+        expectRendered(output, equals: """
+        ("1", 2, 3, foo: "bar", true)
+        """)
+    }
 
-	@Test func tuple() {
-		let input = ExpressionDescriptor.tuple(TupleExpressionDescriptor(
-			ExpressionDescriptor.literal("1"),
-			ExpressionDescriptor.literal(2),
-			ExpressionDescriptor.literal(3),
-			TupleExpressionDescriptor.TupleElement(label: "foo", .literal("bar")),
-			TupleExpressionDescriptor.TupleElement(.literal(true)),
-		))
-		let output = RenderTest.renderLine { writer in
-			ExpressionRenderer.render(input, to: &writer)
-		}
-		expectRendered(output, equals: """
-			("1", 2, 3, foo: "bar", true)
-			""")
-	}
+    @Test func selfMemberAccess() {
+        let input = ExpressionDescriptor.memberAccess(.selfMember("foo"))
+        let output = RenderTest.renderLine { writer in
+            ExpressionRenderer.render(input, to: &writer)
+        }
+        expectRendered(output, equals: "self.foo")
+    }
 
-	@Test func selfMemberAccess() {
-		let input = ExpressionDescriptor.memberAccess(.selfMember("foo"))
-		let output = RenderTest.renderLine { writer in
-			ExpressionRenderer.render(input, to: &writer)
-		}
-		expectRendered(output, equals: "self.foo")
-	}
+    @Test func superMemberAccess() {
+        let input = ExpressionDescriptor.memberAccess(.superMember("foo"))
+        let output = RenderTest.renderLine { writer in
+            ExpressionRenderer.render(input, to: &writer)
+        }
+        expectRendered(output, equals: "super.foo")
+    }
 
-	@Test func superMemberAccess() {
-		let input = ExpressionDescriptor.memberAccess(.superMember("foo"))
-		let output = RenderTest.renderLine { writer in
-			ExpressionRenderer.render(input, to: &writer)
-		}
-		expectRendered(output, equals: "super.foo")
-	}
+    @Test func typeCastingIs() {
+        let input = ExpressionDescriptor.identifier("name").is("String")
+        let output = RenderTest.renderLine { writer in
+            ExpressionRenderer.render(input, to: &writer)
+        }
+        expectRendered(output, equals: "name is String")
+    }
 
-	@Test func typeCastingIs() {
-		let input = ExpressionDescriptor.identifier("name").is("String")
-		let output = RenderTest.renderLine { writer in
-			ExpressionRenderer.render(input, to: &writer)
-		}
-		expectRendered(output, equals: "name is String")
-	}
+    @Test func typeCastingAs() {
+        let input = ExpressionDescriptor.identifier("name").as("NameProtocol")
+        let output = RenderTest.renderLine { writer in
+            ExpressionRenderer.render(input, to: &writer)
+        }
+        expectRendered(output, equals: "name as NameProtocol")
+    }
 
-	@Test func typeCastingAs() {
-		let input = ExpressionDescriptor.identifier("name").as("NameProtocol")
-		let output = RenderTest.renderLine { writer in
-			ExpressionRenderer.render(input, to: &writer)
-		}
-		expectRendered(output, equals: "name as NameProtocol")
-	}
+    @Test func typeCastingAsOptionally() {
+        let input = ExpressionDescriptor.identifier("object").as("ToyProtocol", .optionally)
+        let output = RenderTest.renderLine { writer in
+            ExpressionRenderer.render(input, to: &writer)
+        }
+        expectRendered(output, equals: "object as? ToyProtocol")
+    }
 
-	@Test func typeCastingAsOptionally() {
-		let input = ExpressionDescriptor.identifier("object").as("ToyProtocol", .optionally)
-		let output = RenderTest.renderLine { writer in
-			ExpressionRenderer.render(input, to: &writer)
-		}
-		expectRendered(output, equals: "object as? ToyProtocol")
-	}
+    @Test func typeCastingAsForced() {
+        let input = ExpressionDescriptor.identifier("pet").as("HeadOfHousehold", .forced)
+        let output = RenderTest.renderLine { writer in
+            ExpressionRenderer.render(input, to: &writer)
+        }
+        expectRendered(output, equals: "pet as! HeadOfHousehold")
+    }
 
-	@Test func typeCastingAsForced() {
-		let input = ExpressionDescriptor.identifier("pet").as("HeadOfHousehold", .forced)
-		let output = RenderTest.renderLine { writer in
-			ExpressionRenderer.render(input, to: &writer)
-		}
-		expectRendered(output, equals: "pet as! HeadOfHousehold")
-	}
+    @Test func postfixSelfWithTypeIdentifier() {
+        let input = ExpressionDescriptor.postfixSelf(.identifier("Foo"))
+        let output = RenderTest.renderLine { writer in
+            ExpressionRenderer.render(input, to: &writer)
+        }
+        expectRendered(output, equals: "Foo.self")
+    }
 
-	@Test func postfixSelfWithTypeIdentifier() {
-		let input = ExpressionDescriptor.postfixSelf(.identifier("Foo"))
-		let output = RenderTest.renderLine { writer in
-			ExpressionRenderer.render(input, to: &writer)
-		}
-		expectRendered(output, equals: "Foo.self")
-	}
+    @Test func postfixSelfWithVariableIdentifier() {
+        let input = ExpressionDescriptor.postfixSelf(.identifier("bar"))
+        let output = RenderTest.renderLine { writer in
+            ExpressionRenderer.render(input, to: &writer)
+        }
+        expectRendered(output, equals: "bar.self")
+    }
 
-	@Test func postfixSelfWithVariableIdentifier() {
-		let input = ExpressionDescriptor.postfixSelf(.identifier("bar"))
-		let output = RenderTest.renderLine { writer in
-			ExpressionRenderer.render(input, to: &writer)
-		}
-		expectRendered(output, equals: "bar.self")
-	}
+    @Test func postfixSelfWithArbitraryExpression() {
+        let input = ExpressionDescriptor.postfixSelf(.parenthesized(
+            .await(.functionCall(.identifier("fizzBuzz")))
+        ))
+        let output = RenderTest.renderLine { writer in
+            ExpressionRenderer.render(input, to: &writer)
+        }
+        expectRendered(output, equals: "(await fizzBuzz()).self")
+    }
 
-	@Test func postfixSelfWithArbitraryExpression() {
-		let input = ExpressionDescriptor.postfixSelf(.parenthesized(
-			.await(.functionCall(.identifier("fizzBuzz")))
-		))
-		let output = RenderTest.renderLine { writer in
-			ExpressionRenderer.render(input, to: &writer)
-		}
-		expectRendered(output, equals: "(await fizzBuzz()).self")
-	}
-
-	@Test func `subscript`() {
-		let input = ExpressionDescriptor.subscript(.init(calledIdentifier: "dict", arguments: ArgumentsList {
-			Argument(value: .literal(0))
-			Argument(label: "default", value: .literal(10))
-		}))
-		let output = RenderTest.renderLine { writer in
-			ExpressionRenderer.render(input, to: &writer)
-		}
-		expectRendered(output, equals: "dict[0, default: 10]")
-	}
+    @Test func `subscript`() {
+        let input = ExpressionDescriptor.subscript(.init(calledIdentifier: "dict", arguments: ArgumentsList {
+            Argument(value: .literal(0))
+            Argument(label: "default", value: .literal(10))
+        }))
+        let output = RenderTest.renderLine { writer in
+            ExpressionRenderer.render(input, to: &writer)
+        }
+        expectRendered(output, equals: "dict[0, default: 10]")
+    }
 }
