@@ -33,13 +33,13 @@ import SwiftStructureKitTestSupport
 				),
 			],
 		) {
-			DeclarationDescriptor.function(name: "greeting", returns: .string) {
+            FunctionDescriptor.function(name: "greeting", returns: .string) {
 				StatementDescriptor.return(.literal(.string("Hello")))
 			}
 
 			StructDescriptor("Person") {}
 
-			DeclarationDescriptor.enum("Status") {
+			TopLevelDeclarationDescriptor.enum("Status") {
 				"active"
 			}
 		}
@@ -300,7 +300,7 @@ import SwiftStructureKitTestSupport
 					}
 			}
 
-			DeclarationDescriptor.enum(
+			TopLevelDeclarationDescriptor.enum(
 				"ProtocolPropertyAccessorSpecifier",
 				comment: "The accessors required by a protocol property.",
 				accessModifier: .public,
@@ -509,7 +509,7 @@ import SwiftStructureKitTestSupport
 				}
 			}
 
-			DeclarationDescriptor.enum(
+			TopLevelDeclarationDescriptor.enum(
 				"ProtocolMemberDescriptor",
 				comment: "A declaration that can appear as a protocol member.",
 				accessModifier: .public,
@@ -536,12 +536,12 @@ import SwiftStructureKitTestSupport
 					)
 				}
 
-			DeclarationDescriptor.typealias(TypealiasDescriptor(
+            TypealiasDescriptor(
 				"ProtocolMemberBuilder",
 				accessModifier: .public,
 				assignedType: .generic("ArrayBuilder", arguments: ["ProtocolMemberDescriptor"]),
 				comment: "A result builder for assembling protocol member declarations.",
-			))
+			)
 
 			ExtensionDescriptor("ProtocolMemberBuilder") {
 				let supporting = [

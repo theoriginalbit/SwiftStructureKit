@@ -282,7 +282,7 @@ public extension ArrayBuilder<DeclarationDescriptor> {
 
 public extension ArrayBuilder<TopLevelDeclarationDescriptor> {
     static func buildExpression(_ expression: PropertyDescriptor) -> [T] {
-        [.member(.property(expression))]
+        [.property(expression)]
     }
 }
 

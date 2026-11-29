@@ -48,9 +48,45 @@ public extension DiagnosticDirectiveDescriptor {
     }
 }
 
+public extension StatementDescriptor {
+    /// Creates a warning diagnostic.
+    ///
+    /// - Parameter message: The warning message.
+    /// - Returns: A warning diagnostic descriptor.
+    static func warning(_ message: String) -> Self {
+        .compilerControl(.directive(DiagnosticDirectiveDescriptor.warning(message)))
+    }
+
+    /// Creates an error diagnostic.
+    ///
+    /// - Parameter message: The error message.
+    /// - Returns: An error diagnostic descriptor.
+    static func error(_ message: String) -> Self {
+        .compilerControl(.directive(DiagnosticDirectiveDescriptor.error(message)))
+    }
+}
+
 extension ArrayBuilder<StatementDescriptor> {
     public static func buildExpression(_ expression: DiagnosticDirectiveDescriptor) -> Result {
         [.compilerControl(.directive(expression))]
+    }
+}
+
+public extension TopLevelDeclarationDescriptor {
+    /// Creates a warning diagnostic.
+    ///
+    /// - Parameter message: The warning message.
+    /// - Returns: A warning diagnostic descriptor.
+    static func warning(_ message: String) -> Self {
+        .compilerControl(.directive(DiagnosticDirectiveDescriptor.warning(message)))
+    }
+
+    /// Creates an error diagnostic.
+    ///
+    /// - Parameter message: The error message.
+    /// - Returns: An error diagnostic descriptor.
+    static func error(_ message: String) -> Self {
+        .compilerControl(.directive(DiagnosticDirectiveDescriptor.error(message)))
     }
 }
 

@@ -106,6 +106,6 @@ public extension ArrayBuilder<DeclarationDescriptor> {
 
 public extension ArrayBuilder<TopLevelDeclarationDescriptor> {
     static func buildExpression(_ expression: TypealiasDescriptor) -> [T] {
-        [.member(.typealias(expression))]
+        [.typealias(expression)]
     }
 }

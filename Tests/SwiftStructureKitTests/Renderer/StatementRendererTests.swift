@@ -465,11 +465,12 @@ import SwiftStructureKitTestSupport
 
 	@Test("Rendered compiler conditional de-indents")
 	func renderCompilerConditionalDeIndents() {
+        typealias TLD = TopLevelDeclarationDescriptor
 		typealias Decl = DeclarationDescriptor
 		typealias Stmt = StatementDescriptor
 
 		let file = SwiftFile {
-			Decl.struct("Worker") {
+            TLD.struct("Worker") {
 				Decl.function(name: "performWork") {
 					Stmt.compilerControl(.conditional(
 						.if(.raw("DEBUG")) {

@@ -121,3 +121,9 @@ public extension ImportDescriptor {
         )
     }
 }
+
+public extension ArrayBuilder<TopLevelDeclarationDescriptor> {
+    static func buildExpression(_ expression: ImportDescriptor) -> [T] {
+        [.import(expression)]
+    }
+}

@@ -44,16 +44,41 @@ enum SwiftFileRenderer {
 
     static func render(_ declaration: TopLevelDeclarationDescriptor, to writer: inout CodeWriter) {
         switch declaration {
+        case let .class(descriptor):
+            ClassRenderer.render(descriptor, to: &writer)
+
         case let .comment(descriptor):
             CommentRenderer.render(descriptor, to: &writer)
+
         case let .compilerControl(descriptor):
             TopLevelCompilerControlRenderer.render(descriptor, to: &writer)
+
+        case let .enum(descriptor):
+            EnumRenderer.render(descriptor, to: &writer)
+
         case let .extension(descriptor):
             ExtensionRenderer.render(descriptor, to: &writer)
+
+        case let .function(descriptor):
+            FunctionRenderer.render(descriptor, to: &writer)
+
         case let .import(descriptor):
             ImportRenderer.render(descriptor, to: &writer)
-        case let .member(descriptor):
-            DeclarationDescriptorRenderer.render(descriptor, to: &writer)
+
+        case let .mark(descriptor):
+            CommentRenderer.render(descriptor, to: &writer)
+
+        case let .property(descriptor):
+            PropertyRenderer.render(descriptor, to: &writer)
+
+        case let .protocol(descriptor):
+            ProtocolRenderer.render(descriptor, to: &writer)
+
+        case let .struct(descriptor):
+            StructRenderer.render(descriptor, to: &writer)
+
+        case let .typealias(descriptor):
+            TypealiasRenderer.render(descriptor, to: &writer)
         }
     }
 }

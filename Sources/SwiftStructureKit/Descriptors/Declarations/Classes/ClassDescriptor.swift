@@ -171,18 +171,6 @@ public struct ClassDescriptor: Sendable {
     }
 }
 
-public extension ArrayBuilder<DeclarationDescriptor> {
-    static func buildExpression(_ expression: ClassDescriptor) -> [T] {
-        [.class(expression)]
-    }
-}
-
-public extension ArrayBuilder<TopLevelDeclarationDescriptor> {
-    static func buildExpression(_ expression: ClassDescriptor) -> [T] {
-        [.member(.class(expression))]
-    }
-}
-
 public extension DeclarationDescriptor {
     /// Creates a member descriptor for a class.
     ///
@@ -218,5 +206,55 @@ public extension DeclarationDescriptor {
             conformances: conformances,
             members: members,
         ))
+    }
+}
+
+public extension ArrayBuilder<DeclarationDescriptor> {
+    static func buildExpression(_ expression: ClassDescriptor) -> [T] {
+        [.class(expression)]
+    }
+}
+
+public extension TopLevelDeclarationDescriptor {
+    /// Creates a member descriptor for a class.
+    ///
+    /// - Parameters:
+    ///   - identifier: The name of the class.
+    ///   - comment: An optional documentation comment for the class.
+    ///   - accessModifier: An optional access level modifier for the class.
+    ///   - attributes: Attributes applied to the class.
+    ///   - isFinal: Whether the class should have the `final` keyword attached.
+    ///   - genericParameters: The generic parameters associated with the class.
+    ///   - genericRequirements: The generic `where` requirements associated with the class.
+    ///   - conformances: The types or protocols the class conforms to.
+    ///   - members: A result builder closure producing the class's member declarations.
+    static func `class`(
+        _ identifier: String,
+        comment: DocCommentDescriptor? = nil,
+        accessModifier: ClassAccessModifierDescriptor? = nil,
+        attributes: [AttributeDescriptor] = [],
+        isFinal: Bool = false,
+        genericParameters: [GenericParameterDescriptor] = [],
+        genericRequirements: [TypeConstraintDescriptor] = [],
+        conformances: [TypeReference] = [],
+        @DeclarationBuilder members: () -> [DeclarationDescriptor] = { [] },
+    ) -> Self {
+        .class(ClassDescriptor(
+            identifier,
+            comment: comment,
+            accessModifier: accessModifier,
+            attributes: attributes,
+            isFinal: isFinal,
+            genericParameters: genericParameters,
+            genericRequirements: genericRequirements,
+            conformances: conformances,
+            members: members,
+        ))
+    }
+}
+
+public extension ArrayBuilder<TopLevelDeclarationDescriptor> {
+    static func buildExpression(_ expression: ClassDescriptor) -> [T] {
+        [.class(expression)]
     }
 }

@@ -11,14 +11,23 @@ public typealias TopLevelDeclarationBuilder = ArrayBuilder<TopLevelDeclarationDe
 /// ``DeclarationDescriptor``. Extensions, however, can only appear at the file scope, so
 /// have no counterpart in `DeclarationDescriptor`.
 public enum TopLevelDeclarationDescriptor: Sendable {
+    /// A member that is a class, represented by its ``ClassDescriptor``.
+    case `class`(ClassDescriptor)
+
     /// Not truely a statement, but allows for simple addition to a ``CodeBlockDescriptor``
     case comment(InlineCommentDescriptor)
 
     /// A compiler control directive, such as a diagnostic directive or conditional compilation block.
     case compilerControl(TopLevelCompilerControlDescriptor)
 
+    /// A member that is an enum, represented by its ``AnyEnumDescriptor``.
+    case `enum`(AnyEnumDescriptor)
+
     /// An extension of an existing type, represented by its ``ExtensionDescriptor``.
     case `extension`(ExtensionDescriptor)
+
+    /// A member that is a function, represented by its ``FunctionDescriptor``.
+    case function(FunctionDescriptor)
 
     /// A module import.
     ///
@@ -26,9 +35,20 @@ public enum TopLevelDeclarationDescriptor: Sendable {
     /// inside `#if` blocks (``TopLevelCompilerConditionalIfDescriptor``).
     case `import`(ImportDescriptor)
 
-    /// A declaration that is also valid as a type member, such as a type, function, property
-    /// typealias, or MARK comment represented by its ``DeclarationDescriptor``.
-    case member(DeclarationDescriptor)
+    /// A member that is a mark comment, represented by its ``MarkCommentDescriptor``
+    case mark(MarkCommentDescriptor)
+
+    /// A member that is a property, represented by its ``PropertyDescriptor``.
+    case property(PropertyDescriptor)
+
+    /// A member that is a protocol, represented by its ``ProtocolDescriptor``.
+    case `protocol`(ProtocolDescriptor)
+
+    /// A member that is a struct, represented by its ``StructDescriptor``.
+    case `struct`(StructDescriptor)
+
+    /// A member that is a typealias, represented by its ``TypealiasDescriptor``.
+    case `typealias`(TypealiasDescriptor)
 }
 
 public extension TopLevelDeclarationDescriptor {
@@ -46,55 +66,5 @@ public extension TopLevelDeclarationDescriptor {
             attributes: attributes,
             kind: kind
         ))
-    }
-
-    /// A member that is an enum, represented by its ``AnyEnumDescriptor``.
-    static func `enum`(_ descriptor: AnyEnumDescriptor) -> Self {
-        .member(.enum(descriptor))
-    }
-
-    /// A member that is a function, represented by its ``FunctionDescriptor``.
-    static func function(_ descriptor: FunctionDescriptor) -> Self {
-        .member(.function(descriptor))
-    }
-
-    /// A member that is a mark comment, represented by its ``MarkCommentDescriptor``
-    static func mark(_ descriptor: MarkCommentDescriptor) -> Self {
-        .member(.mark(descriptor))
-    }
-
-    /// A member that is a property, represented by its ``PropertyDescriptor``.
-    static func property(_ descriptor: PropertyDescriptor) -> Self {
-        .member(.property(descriptor))
-    }
-
-    /// A member that is a protocol, represented by its ``ProtocolDescriptor``.
-    static func `protocol`(_ descriptor: ProtocolDescriptor) -> Self {
-        .member(.protocol(descriptor))
-    }
-
-    /// A member that is a struct, represented by its ``StructDescriptor``.
-    static func `struct`(_ descriptor: StructDescriptor) -> Self {
-        .member(.struct(descriptor))
-    }
-
-    /// A member that is a class, represented by its ``ClassDescriptor``.
-    static func `class`(_ descriptor: ClassDescriptor) -> Self {
-        .member(.class(descriptor))
-    }
-
-    /// A member that is a typealias, represented by its ``TypealiasDescriptor``.
-    static func `typealias`(_ descriptor: TypealiasDescriptor) -> Self {
-        .member(.typealias(descriptor))
-    }
-}
-
-public extension ArrayBuilder<TopLevelDeclarationDescriptor> {
-    static func buildExpression(_ expression: DeclarationDescriptor) -> [T] {
-        [.member(expression)]
-    }
-
-    static func buildExpression(_ expression: ImportDescriptor) -> [T] {
-        [.import(expression)]
     }
 }

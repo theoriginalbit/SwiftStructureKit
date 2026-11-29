@@ -72,6 +72,6 @@ public extension ArrayBuilder<DeclarationDescriptor> {
 
 public extension ArrayBuilder<TopLevelDeclarationDescriptor> {
     static func buildExpression(_ expression: AnyEnumDescriptor) -> [T] {
-        [.member(.enum(expression))]
+        [.enum(expression)]
     }
 }
