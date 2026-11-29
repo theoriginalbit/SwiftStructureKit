@@ -160,7 +160,7 @@ public struct ClassDescriptor: Sendable {
         @ClassDeclarationBuilder members: () -> [ClassDeclarationDescriptor],
     ) {
         self.comment = comment
-		self.accessModifier = ClassAccessModifierDescriptor(from: accessModifier)
+        self.accessModifier = ClassAccessModifierDescriptor(from: accessModifier)
         self.attributes = attributes
         self.isFinal = isFinal
         self.identifier = identifier
@@ -216,47 +216,47 @@ public extension ArrayBuilder<DeclarationDescriptor> {
 }
 
 public extension ClassDeclarationDescriptor {
-	/// Creates a member descriptor for a class.
-	///
-	/// - Parameters:
-	///   - identifier: The name of the class.
-	///   - comment: An optional documentation comment for the class.
-	///   - accessModifier: An optional access level modifier for the class.
-	///   - attributes: Attributes applied to the class.
-	///   - isFinal: Whether the class should have the `final` keyword attached.
-	///   - genericParameters: The generic parameters associated with the class.
-	///   - genericRequirements: The generic `where` requirements associated with the class.
-	///   - conformances: The types or protocols the class conforms to.
-	///   - members: A result builder closure producing the class's member declarations.
-	static func `class`(
-		_ identifier: String,
-		comment: DocCommentDescriptor? = nil,
-		accessModifier: ClassAccessModifierDescriptor? = nil,
-		attributes: [AttributeDescriptor] = [],
-		isFinal: Bool = false,
-		genericParameters: [GenericParameterDescriptor] = [],
-		genericRequirements: [TypeConstraintDescriptor] = [],
-		conformances: [TypeReference] = [],
-		@ClassDeclarationBuilder members: () -> [ClassDeclarationDescriptor] = { [] },
-	) -> Self {
-		.class(ClassDescriptor(
-			identifier,
-			comment: comment,
-			accessModifier: accessModifier,
-			attributes: attributes,
-			isFinal: isFinal,
-			genericParameters: genericParameters,
-			genericRequirements: genericRequirements,
-			conformances: conformances,
-			members: members,
-		))
-	}
+    /// Creates a member descriptor for a class.
+    ///
+    /// - Parameters:
+    ///   - identifier: The name of the class.
+    ///   - comment: An optional documentation comment for the class.
+    ///   - accessModifier: An optional access level modifier for the class.
+    ///   - attributes: Attributes applied to the class.
+    ///   - isFinal: Whether the class should have the `final` keyword attached.
+    ///   - genericParameters: The generic parameters associated with the class.
+    ///   - genericRequirements: The generic `where` requirements associated with the class.
+    ///   - conformances: The types or protocols the class conforms to.
+    ///   - members: A result builder closure producing the class's member declarations.
+    static func `class`(
+        _ identifier: String,
+        comment: DocCommentDescriptor? = nil,
+        accessModifier: ClassAccessModifierDescriptor? = nil,
+        attributes: [AttributeDescriptor] = [],
+        isFinal: Bool = false,
+        genericParameters: [GenericParameterDescriptor] = [],
+        genericRequirements: [TypeConstraintDescriptor] = [],
+        conformances: [TypeReference] = [],
+        @ClassDeclarationBuilder members: () -> [ClassDeclarationDescriptor] = { [] },
+    ) -> Self {
+        .class(ClassDescriptor(
+            identifier,
+            comment: comment,
+            accessModifier: accessModifier,
+            attributes: attributes,
+            isFinal: isFinal,
+            genericParameters: genericParameters,
+            genericRequirements: genericRequirements,
+            conformances: conformances,
+            members: members,
+        ))
+    }
 }
 
 public extension ArrayBuilder<ClassDeclarationDescriptor> {
-	static func buildExpression(_ expression: ClassDescriptor) -> [T] {
-		[.class(expression)]
-	}
+    static func buildExpression(_ expression: ClassDescriptor) -> [T] {
+        [.class(expression)]
+    }
 }
 
 public extension TopLevelDeclarationDescriptor {

@@ -115,4 +115,48 @@ import SwiftStructureKitTestSupport
         """
         expectRendered(output, equals: expected)
     }
+
+    @Test func renderClassWithEmptyDeinit() {
+        let descriptor = ClassDescriptor("User") {
+            InitializerDescriptor(
+                accessModifier: .public,
+                parameters: [.init("id", type: .string)]
+            ) {}
+            DeinitializerDescriptor {}
+        }
+        let output = RenderTest.render(indentUsing: .tabs) { writer in
+            ClassRenderer.render(descriptor, to: &writer)
+        }
+        let expected = """
+        class User {
+        	public init(id: String) {}
+        
+        	deinit {}
+        }
+        
+        """
+        expectRendered(output, equals: expected)
+    }
+
+    @Test func renderClassWithDeinit() {
+        let descriptor = ClassDescriptor("ContentService") {
+            DeinitializerDescriptor {
+                StatementDescriptor.functionCall(.memberAccess("GlobalRegistry", "unregister")) {
+                    Argument(value: .identifier("self"))
+                }
+            }
+        }
+        let output = RenderTest.render(indentUsing: .tabs) { writer in
+            ClassRenderer.render(descriptor, to: &writer)
+        }
+        let expected = """
+        class ContentService {
+        	deinit {
+        		GlobalRegistry.unregister(self)
+        	}
+        }
+        
+        """
+        expectRendered(output, equals: expected)
+    }
 }

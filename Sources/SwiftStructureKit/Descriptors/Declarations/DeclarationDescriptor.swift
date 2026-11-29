@@ -10,6 +10,9 @@ public enum DeclarationDescriptor: Sendable {
     /// A member that is a class, represented by its ``ClassDescriptor``.
     case `class`(ClassDescriptor)
 
+    /// A deinitializer member of a `~Copyable` type, represented by its ``DeinitializerDescriptor``.
+    case deinitializer(DeinitializerDescriptor)
+
     /// A member that is an enum, represented by its ``AnyEnumDescriptor``.
     case `enum`(AnyEnumDescriptor)
 

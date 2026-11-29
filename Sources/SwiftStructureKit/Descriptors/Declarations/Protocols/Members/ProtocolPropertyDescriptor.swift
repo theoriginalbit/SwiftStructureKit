@@ -44,47 +44,47 @@ public struct ProtocolPropertyDescriptor: Sendable {
 
 /// The accessors required by a protocol property.
 public enum ProtocolPropertyAccessorSpecifier: Sendable {
-	/// The property must be readable.
-	case get
+    /// The property must be readable.
+    case get
 
-	/// The property must be readable and settable.
-	case getSet
+    /// The property must be readable and settable.
+    case getSet
 
-	/// The property must be borrowable.
-	case borrow
+    /// The property must be borrowable.
+    case borrow
 
-	/// The property must support mutable borrowing.
-	case borrowMutate
+    /// The property must support mutable borrowing.
+    case borrowMutate
 }
 
 public extension ProtocolMemberDescriptor {
-	/// Creates a protocol property requirement.
-	///
-	/// - Parameters:
-	///   - comment: An optional documentation comment for the property.
-	///   - attributes: Attributes applied to the property.
-	///   - identifier: The name of the property.
-	///   - type: The property's type.
-	///   - accessorSpecifier: The required property accessors.
-	static func property(
-		comment: DocCommentDescriptor? = nil,
-		attributes: [AttributeDescriptor] = [],
-		identifier: String,
-		type: TypeReference,
-		accessorSpecifier: ProtocolPropertyAccessorSpecifier
-	) -> Self {
-		Self.property(ProtocolPropertyDescriptor(
-			comment: comment,
-			attributes: attributes,
-			identifier: identifier,
-			type: type,
-			accessorSpecifier: accessorSpecifier
-		))
-	}
+    /// Creates a protocol property requirement.
+    ///
+    /// - Parameters:
+    ///   - comment: An optional documentation comment for the property.
+    ///   - attributes: Attributes applied to the property.
+    ///   - identifier: The name of the property.
+    ///   - type: The property's type.
+    ///   - accessorSpecifier: The required property accessors.
+    static func property(
+        comment: DocCommentDescriptor? = nil,
+        attributes: [AttributeDescriptor] = [],
+        identifier: String,
+        type: TypeReference,
+        accessorSpecifier: ProtocolPropertyAccessorSpecifier
+    ) -> Self {
+        Self.property(ProtocolPropertyDescriptor(
+            comment: comment,
+            attributes: attributes,
+            identifier: identifier,
+            type: type,
+            accessorSpecifier: accessorSpecifier
+        ))
+    }
 }
 
 extension ArrayBuilder<ProtocolMemberDescriptor> {
-	public static func buildExpression(_ expression: ProtocolPropertyDescriptor) -> Result {
-		[.property(expression)]
-	}
+    public static func buildExpression(_ expression: ProtocolPropertyDescriptor) -> Result {
+        [.property(expression)]
+    }
 }

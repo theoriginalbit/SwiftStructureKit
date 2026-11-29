@@ -400,9 +400,9 @@ enum CodeRenderingSupport {
             return ""
         }
         var writer = TokenWriter()
-		if identifier.suppressed {
-			writer.write(.Prefix.tilde)
-		}
+        if identifier.suppressed {
+            writer.write(.Prefix.tilde)
+        }
         writer.write(SwiftIdentifier.sanitized(first, position: context.leadingPosition))
         while let next = iterator.next() {
             writer.write(.period)

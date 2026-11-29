@@ -69,42 +69,42 @@ public struct InitializerSignatureDescriptor: Sendable {
 }
 
 public extension ProtocolMemberDescriptor {
-	/// Creates an initializer signature.
-	///
-	/// - Parameters:
-	///   - comment: An optional documentation comment for the function.
-	///   - accessModifier: An optional access modifier for the function.
-	///   - attributes: The attributes applied to the function.
-	///   - failable: Whether the initializer should be declared as `init`, `init?`, or `init!`.
-	///   - parameters: The parameters accepted by the function.
-	///   - genericParameters: The generic parameters declared by the function.
-	///   - genericRequirements: The generic `where` requirements declared by the function.
-	///   - effects: The function's `async` and throwing specifiers.
-	static func initializer(
-		comment: DocCommentDescriptor? = nil,
-		accessModifier: AccessModifierDescriptor? = nil,
-		attributes: [AttributeDescriptor] = [],
-		failable: InitializerSignatureDescriptor.FailableDescriptor? = nil,
-		parameters: ParametersList = [],
-		genericParameters: [GenericParameterDescriptor] = [],
-		genericRequirements: [TypeConstraintDescriptor] = [],
-		effects: EffectSpecifiers<FunctionThrowingSpecifier> = .none,
-	) -> Self {
-		Self.initializer(InitializerSignatureDescriptor(
-			comment: comment,
-			accessModifier: accessModifier,
-			attributes: attributes,
-			failable: failable,
-			parameters: parameters,
-			genericParameters: genericParameters,
-			genericRequirements: genericRequirements,
-			effects: effects,
-		))
-	}
+    /// Creates an initializer signature.
+    ///
+    /// - Parameters:
+    ///   - comment: An optional documentation comment for the function.
+    ///   - accessModifier: An optional access modifier for the function.
+    ///   - attributes: The attributes applied to the function.
+    ///   - failable: Whether the initializer should be declared as `init`, `init?`, or `init!`.
+    ///   - parameters: The parameters accepted by the function.
+    ///   - genericParameters: The generic parameters declared by the function.
+    ///   - genericRequirements: The generic `where` requirements declared by the function.
+    ///   - effects: The function's `async` and throwing specifiers.
+    static func initializer(
+        comment: DocCommentDescriptor? = nil,
+        accessModifier: AccessModifierDescriptor? = nil,
+        attributes: [AttributeDescriptor] = [],
+        failable: InitializerSignatureDescriptor.FailableDescriptor? = nil,
+        parameters: ParametersList = [],
+        genericParameters: [GenericParameterDescriptor] = [],
+        genericRequirements: [TypeConstraintDescriptor] = [],
+        effects: EffectSpecifiers<FunctionThrowingSpecifier> = .none,
+    ) -> Self {
+        Self.initializer(InitializerSignatureDescriptor(
+            comment: comment,
+            accessModifier: accessModifier,
+            attributes: attributes,
+            failable: failable,
+            parameters: parameters,
+            genericParameters: genericParameters,
+            genericRequirements: genericRequirements,
+            effects: effects,
+        ))
+    }
 }
 
 extension ArrayBuilder<ProtocolMemberDescriptor> {
-	public static func buildExpression(_ expression: InitializerSignatureDescriptor) -> Result {
-		[.initializer(expression)]
-	}
+    public static func buildExpression(_ expression: InitializerSignatureDescriptor) -> Result {
+        [.initializer(expression)]
+    }
 }

@@ -12,6 +12,9 @@ enum DeclarationDescriptorRenderer {
         case let .class(descriptor):
             ClassRenderer.render(descriptor, to: &writer)
 
+        case let .deinitializer(descriptor):
+            DeinitializerRenderer.render(descriptor, to: &writer)
+
         case let .enum(descriptor):
             EnumRenderer.render(descriptor, to: &writer)
 
