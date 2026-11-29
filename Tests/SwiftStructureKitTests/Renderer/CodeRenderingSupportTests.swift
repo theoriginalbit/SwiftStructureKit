@@ -59,7 +59,8 @@ import SwiftStructureKitTestSupport
         (.generic("F", arguments: [.int, .identifier("Int.Stride")]), "F<Int, Int.Stride>"),
         (.string.typeMetatype, "String.Type"),
         (.identifier("Foo").protocolMetatype, "Foo.Protocol"),
-        (.metatype(.type(.array(.int))), "Array<Int>.Type")
+        (.metatype(.type(.array(.int))), "Array<Int>.Type"),
+		(.nonCopyable, "~Copyable"),
     ] as [(TypeReference, String)])
     func renderTypeReferences(input: TypeReference, expected: String) {
         let output = CodeRenderingSupport.renderedType(input)

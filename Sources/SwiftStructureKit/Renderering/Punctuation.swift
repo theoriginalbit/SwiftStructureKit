@@ -68,6 +68,9 @@ struct Punctuation: Equatable {
 
     /// Punctuation that is used as a token prefix. They may exist in ``Punctuation`` with different spacing rules.
     enum Prefix {
+        /// The `~` punctuation mark.
+        static let tilde = Punctuation("~", acceptsSpaceBefore: true, acceptsSpaceAfter: false)
+
         /// The `&` punctuation mark.
         static let ampersand = Punctuation("&", acceptsSpaceBefore: true, acceptsSpaceAfter: false)
 

@@ -36,7 +36,7 @@ public struct MemberAccessDescriptor: Sendable {
     /// For example `foo.bar`.
     public static func memberAccess(_ left: String?, _ right: String) -> Self {
         MemberAccessDescriptor(
-            left.map(ExpressionDescriptor.identifier(_:)),
+            left.map { ExpressionDescriptor.identifier($0) },
             right
         )
     }

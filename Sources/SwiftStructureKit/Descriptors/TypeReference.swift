@@ -225,6 +225,11 @@ public extension TypeReference {
         .identifier("Hashable")
     }
 
+    /// A type reference to `~Copyable`.
+    static var nonCopyable: Self {
+        return .identifier(TypeIdentifier("Copyable", suppressed: true))
+    }
+
     /// A type reference to `Void`.
     static var void: Self {
         // hello reader, did you know that Void is declared as a
