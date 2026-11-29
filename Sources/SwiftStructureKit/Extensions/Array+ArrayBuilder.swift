@@ -3,7 +3,7 @@
 //
 
 public extension Array {
-	init(@ArrayBuilder<Element> _ build: () -> [Element]) {
-		self = build()
-	}
+    init(@ArrayBuilder<Element> _ build: () -> [Element]) {
+        self = build()
+    }
 }

@@ -7,283 +7,283 @@ import enum SwiftStructureKit.ArrayBuilder
 import Testing
 
 enum GitDiffTest {
-	static func writeToFile(_ data: Data) throws -> URL {
-		let path = FileManager.default.temporaryDirectory
-			.appending(component: UUID().uuidString)
-		try data.write(to: path)
-		return path
-	}
+    static func writeToFile(_ data: Data) throws -> URL {
+        let path = FileManager.default.temporaryDirectory
+            .appending(component: UUID().uuidString)
+        try data.write(to: path)
+        return path
+    }
 
-	static func assert(
-		_ actualURL: URL,
-		matches expectedURL: URL,
-		attachmentName: String?,
-		sourceLocation: SourceLocation,
-	) throws {
-		let diff = try _gitDiff(
-			expected: expectedURL,
-			actual: actualURL,
-		)
-		guard diff.hasDifferences else {
-			// no diffs, success!
-			return
-		}
-		// Now let's work out what the diffs are
-		let whitespaceDiff = try _gitDiff(
-			expected: expectedURL,
-			actual: actualURL,
-			ignoringWhitespace: true,
-		)
-		// If every difference disappears when whitespace is ignored, they are all
-		// whitespace-only issues, so each issue line can say so.
-		let isWhitespaceOnly = !whitespaceDiff.hasDifferences
+    static func assert(
+        _ actualURL: URL,
+        matches expectedURL: URL,
+        attachmentName: String?,
+        sourceLocation: SourceLocation,
+    ) throws {
+        let diff = try _gitDiff(
+            expected: expectedURL,
+            actual: actualURL,
+        )
+        guard diff.hasDifferences else {
+            // no diffs, success!
+            return
+        }
+        // Now let's work out what the diffs are
+        let whitespaceDiff = try _gitDiff(
+            expected: expectedURL,
+            actual: actualURL,
+            ignoringWhitespace: true,
+        )
+        // If every difference disappears when whitespace is ignored, they are all
+        // whitespace-only issues, so each issue line can say so.
+        let isWhitespaceOnly = !whitespaceDiff.hasDifferences
 
-		// Keep the complete git output for diffs with surrounding context
-		let attachmentName = attachmentName ?? actualURL.lastPathComponent
-		AttachmentRecorder.record(diff.rawOutput.convertToData(), attachmentName: "\(attachmentName).diff", sourceLocation: sourceLocation)
+        // Keep the complete git output for diffs with surrounding context
+        let attachmentName = attachmentName ?? actualURL.lastPathComponent
+        AttachmentRecorder.record(diff.rawOutput.convertToData(), attachmentName: "\(attachmentName).diff", sourceLocation: sourceLocation)
 
-		guard !diff.changes.isEmpty else {
-			Issue.record("Generated output does not match reference.", sourceLocation: sourceLocation)
-			return
-		}
+        guard !diff.changes.isEmpty else {
+            Issue.record("Generated output does not match reference.", sourceLocation: sourceLocation)
+            return
+        }
 
-		// Report each diff hunk as separate issues to make it easier to grok.
-		for change in diff.changes {
-			Issue.record(
-				"""
-				\(change.summary(isWhitespaceOnly: isWhitespaceOnly))
-				\(change.body)
-				""",
-				sourceLocation: sourceLocation
-			)
-		}
-	}
+        // Report each diff hunk as separate issues to make it easier to grok.
+        for change in diff.changes {
+            Issue.record(
+                """
+                \(change.summary(isWhitespaceOnly: isWhitespaceOnly))
+                \(change.body)
+                """,
+                sourceLocation: sourceLocation
+            )
+        }
+    }
 
-	private static func _gitDiff(
-		expected: URL,
-		actual: URL,
-		ignoringWhitespace: Bool = false,
-	) throws -> GitResult {
-		let process = Process()
-		let output = Pipe()
-		let error = Pipe()
+    private static func _gitDiff(
+        expected: URL,
+        actual: URL,
+        ignoringWhitespace: Bool = false,
+    ) throws -> GitResult {
+        let process = Process()
+        let output = Pipe()
+        let error = Pipe()
 
-		process.executableURL = URL(fileURLWithPath: "/usr/bin/git")
-		process.arguments = _gitArguments(
-			ignoresWhitespace: ignoringWhitespace,
-			expected: expected,
-			actual: actual
-		)
-		process.standardOutput = output
-		process.standardError = error
+        process.executableURL = URL(fileURLWithPath: "/usr/bin/git")
+        process.arguments = _gitArguments(
+            ignoresWhitespace: ignoringWhitespace,
+            expected: expected,
+            actual: actual
+        )
+        process.standardOutput = output
+        process.standardError = error
 
-		try process.run()
+        try process.run()
 
-		let data = output.fileHandleForReading.readDataToEndOfFile()
-		let errorData = error.fileHandleForReading.readDataToEndOfFile()
-		process.waitUntilExit()
+        let data = output.fileHandleForReading.readDataToEndOfFile()
+        let errorData = error.fileHandleForReading.readDataToEndOfFile()
+        process.waitUntilExit()
 
-		// Status codes from git diff
-		//  0  = identical
-		//  1  = differences found
-		//  >1 = error
-		guard process.terminationStatus <= 1 else {
-			throw GitDiffError(
-				terminationStatus: process.terminationStatus,
-				output: String(decoding: errorData, as: UTF8.self),
-			)
-		}
+        // Status codes from git diff
+        //  0  = identical
+        //  1  = differences found
+        //  >1 = error
+        guard process.terminationStatus <= 1 else {
+            throw GitDiffError(
+                terminationStatus: process.terminationStatus,
+                output: String(decoding: errorData, as: UTF8.self),
+            )
+        }
 
-		let diff = String(decoding: data, as: UTF8.self)
-		return GitResult(
-			rawOutput: diff,
-			changes: _changes(in: diff),
-			hasDifferences: process.terminationStatus == 1,
-		)
-	}
+        let diff = String(decoding: data, as: UTF8.self)
+        return GitResult(
+            rawOutput: diff,
+            changes: _changes(in: diff),
+            hasDifferences: process.terminationStatus == 1,
+        )
+    }
 
-	@ArrayBuilder<String>
-	private static func _gitArguments(ignoresWhitespace: Bool, expected: URL, actual: URL) -> [String] {
-		"diff"
-		"--no-index"
-		"--no-color" // in case color.ui = always is set globally
-		"--diff-algorithm=histogram"
-		if ignoresWhitespace {
-			"--ignore-all-space"
-		}
-		"--"
-		expected.path
-		actual.path
-	}
+    @ArrayBuilder<String>
+    private static func _gitArguments(ignoresWhitespace: Bool, expected: URL, actual: URL) -> [String] {
+        "diff"
+        "--no-index"
+        "--no-color" // in case color.ui = always is set globally
+        "--diff-algorithm=histogram"
+        if ignoresWhitespace {
+            "--ignore-all-space"
+        }
+        "--"
+        expected.path
+        actual.path
+    }
 
-	/// Splits git's output into one change per unbroken run of removed/added lines.
-	///
-	/// Git groups nearby changes into a single hunk and pads each with context lines.
-	/// Line numbers are tracked here rather than read from the hunk header, so each
-	/// change gets exact ranges and the context is dropped.
-	private static func _changes(in diff: String) -> [Change] {
-		var changes: [Change] = []
-		var current: Change?
-		var expectedLine = 0
-		var actualLine = 0
-		var inHunk = false
+    /// Splits git's output into one change per unbroken run of removed/added lines.
+    ///
+    /// Git groups nearby changes into a single hunk and pads each with context lines.
+    /// Line numbers are tracked here rather than read from the hunk header, so each
+    /// change gets exact ranges and the context is dropped.
+    private static func _changes(in diff: String) -> [Change] {
+        var changes: [Change] = []
+        var current: Change?
+        var expectedLine = 0
+        var actualLine = 0
+        var inHunk = false
 
-		func finishCurrent() {
-			if let change = current {
-				changes.append(change)
-				current = nil
-			}
-		}
+        func finishCurrent() {
+            if let change = current {
+                changes.append(change)
+                current = nil
+            }
+        }
 
-		for line in diff.split(separator: "\n", omittingEmptySubsequences: true) {
-			if line.hasPrefix("@@") {
-				finishCurrent()
-				guard let starts = _hunkStarts(line) else {
-					inHunk = false
-					continue
-				}
-				inHunk = true
-				(expectedLine, actualLine) = starts
-				continue
-			}
+        for line in diff.split(separator: "\n", omittingEmptySubsequences: true) {
+            if line.hasPrefix("@@") {
+                finishCurrent()
+                guard let starts = _hunkStarts(line) else {
+                    inHunk = false
+                    continue
+                }
+                inHunk = true
+                (expectedLine, actualLine) = starts
+                continue
+            }
 
-			// Ignore every line before the first hunk (denoted by @@) as it is
-			// patch metadata, which when using `--no-index` is two explicit file
-			// paths which were provided by the test; the expected output
-			// reference file and a temp file with the actual output.
-			guard inHunk, let marker = line.first else { continue }
+            // Ignore every line before the first hunk (denoted by @@) as it is
+            // patch metadata, which when using `--no-index` is two explicit file
+            // paths which were provided by the test; the expected output
+            // reference file and a temp file with the actual output.
+            guard inHunk, let marker = line.first else { continue }
 
-			// Whitespace failures are hard to grok with a standard no-colour
-			// pipe; so just in case it's a whitespace issue this will eagerly
-			// replace the invisibles with symbols
-			switch marker {
-			case " ":
-				finishCurrent()
-				expectedLine += 1
-				actualLine += 1
-			case "-":
-				current = current ?? Change(expectedStart: expectedLine, actualStart: actualLine)
-				current?.expectedCount += 1
-				current?.lines.append(_visualizeWhitespace(line))
-				expectedLine += 1
-			case "+":
-				current = current ?? Change(expectedStart: expectedLine, actualStart: actualLine)
-				current?.actualCount += 1
-				current?.lines.append(_visualizeWhitespace(line))
-				actualLine += 1
-			default:
-				// "\ No newline at end of file" belongs to the line above it.
-				current?.lines.append(String(line))
-			}
-		}
+            // Whitespace failures are hard to grok with a standard no-colour
+            // pipe; so just in case it's a whitespace issue this will eagerly
+            // replace the invisibles with symbols
+            switch marker {
+            case " ":
+                finishCurrent()
+                expectedLine += 1
+                actualLine += 1
+            case "-":
+                current = current ?? Change(expectedStart: expectedLine, actualStart: actualLine)
+                current?.expectedCount += 1
+                current?.lines.append(_visualizeWhitespace(line))
+                expectedLine += 1
+            case "+":
+                current = current ?? Change(expectedStart: expectedLine, actualStart: actualLine)
+                current?.actualCount += 1
+                current?.lines.append(_visualizeWhitespace(line))
+                actualLine += 1
+            default:
+                // "\ No newline at end of file" belongs to the line above it.
+                current?.lines.append(String(line))
+            }
+        }
 
-		finishCurrent()
-		return changes
-	}
+        finishCurrent()
+        return changes
+    }
 
-	/// Reads the first reference and output line numbers from a hunk header.
-	private static func _hunkStarts(_ header: Substring) -> (expected: Int, actual: Int)? {
-		// Hunk start format:
-		// @@ -12,3 +12,4 @@ optional context
-		guard let ranges = header.split(separator: "@@").first?.split(separator: " "),
-			  ranges.count == 2,
-			  let expected = _hunkStart(ranges[0]),
-			  let actual = _hunkStart(ranges[1])
-		else {
-			return nil
-		}
+    /// Reads the first reference and output line numbers from a hunk header.
+    private static func _hunkStarts(_ header: Substring) -> (expected: Int, actual: Int)? {
+        // Hunk start format:
+        // @@ -12,3 +12,4 @@ optional context
+        guard let ranges = header.split(separator: "@@").first?.split(separator: " "),
+              ranges.count == 2,
+              let expected = _hunkStart(ranges[0]),
+              let actual = _hunkStart(ranges[1])
+        else {
+            return nil
+        }
 
-		return (expected, actual)
-	}
+        return (expected, actual)
+    }
 
-	/// Reads a header range such as `-12,3`, `+12` or `-12,0`. When the count is 0, git
-	/// reports the line *before* the gap, so the first affected line is the next one.
-	private static func _hunkStart(_ range: Substring) -> Int? {
-		let parts = range.dropFirst().split(separator: ",", omittingEmptySubsequences: false)	// drop the - or + sign
-		guard let start = parts.first.flatMap({ Int($0) }) else {
-			return nil
-		}
+    /// Reads a header range such as `-12,3`, `+12` or `-12,0`. When the count is 0, git
+    /// reports the line *before* the gap, so the first affected line is the next one.
+    private static func _hunkStart(_ range: Substring) -> Int? {
+        let parts = range.dropFirst().split(separator: ",", omittingEmptySubsequences: false)	// drop the - or + sign
+        guard let start = parts.first.flatMap({ Int($0) }) else {
+            return nil
+        }
 
-		let count = parts.dropFirst().first.flatMap { Int($0) } ?? 1
-		return count == 0 ? start + 1 : start
-	}
+        let count = parts.dropFirst().first.flatMap { Int($0) } ?? 1
+        return count == 0 ? start + 1 : start
+    }
 
-	private static func _visualizeWhitespace(_ line: Substring) -> String {
-		guard let first = line.first, first == "+" || first == "-" || first == " " else {
-			return String(line)
-		}
-		let remaining = line.dropFirst()
-			.map {
-				switch $0 {
-				case "\t": "»   "
-				case " ": "·"
-				default: String($0)
-				}
-			}
-			.joined()
-		return String(first) + remaining
-	}
+    private static func _visualizeWhitespace(_ line: Substring) -> String {
+        guard let first = line.first, first == "+" || first == "-" || first == " " else {
+            return String(line)
+        }
+        let remaining = line.dropFirst()
+            .map {
+                switch $0 {
+                case "\t": "»   "
+                case " ": "·"
+                default: String($0)
+                }
+            }
+            .joined()
+        return String(first) + remaining
+    }
 
-	private struct GitResult {
-		let rawOutput: String
-		let changes: [Change]
-		let hasDifferences: Bool
-	}
+    private struct GitResult {
+        let rawOutput: String
+        let changes: [Change]
+        let hasDifferences: Bool
+    }
 
-	private struct Change {
-		let expectedStart: Int
-		let actualStart: Int
-		var expectedCount = 0
-		var actualCount = 0
-		var lines: [String] = []
+    private struct Change {
+        let expectedStart: Int
+        let actualStart: Int
+        var expectedCount = 0
+        var actualCount = 0
+        var lines: [String] = []
 
-		var body: String {
-			lines.joined(separator: "\n")
-		}
+        var body: String {
+            lines.joined(separator: "\n")
+        }
 
-		func summary(isWhitespaceOnly: Bool) -> String {
-			let expected = expectedCount == 1
-			? "line \(expectedStart)"
-			: "lines \(expectedStart)-\(expectedStart + max(expectedCount, 1) - 1)"
-			let actual = actualCount == 1
-			? "line \(actualStart)"
-			: "lines \(actualStart)-\(actualStart + max(actualCount, 1) - 1)"
+        func summary(isWhitespaceOnly: Bool) -> String {
+            let expected = expectedCount == 1
+                ? "line \(expectedStart)"
+                : "lines \(expectedStart)-\(expectedStart + max(expectedCount, 1) - 1)"
+            let actual = actualCount == 1
+                ? "line \(actualStart)"
+                : "lines \(actualStart)-\(actualStart + max(actualCount, 1) - 1)"
 
-			if isWhitespaceOnly {
-				let location = expectedCount > 0
-				? "reference \(expected)"
-				: "output \(actual)"
-				return "Whitespace differs at \(location); check tabs, spaces, and string literals."
-			}
+            if isWhitespaceOnly {
+                let location = expectedCount > 0
+                    ? "reference \(expected)"
+                    : "output \(actual)"
+                return "Whitespace differs at \(location); check tabs, spaces, and string literals."
+            }
 
-			switch (expectedCount, actualCount) {
-			case let (0, added):
-				let (extra, place, joiner) = added == 1
-				? ("an extra line", String(actualStart), "is")
-				: ("\(added) extra lines", "\(actualStart)-\(actualStart + added - 1)", "are")
-				return "Output has \(extra) at \(place) that \(joiner) not in the reference."
-			case (_, 0):
-				return "Output is missing reference \(expected)."
-			case let (removed, added) where removed == added:
-				return removed == 1
-				? "Line \(expectedStart) differs from the reference."
-				: "Lines \(expectedStart)-\(expectedStart + removed - 1) differ from the reference."
-			default:
-				return "Reference \(expected) became \(actual) in the output."
-			}
-		}
-	}
+            switch (expectedCount, actualCount) {
+            case let (0, added):
+                let (extra, place, joiner) = added == 1
+                    ? ("an extra line", String(actualStart), "is")
+                    : ("\(added) extra lines", "\(actualStart)-\(actualStart + added - 1)", "are")
+                return "Output has \(extra) at \(place) that \(joiner) not in the reference."
+            case (_, 0):
+                return "Output is missing reference \(expected)."
+            case let (removed, added) where removed == added:
+                return removed == 1
+                    ? "Line \(expectedStart) differs from the reference."
+                    : "Lines \(expectedStart)-\(expectedStart + removed - 1) differ from the reference."
+            default:
+                return "Reference \(expected) became \(actual) in the output."
+            }
+        }
+    }
 
-	private struct GitDiffError: Error, CustomStringConvertible {
-		let terminationStatus: Int32
-		let output: String
+    private struct GitDiffError: Error, CustomStringConvertible {
+        let terminationStatus: Int32
+        let output: String
 
-		var description: String {
-			"""
-			git diff failed with exit status \(terminationStatus).
-
-			\(output)
-			"""
-		}
-	}
+        var description: String {
+            """
+            git diff failed with exit status \(terminationStatus).
+            
+            \(output)
+            """
+        }
+    }
 }

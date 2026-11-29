@@ -4,120 +4,120 @@
 
 /// An import statement in a Swift source file.
 public struct ImportDescriptor: Sendable {
-	/// The kind of declaration being imported, when the import is kind-qualified.
-	public enum Kind: Sendable {
-		/// A class declaration, as in `import class Module.Type`.
-		case `class`
+    /// The kind of declaration being imported, when the import is kind-qualified.
+    public enum Kind: Sendable {
+        /// A class declaration, as in `import class Module.Type`.
+        case `class`
 
-		/// An enum declaration, as in `import enum Module.Type`.
-		case `enum`
+        /// An enum declaration, as in `import enum Module.Type`.
+        case `enum`
 
-		/// A function declaration, as in `import func Module.function`.
-		case function
+        /// A function declaration, as in `import func Module.function`.
+        case function
 
-		/// A protocol declaration, as in `import protocol Module.Protocol`.
-		case `protocol`
+        /// A protocol declaration, as in `import protocol Module.Protocol`.
+        case `protocol`
 
-		/// A struct declaration, as in `import struct Module.Type`.
-		case `struct`
+        /// A struct declaration, as in `import struct Module.Type`.
+        case `struct`
 
-		/// A typealias declaration, as in `import typealias Module.Name`.
-		case `typealias`
+        /// A typealias declaration, as in `import typealias Module.Name`.
+        case `typealias`
 
-		/// A variable, as in `import var Module.VARIABLE`
-		case `var`
+        /// A variable, as in `import var Module.VARIABLE`
+        case `var`
 
-		/// A variable, as in `import let Module.VARIABLE`
-		case `let`
-	}
+        /// A variable, as in `import let Module.VARIABLE`
+        case `let`
+    }
 
-	/// The module being imported.
-	public let moduleName: String
+    /// The module being imported.
+    public let moduleName: String
 
-	/// An optional submodule or symbol within the module.
-	public let submodule: String?
+    /// An optional submodule or symbol within the module.
+    public let submodule: String?
 
-	/// The access level specified for the import, if any.
-	public let accessModifier: AccessModifierDescriptor?
+    /// The access level specified for the import, if any.
+    public let accessModifier: AccessModifierDescriptor?
 
-	/// Attributes attached to the import, such as `@_exported` or `@testable`.
-	public let attributes: [AttributeDescriptor]
+    /// Attributes attached to the import, such as `@_exported` or `@testable`.
+    public let attributes: [AttributeDescriptor]
 
-	/// The imported declaration kind, if this is a kind-qualified import.
-	public let kind: Kind?
+    /// The imported declaration kind, if this is a kind-qualified import.
+    public let kind: Kind?
 
-	/// Creates an import descriptor.
-	///
-	/// - Parameters:
-	///   - moduleName: The module to import.
-	///   - submodule: An optional submodule or symbol within the module.
-	///   - accessModifier: An optional access level modifier for the import.
-	///   - attributes: Attributes attached to the import.
-	///   - kind: An optional declaration kind for a kind-qualified import.
-	public init(
-		_ moduleName: String,
-		submodule: String? = nil,
-		accessModifier: AccessModifierDescriptor? = nil,
-		attributes: [AttributeDescriptor] = [],
-		kind: Kind? = nil,
-	) {
-		self.moduleName = moduleName
-		self.submodule = submodule
-		self.accessModifier = accessModifier
-		self.attributes = attributes
-		self.kind = kind
-	}
+    /// Creates an import descriptor.
+    ///
+    /// - Parameters:
+    ///   - moduleName: The module to import.
+    ///   - submodule: An optional submodule or symbol within the module.
+    ///   - accessModifier: An optional access level modifier for the import.
+    ///   - attributes: Attributes attached to the import.
+    ///   - kind: An optional declaration kind for a kind-qualified import.
+    public init(
+        _ moduleName: String,
+        submodule: String? = nil,
+        accessModifier: AccessModifierDescriptor? = nil,
+        attributes: [AttributeDescriptor] = [],
+        kind: Kind? = nil,
+    ) {
+        self.moduleName = moduleName
+        self.submodule = submodule
+        self.accessModifier = accessModifier
+        self.attributes = attributes
+        self.kind = kind
+    }
 }
 
 public extension ImportDescriptor {
-	static var foundation: Self { Self("Foundation") }
+    static var foundation: Self { Self("Foundation") }
 
-	static func foundation(
-		_ submodule: String? = nil,
-		accessModifier: AccessModifierDescriptor? = nil,
-		attributes: [AttributeDescriptor] = [],
-		kind: Kind? = nil,
-	) -> Self {
-		Self(
-			"Foundation",
-			submodule: submodule,
-			accessModifier: accessModifier,
-			attributes: attributes,
-			kind: kind
-		)
-	}
+    static func foundation(
+        _ submodule: String? = nil,
+        accessModifier: AccessModifierDescriptor? = nil,
+        attributes: [AttributeDescriptor] = [],
+        kind: Kind? = nil,
+    ) -> Self {
+        Self(
+            "Foundation",
+            submodule: submodule,
+            accessModifier: accessModifier,
+            attributes: attributes,
+            kind: kind
+        )
+    }
 
-	static var uiKit: Self { Self("UIKit") }
+    static var uiKit: Self { Self("UIKit") }
 
-	static func uiKit(
-		_ submodule: String? = nil,
-		accessModifier: AccessModifierDescriptor? = nil,
-		attributes: [AttributeDescriptor] = [],
-		kind: Kind? = nil,
-	) -> Self {
-		Self(
-			"UIKit",
-			submodule: submodule,
-			accessModifier: accessModifier,
-			attributes: attributes,
-			kind: kind
-		)
-	}
+    static func uiKit(
+        _ submodule: String? = nil,
+        accessModifier: AccessModifierDescriptor? = nil,
+        attributes: [AttributeDescriptor] = [],
+        kind: Kind? = nil,
+    ) -> Self {
+        Self(
+            "UIKit",
+            submodule: submodule,
+            accessModifier: accessModifier,
+            attributes: attributes,
+            kind: kind
+        )
+    }
 
-	static var appKit: Self { Self("AppKit") }
+    static var appKit: Self { Self("AppKit") }
 
-	static func appKit(
-		_ submodule: String? = nil,
-		accessModifier: AccessModifierDescriptor? = nil,
-		attributes: [AttributeDescriptor] = [],
-		kind: Kind? = nil,
-	) -> Self {
-		Self(
-			"AppKit",
-			submodule: submodule,
-			accessModifier: accessModifier,
-			attributes: attributes,
-			kind: kind
-		)
-	}
+    static func appKit(
+        _ submodule: String? = nil,
+        accessModifier: AccessModifierDescriptor? = nil,
+        attributes: [AttributeDescriptor] = [],
+        kind: Kind? = nil,
+    ) -> Self {
+        Self(
+            "AppKit",
+            submodule: submodule,
+            accessModifier: accessModifier,
+            attributes: attributes,
+            kind: kind
+        )
+    }
 }

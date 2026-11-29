@@ -4,33 +4,33 @@
 
 /// An inline comment.
 public struct InlineCommentDescriptor: Sendable {
-	/// The text of the inline comment.
-	public let value: String
+    /// The text of the inline comment.
+    public let value: String
 
-	/// Creates an inline comment from its text.
-	///
-	/// - Parameter value: The comment text.
-	public init(_ value: String) {
-		self.value = value
-	}
+    /// Creates an inline comment from its text.
+    ///
+    /// - Parameter value: The comment text.
+    public init(_ value: String) {
+        self.value = value
+    }
 }
 
 extension InlineCommentDescriptor: ExpressibleByStringLiteral {
-	public init(stringLiteral value: StringLiteralType) {
-		self.value = value
-	}
+    public init(stringLiteral value: StringLiteralType) {
+        self.value = value
+    }
 }
 
 extension InlineCommentDescriptor: ExpressibleByStringInterpolation {}
 
 extension ArrayBuilder where T == StatementDescriptor {
-	public static func buildExpression(_ expression: InlineCommentDescriptor) -> Result {
-		[.comment(expression)]
-	}
+    public static func buildExpression(_ expression: InlineCommentDescriptor) -> Result {
+        [.comment(expression)]
+    }
 }
 
 extension ArrayBuilder<TopLevelDeclarationDescriptor> {
-	public static func buildExpression(_ expression: InlineCommentDescriptor) -> Result {
-		[.comment(expression)]
-	}
+    public static func buildExpression(_ expression: InlineCommentDescriptor) -> Result {
+        [.comment(expression)]
+    }
 }

@@ -6,6 +6,6 @@
 public typealias ParametersList = List<ParameterDescriptor>
 
 public extension ParametersList {
-	/// A parameter in a parameter list.
-	typealias Parameter = ParameterDescriptor
+    /// A parameter in a parameter list.
+    typealias Parameter = ParameterDescriptor
 }

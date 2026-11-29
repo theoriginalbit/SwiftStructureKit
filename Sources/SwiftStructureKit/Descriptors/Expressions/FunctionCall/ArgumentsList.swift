@@ -6,6 +6,6 @@
 public typealias ArgumentsList = List<Argument>
 
 public extension ArgumentsList {
-	/// An argument passed to a function call expression.
-	typealias Argument = ArgumentDescriptor
+    /// An argument passed to a function call expression.
+    typealias Argument = ArgumentDescriptor
 }

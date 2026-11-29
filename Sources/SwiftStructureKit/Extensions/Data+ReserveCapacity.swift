@@ -5,8 +5,8 @@
 import Foundation
 
 extension Data {
-	init(reserveCapacity size: Int) {
-		self.init()
-		reserveCapacity(size)
-	}
+    init(reserveCapacity size: Int) {
+        self.init()
+        reserveCapacity(size)
+    }
 }

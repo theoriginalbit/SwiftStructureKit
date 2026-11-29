@@ -3,17 +3,17 @@
 //
 
 public struct NonEmptyList<Element: Sendable>: Sendable {
-	public let elements: [Element]
+    public let elements: [Element]
 
-	public init(_ element: Element, _ elements: Element...) {
-		self.elements = CollectionOfOne(element) + elements
-	}
+    public init(_ element: Element, _ elements: Element...) {
+        self.elements = CollectionOfOne(element) + elements
+    }
 
-	public init(@NonEmptyListBuilder<Element> _ elements: () -> Self) {
-		self = elements()
-	}
+    public init(@NonEmptyListBuilder<Element> _ elements: () -> Self) {
+        self = elements()
+    }
 
-	init(_unchecked elements: [Element]) {
-		self.elements = elements
-	}
+    init(_unchecked elements: [Element]) {
+        self.elements = elements
+    }
 }
