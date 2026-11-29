@@ -19,8 +19,8 @@ public enum ClassDeclarationDescriptor: Sendable {
     /// A member that is a function, represented by its ``FunctionDescriptor``.
     case function(FunctionDescriptor)
 
-    /// A member that is an initializer, represented by its ``InitializerDescriptor``.
-    case initializer(InitializerDescriptor)
+    /// A member that is an initializer, represented by its ``ClassInitializerDescriptor``.
+    case initializer(ClassInitializerDescriptor)
 
     /// A member that is a mark comment, represented by its ``MarkCommentDescriptor``
     case mark(MarkCommentDescriptor)

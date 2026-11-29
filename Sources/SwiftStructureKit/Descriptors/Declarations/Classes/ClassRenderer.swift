@@ -36,7 +36,7 @@ enum ClassRenderer {
         }
     }
 
-    private static func renderedAccessModifier(_ accessModifier: ClassAccessModifierDescriptor) -> String {
+    static func renderedAccessModifier(_ accessModifier: ClassAccessModifierDescriptor) -> String {
         switch accessModifier {
         case .open: "open"
         case .public: "public"
@@ -66,7 +66,7 @@ enum ClassRenderer {
             FunctionRenderer.render(descriptor, to: &writer)
 
         case let .initializer(descriptor):
-            InitializerRenderer.render(descriptor, to: &writer)
+            ClassInitializerRenderer.render(descriptor, to: &writer)
 
         case let .mark(descriptor):
             CommentRenderer.render(descriptor, to: &writer)

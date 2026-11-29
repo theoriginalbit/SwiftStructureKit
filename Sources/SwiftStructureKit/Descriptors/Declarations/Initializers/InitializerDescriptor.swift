@@ -36,7 +36,7 @@ public struct InitializerDescriptor: Sendable {
         comment: DocCommentDescriptor? = nil,
         accessModifier: AccessModifierDescriptor? = nil,
         attributes: [AttributeDescriptor] = [],
-        failable: InitializerSignatureDescriptor.FailableDescriptor? = nil,
+        failable: InitializerFailableDescriptor? = nil,
         parameters: ParametersList = [],
         genericParameters: [GenericParameterDescriptor] = [],
         genericRequirements: [TypeConstraintDescriptor] = [],
@@ -88,7 +88,7 @@ public extension InitializerDescriptor {
         comment: DocCommentDescriptor? = nil,
         accessModifier: AccessModifierDescriptor? = nil,
         attributes: [AttributeDescriptor] = [],
-        failable: InitializerSignatureDescriptor.FailableDescriptor? = nil,
+        failable: InitializerFailableDescriptor? = nil,
         parameters: ParametersList = [],
         genericParameters: [GenericParameterDescriptor] = [],
         genericRequirements: [TypeConstraintDescriptor] = [],
@@ -129,7 +129,7 @@ public extension DeclarationDescriptor {
         comment: DocCommentDescriptor? = nil,
         accessModifier: AccessModifierDescriptor? = nil,
         attributes: [AttributeDescriptor] = [],
-        failable: InitializerSignatureDescriptor.FailableDescriptor? = nil,
+        failable: InitializerFailableDescriptor? = nil,
         parameters: ParametersList = [],
         genericParameters: [GenericParameterDescriptor] = [],
         genericRequirements: [TypeConstraintDescriptor] = [],
@@ -151,51 +151,6 @@ public extension DeclarationDescriptor {
 }
 
 public extension ArrayBuilder<DeclarationDescriptor> {
-    static func buildExpression(_ expression: InitializerDescriptor) -> [T] {
-        [.initializer(expression)]
-    }
-}
-
-public extension ClassDeclarationDescriptor {
-    /// Creates a member descriptor for an initializer.
-    ///
-    /// - Parameters:
-    ///   - comment: An optional documentation comment for the initializer.
-    ///   - accessModifier: An optional access modifier (e.g. `public`, `private`) for the initializer.
-    ///   - attributes: Attributes applied to the initializer.
-    ///   - failable: Whether the initializer is failable (i.e. `init?`).
-    ///   - parameters: The list of parameters the initializer accepts. Defaults to an empty list.
-    ///   - genericParameters: The generic parameters declared by the initializer.
-    ///   - genericRequirements: The generic `where` requirements declared by the initializer.
-    ///   - effects: Effect specifiers (e.g. `throws`, `async`) for the initializer.
-    ///   - body: A ``CodeBlockBuilder`` closure that produces the statements making up the initializer's body.
-    /// - Returns: A ``DeclarationDescriptor/initializer(_:)`` member descriptor configured as an initializer.
-    static func initializer(
-        comment: DocCommentDescriptor? = nil,
-        accessModifier: AccessModifierDescriptor? = nil,
-        attributes: [AttributeDescriptor] = [],
-        failable: InitializerSignatureDescriptor.FailableDescriptor? = nil,
-        parameters: ParametersList = [],
-        genericParameters: [GenericParameterDescriptor] = [],
-        genericRequirements: [TypeConstraintDescriptor] = [],
-        effects: EffectSpecifiers<FunctionThrowingSpecifier> = .none,
-        @CodeBlockBuilder body: () -> [StatementDescriptor] = { [] },
-    ) -> Self {
-        Self.initializer(InitializerDescriptor(
-            comment: comment,
-            accessModifier: accessModifier,
-            attributes: attributes,
-            failable: failable,
-            parameters: parameters,
-            genericParameters: genericParameters,
-            genericRequirements: genericRequirements,
-            effects: effects,
-            body: body,
-        ))
-    }
-}
-
-public extension ArrayBuilder<ClassDeclarationDescriptor> {
     static func buildExpression(_ expression: InitializerDescriptor) -> [T] {
         [.initializer(expression)]
     }

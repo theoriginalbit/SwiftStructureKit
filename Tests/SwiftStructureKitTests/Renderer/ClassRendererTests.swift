@@ -159,4 +159,74 @@ import SwiftStructureKitTestSupport
         """
         expectRendered(output, equals: expected)
     }
+
+    @Test("Render each class access modifier", arguments: [
+        (ClassAccessModifierDescriptor.open, "open"),
+        (ClassAccessModifierDescriptor.public, "public"),
+        (ClassAccessModifierDescriptor.package, "package"),
+        (ClassAccessModifierDescriptor.internal, "internal"),
+        (ClassAccessModifierDescriptor.fileprivate, "fileprivate"),
+        (ClassAccessModifierDescriptor.private, "private"),
+    ])
+    func renderAccessModifier(accessModifier: ClassAccessModifierDescriptor, expectedModifier: String) {
+        let descriptor = ClassDescriptor("Visible", accessModifier: accessModifier)
+        let output = RenderTest.render { writer in
+            ClassRenderer.render(descriptor, to: &writer)
+        }
+        let expected = """
+            \(expectedModifier) class Visible {}
+
+            """
+        expectRendered(output, equals: expected)
+    }
+
+    @Test("Sanitize class identifiers", arguments: [
+        ("default", "`default`"),
+        ("$User", "_dollar_User"),
+    ])
+    func sanitizeClassIdentifier(identifier: String, expectedIdentifier: String) {
+        let descriptor = ClassDescriptor(identifier)
+        let output = RenderTest.render { writer in
+            ClassRenderer.render(descriptor, to: &writer)
+        }
+        let expected = """
+            class \(expectedIdentifier) {}
+
+            """
+        expectRendered(output, equals: expected)
+    }
+
+    @Test("Remove duplicate class conformances")
+    func removeDuplicateConformances() {
+        let descriptor = ClassDescriptor("UniqueConformances", conformances: [
+            .sendable,
+            .equatable,
+            .sendable,
+        ])
+        let output = RenderTest.render { writer in
+            ClassRenderer.render(descriptor, to: &writer)
+        }
+        let expected = """
+            class UniqueConformances: Sendable, Equatable {}
+
+            """
+        expectRendered(output, equals: expected)
+    }
+
+    @Test("Render nested class members")
+    func renderNestedClassMember() {
+        let descriptor = ClassDescriptor("Outer") {
+            ClassDescriptor("Inner")
+        }
+        let output = RenderTest.render { writer in
+            ClassRenderer.render(descriptor, to: &writer)
+        }
+        let expected = """
+            class Outer {
+                class Inner {}
+            }
+
+            """
+        expectRendered(output, equals: expected)
+    }
 }

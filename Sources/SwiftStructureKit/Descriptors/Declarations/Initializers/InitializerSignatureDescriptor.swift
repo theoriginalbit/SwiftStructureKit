@@ -2,16 +2,16 @@
 // Copyright © 2026 SwiftStructureKit. All rights reserved.
 //
 
+public enum InitializerFailableDescriptor: Sendable {
+    /// Whether the initializer should be declared as `init?`.
+    case optional
+
+    /// Whether the initializer should be declared as `init!`.
+    case forced
+}
+
 /// An initializer signature.
 public struct InitializerSignatureDescriptor: Sendable {
-    public enum FailableDescriptor: Sendable {
-        /// Whether the initializer should be declared as `init?`.
-        case optional
-
-        /// Whether the initializer should be declared as `init!`.
-        case forced
-    }
-
     /// A comment to document the function.
     public let comment: DocCommentDescriptor?
 
@@ -22,7 +22,7 @@ public struct InitializerSignatureDescriptor: Sendable {
     public let attributes: [AttributeDescriptor]
 
     /// Whether the initializer should be declared as `init`, `init?`, or `init!`.
-    public let failable: FailableDescriptor?
+    public let failable: InitializerFailableDescriptor?
 
     /// The function parameters that would be accepted as arguments.
     public let parameters: ParametersList
@@ -51,7 +51,7 @@ public struct InitializerSignatureDescriptor: Sendable {
         comment: DocCommentDescriptor? = nil,
         accessModifier: AccessModifierDescriptor? = nil,
         attributes: [AttributeDescriptor] = [],
-        failable: FailableDescriptor? = nil,
+        failable: InitializerFailableDescriptor? = nil,
         parameters: ParametersList = [],
         genericParameters: [GenericParameterDescriptor] = [],
         genericRequirements: [TypeConstraintDescriptor] = [],
@@ -84,7 +84,7 @@ public extension ProtocolMemberDescriptor {
         comment: DocCommentDescriptor? = nil,
         accessModifier: AccessModifierDescriptor? = nil,
         attributes: [AttributeDescriptor] = [],
-        failable: InitializerSignatureDescriptor.FailableDescriptor? = nil,
+        failable: InitializerFailableDescriptor? = nil,
         parameters: ParametersList = [],
         genericParameters: [GenericParameterDescriptor] = [],
         genericRequirements: [TypeConstraintDescriptor] = [],
