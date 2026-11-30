@@ -6,51 +6,47 @@ import Testing
 @testable import SwiftStructureKit
 import SwiftStructureKitTestSupport
 
-@Suite struct AvailabilityArgumentDescriptorTests {
-    @Test("Compile multiple source files")
-    func compileMultipleSourceFiles() async {
-        await assertCompilation(
-            [
-                "public struct CompiledFromAnotherFile {}",
-                "let value = CompiledFromAnotherFile()",
-            ],
+@Suite(.tags(.declaration)) struct AvailabilityArgumentDescriptorTests {
+    @Test func `render and compile platform availability`() async {
+        let attribute = AttributeDescriptor.available(AvailabilityArgumentsList(iOS: 13.1))
+        let output = TokenWriter.render { writer in
+            AttributeRenderer.render(attribute, to: &writer)
+        }
+        expectRendered(output, equals: "@available(iOS 13.1, *)")
+
+        // I am unsure if swiftc actually validates the attribute, but no harm in trying
+        await assertCompilation(renderAppliedToFunction(attribute))
+    }
+
+    @Test func `ender and compile platform availability with multiple platforms`() async {
+        let attribute = AttributeDescriptor.available(AvailabilityArgumentsList(iOS: 16.0, macOS: 26.0))
+        let output = TokenWriter.render { writer in
+            AttributeRenderer.render(attribute, to: &writer)
+        }
+        expectRendered(output, equals: "@available(iOS 16.0, macOS 26.0, *)")
+
+        // I am unsure if swiftc actually validates the attribute, but no harm in trying
+        await assertCompilation(renderAppliedToFunction(attribute))
+    }
+
+    @Test func `render and compile noasync availability`() async {
+        let attribute = AttributeDescriptor.available(.wildcard, .noasync)
+        let output = TokenWriter.render { writer in
+            AttributeRenderer.render(attribute, to: &writer)
+        }
+        expectRendered(output, equals: "@available(*, noasync)")
+
+        // I am unsure if swiftc actually validates the attribute, but no harm in trying
+        await assertCompilation(renderAppliedToFunction(attribute))
+    }
+
+    private func renderAppliedToFunction(_ attribute: AttributeDescriptor) -> String {
+        let descriptor = FunctionDescriptor(
+            attributes: [attribute],
+            name: "attributeTestFunction",
         )
-    }
-
-    @Test("Render and compile platform availability")
-    func renderPlatform() async {
-        let ios = AttributeDescriptor.available(AvailabilityArgumentsList(iOS: 13.1))
-        let renderedIos = TokenWriter.render { writer in
-            AttributeRenderer.render(ios, to: &writer)
+        return RenderTest.render { writer in
+            FunctionRenderer.render(descriptor, to: &writer)
         }
-        expectRendered(renderedIos, equals: "@available(iOS 13.1, *)")
-        await assertCompilation("""
-        \(renderedIos)
-        func unavailableOnIos() {}
-        """)
-
-        let iosAndMacOS = AttributeDescriptor.available(AvailabilityArgumentsList(iOS: 16.0, macOS: 26.0))
-        let renderedIosAndMacOS = TokenWriter.render { writer in
-            AttributeRenderer.render(iosAndMacOS, to: &writer)
-        }
-        expectRendered(renderedIosAndMacOS, equals: "@available(iOS 16.0, macOS 26.0, *)")
-        await assertCompilation("""
-        \(renderedIosAndMacOS)
-        func unavailableOnIosAndMacOS() {}
-        """)
-    }
-
-    @Test("Render and compile noasync availability")
-    func renderAndCompileNoasyncAvailability() async {
-        let noasyncAttribute = AttributeDescriptor.available(.wildcard, .noasync)
-        let renderedNoasync = TokenWriter.render { writer in
-            AttributeRenderer.render(noasyncAttribute, to: &writer)
-        }
-
-        expectRendered(renderedNoasync, equals: "@available(*, noasync)")
-        await assertCompilation("""
-        \(renderedNoasync)
-        func unavailableFromAsyncContext() {}
-        """)
     }
 }

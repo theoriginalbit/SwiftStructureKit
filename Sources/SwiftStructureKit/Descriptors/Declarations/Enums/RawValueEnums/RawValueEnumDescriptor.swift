@@ -42,7 +42,12 @@ public struct RawValueEnumDescriptor<TypeRef: RawValueEnumValueType>: Sendable {
     ) {
         // make sure the first conformance is the raw value type
         var conformances = conformances
-        if conformances.first != TypeRef.typeReference {
+        let indexOfRawType = conformances.firstIndex(where: { $0 == TypeRef.typeReference })
+        if indexOfRawType == nil || indexOfRawType != 0 { // not defined, or defined in wrong position
+            if let indexOfRawType { // remove from wrong position
+                conformances.remove(at: indexOfRawType)
+            }
+            // insert as first conformance
             conformances.insert(TypeRef.typeReference, at: 0)
         }
         descriptor = AnyEnumDescriptor(

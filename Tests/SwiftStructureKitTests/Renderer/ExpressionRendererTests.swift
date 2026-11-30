@@ -66,11 +66,25 @@ import SwiftStructureKitTestSupport
     }
 
     @Test func optionalTry() {
-        let input = ExpressionDescriptor.optionalTry(.functionCall("fn"))
-        let output = RenderTest.renderLine { writer in
-            ExpressionRenderer.render(input, to: &writer)
+        let input = StatementDescriptor.optionalTry(.functionCall("fn"))
+        let output = RenderTest.render { writer in
+            StatementRenderer.render(input, to: &writer)
         }
-        expectRendered(output, equals: "try? fn()")
+        expectRendered(output, equals: """
+            try? fn()
+
+            """)
+    }
+
+    @Test func forcedTry() {
+        let input = StatementDescriptor.forcedTry(.functionCall("fn"))
+        let output = RenderTest.render { writer in
+            StatementRenderer.render(input, to: &writer)
+        }
+        expectRendered(output, equals: """
+            try! fn()
+
+            """)
     }
 
     @Test func inOut() {
@@ -142,6 +156,14 @@ import SwiftStructureKitTestSupport
         expectRendered(output, equals: """
         ("1", 2, 3, foo: "bar", true)
         """)
+    }
+
+    @Test func memberAccess() {
+        let input = ExpressionDescriptor.memberAccess(.identifier("service"), "send")
+        let output = RenderTest.renderLine { writer in
+            ExpressionRenderer.render(input, to: &writer)
+        }
+        expectRendered(output, equals: "service.send")
     }
 
     @Test func selfMemberAccess() {
@@ -227,5 +249,16 @@ import SwiftStructureKitTestSupport
             ExpressionRenderer.render(input, to: &writer)
         }
         expectRendered(output, equals: "dict[0, default: 10]")
+    }
+
+    @Test func `function call of member access`() {
+        let input = FunctionCallDescriptor(
+            calledExpression: .memberAccess(.identifier("service"), "send"),
+            arguments: [ExpressionDescriptor.literal(1)]
+        )
+        let output = RenderTest.renderLine { writer in
+            ExpressionRenderer.render(.functionCall(input), to: &writer)
+        }
+        expectRendered(output, equals: "service.send(1)")
     }
 }

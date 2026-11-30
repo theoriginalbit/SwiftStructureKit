@@ -43,7 +43,7 @@ public extension DeclarationDescriptor {
     ///   - comment: An optional documentation comment for the initializer.
     ///   - body: A ``CodeBlockBuilder`` closure that produces the statements making up the initializer's body.
     /// - Returns: A ``DeclarationDescriptor/initializer(_:)`` member descriptor configured as an initializer.
-    static func initializer(
+    static func deinitializer(
         comment: DocCommentDescriptor? = nil,
         body: CodeBlockDescriptor = [],
     ) -> Self {
@@ -59,7 +59,7 @@ public extension DeclarationDescriptor {
     ///   - comment: An optional documentation comment for the initializer.
     ///   - body: A ``CodeBlockBuilder`` closure that produces the statements making up the initializer's body.
     /// - Returns: A ``DeclarationDescriptor/initializer(_:)`` member descriptor configured as an initializer.
-    static func initializer(
+    static func deinitializer(
         comment: DocCommentDescriptor? = nil,
         @CodeBlockBuilder body: () -> [StatementDescriptor],
     ) -> Self {
@@ -83,7 +83,7 @@ public extension ClassDeclarationDescriptor {
     ///   - comment: An optional documentation comment for the initializer.
     ///   - body: A ``CodeBlockBuilder`` closure that produces the statements making up the initializer's body.
     /// - Returns: A ``DeclarationDescriptor/initializer(_:)`` member descriptor configured as an initializer.
-    static func initializer(
+    static func deinitializer(
         comment: DocCommentDescriptor? = nil,
         body: CodeBlockDescriptor = [],
     ) -> Self {
@@ -99,7 +99,7 @@ public extension ClassDeclarationDescriptor {
     ///   - comment: An optional documentation comment for the initializer.
     ///   - body: A ``CodeBlockBuilder`` closure that produces the statements making up the initializer's body.
     /// - Returns: A ``DeclarationDescriptor/initializer(_:)`` member descriptor configured as an initializer.
-    static func initializer(
+    static func deinitializer(
         comment: DocCommentDescriptor? = nil,
         @CodeBlockBuilder body: () -> [StatementDescriptor],
     ) -> Self {

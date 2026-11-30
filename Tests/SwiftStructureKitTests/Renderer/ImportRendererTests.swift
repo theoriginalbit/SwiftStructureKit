@@ -43,4 +43,26 @@ import SwiftStructureKitTestSupport
         
         """)
     }
+
+    private static let kinds: [(ImportDescriptor.Kind, String)] = [
+        (.class, "class"), (.enum, "enum"), (.function, "func"), (.protocol, "protocol"),
+        (.struct, "struct"), (.typealias, "typealias"), (.var, "var"), (.let, "let"),
+    ]
+    @Test("Render every kind-qualified import and suppress duplicate attributes", arguments: Self.kinds)
+    func renderKindQualifiedImports(kind: ImportDescriptor.Kind, renderedKind: String) {
+        let descriptor = ImportDescriptor(
+            "Foundation",
+            submodule: "Date",
+            attributes: [.testable, .testable, .exported],
+            kind: kind
+        )
+        let output = RenderTest.render { writer in
+            ImportRenderer.render(descriptor, to: &writer)
+        }
+
+        expectRendered(output, equals: """
+            @testable @_exported import \(renderedKind) Foundation.Date
+
+            """)
+    }
 }

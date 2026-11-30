@@ -6,8 +6,7 @@ import Testing
 @testable import SwiftStructureKit
 
 @Suite(.tags(.declaration)) struct TypealiasDescriptorTests {
-    @Test("Create typealias descriptor with one assigned type")
-    func createTypealiasWithSingleAssignedType() {
+    @Test func `create typealias descriptor with one assigned type`() {
         let descriptor = TypealiasDescriptor(
             "StringAlias",
             accessModifier: .public,
@@ -19,8 +18,7 @@ import Testing
         #expect(descriptor.assignedType.types == [.string])
     }
 
-    @Test("Create typealias descriptor with composed assigned types")
-    func createTypealiasWithComposedAssignedTypes() {
+    @Test func `create typealias descriptor with composed assigned types`() {
         let assignedTypes: [TypeReference] = [.sendable, .equatable]
         let descriptor = TypealiasDescriptor(
             "Value",
@@ -32,8 +30,7 @@ import Testing
         #expect(descriptor.assignedType.types == assignedTypes)
     }
 
-    @Test("Create typealias descriptor with generic type")
-    func createTypealiasWithGenericParameters() {
+    @Test func `create typealias descriptor with generic type`() {
         let genericParameters: [GenericParameterDescriptor] = [
             GenericParameterDescriptor("T", constraint: TypeComposition("Equatable"))
         ]

@@ -44,25 +44,30 @@ import SwiftStructureKitTestSupport
         #expect(result == expected)
     }
 
-    @Test("Render structured type references", arguments: [
-        (.string, "String"),
-        (.array(.identifier("Element")), "Array<Element>"),
+    private static let typeReferences: [(TypeReference, String)] = [
+        (.array(.identifier("Element")), "Array<Element>"), (.any(.sendable), "any Sendable"),
         (.dictionary(key: .string, value: .optional(.int)), "Dictionary<String, Optional<Int>>"),
-        (.any(.sendable), "any Sendable"),
-        (.some(.identifier("Sequence")), "some Sequence"),
+        (.some(.identifier("Sequence")), "some Sequence"), (.identifier("Foo.Bar"), "Foo.Bar"),
         (.tuple {
             TupleElementDescriptor(label: "name", type: .string)
             TupleElementDescriptor(type: .int)
-        }, "(name: String, Int)"),
+        }, "(name: String, Int)"), (.tuple(.int, .string), "(Int, String)"),
         (.closure(parameters: [.int, .string], returns: .bool), "(Int, String) -> Bool"),
-        (.identifier("Foo.Bar"), "Foo.Bar"),
         (.generic("F", arguments: [.int, .identifier("Int.Stride")]), "F<Int, Int.Stride>"),
-        (.string.typeMetatype, "String.Type"),
-        (.identifier("Foo").protocolMetatype, "Foo.Protocol"),
+        (.string.typeMetatype, "String.Type"), (.identifier("Foo").protocolMetatype, "Foo.Protocol"),
         (.metatype(.type(.array(.int))), "Array<Int>.Type"),
-        (.nonCopyable, "~Copyable"),
-    ] as [(TypeReference, String)])
-    func renderTypeReferences(input: TypeReference, expected: String) {
+
+        // builtins
+        (.error, "Error"), (.string, "String"), (.int, "Int"), (.int8, "Int8"), (.int16, "Int16"),
+        (.int32, "Int32"), (.int64, "Int64"), (.int128, "Int128"), (.uint, "UInt"), (.uint8, "UInt8"),
+        (.uint16, "UInt16"), (.uint32, "UInt32"), (.uint64, "UInt64"), (.uint128, "UInt128"),
+        (.double, "Double"), (.float, "Float"), (.float16, "Float16"), (.float32, "Float32"),
+        (.float64, "Float64"), (.bool, "Bool"), (.sendable, "Sendable"), (.equatable, "Equatable"),
+        (.hashable, "Hashable"), (.nonCopyable, "~Copyable"), (.void, "()"), (.anyType, "Any"), (.selfType, "Self"),
+        (.Foundation.localizedError, "LocalizedError"), (.Foundation.data, "Data"), (.Foundation.date, "Date"),
+        (.Foundation.url, "URL"), (.Foundation.timeInterval, "TimeInterval"),
+    ]
+    @Test(arguments: Self.typeReferences) func `type references render as expected`(input: TypeReference, expected: String) {
         let output = CodeRenderingSupport.renderedType(input)
         expectRendered(output, equals: expected)
     }

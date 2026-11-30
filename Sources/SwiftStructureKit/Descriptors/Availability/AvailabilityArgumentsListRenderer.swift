@@ -18,9 +18,9 @@ enum AvailabilityArgumentsListRenderer {
     private static func render(_ descriptor: AvailabilityArgumentDescriptor, to writer: inout LineWriter) {
         switch descriptor {
         case let .platform(platformName):
-            writer.token(platformName.rawValue)
+            writer.token(rendered(platformName))
         case let .platformVersion(platformName, version):
-            writer.token(platformName.rawValue)
+            writer.token(rendered(platformName))
             writer.token(version.value)
         case .wildcard:
             writer.punctuation(.asterisk)
@@ -40,9 +40,9 @@ enum AvailabilityArgumentsListRenderer {
     static func render(_ descriptor: AvailabilityArgumentDescriptor, to writer: inout TokenWriter) {
         switch descriptor {
         case let .platform(platformName):
-            writer.write(platformName.rawValue)
+            writer.write(rendered(platformName))
         case let .platformVersion(platformName, version):
-            writer.write(platformName.rawValue)
+            writer.write(rendered(platformName))
             writer.write(version.value)
         case .wildcard:
             writer.write(.asterisk)
@@ -56,6 +56,19 @@ enum AvailabilityArgumentsListRenderer {
             writer.write(label.rawValue)
             writer.write(.Postfix.colon)
             writer.write(CodeRenderingSupport.renderedStringLiteral(value))
+        }
+    }
+
+    private static func rendered(_ platformName: PlatformName) -> String {
+        switch platformName {
+        case .iOS: "iOS"
+        case .macOS: "macOS"
+        case .macCatalyst: "macCatalyst"
+        case .watchOS: "watchOS"
+        case .tvOS: "tvOS"
+        case .visionOS: "visionOS"
+        case let .applicationExtension(platformName):
+            rendered(platformName) + "ApplicationExtension"
         }
     }
 }

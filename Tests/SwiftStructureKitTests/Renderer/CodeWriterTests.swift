@@ -129,4 +129,29 @@ import SwiftStructureKitTestSupport
         }
         expectRendered(String(decoding: writer.rendered(), as: UTF8.self), equals: "  line one\n  line two\n")
     }
+
+    @Test("Tab indentation beyond the prebuilt run remains complete and restores afterward")
+    func indentationBeyondPrebuiltTabRun() {
+        var writer = CodeWriter(indentUsing: .tabs)
+        writer.indented(to: 65) { file in
+            file.writeLine("deep")
+        }
+        writer.writeLine("outer")
+
+        let output = String(decoding: writer.rendered(), as: UTF8.self)
+        let lines = output.split(separator: "\n", omittingEmptySubsequences: false)
+        #expect(lines.first == Substring(String(repeating: "\t", count: 65) + "deep"))
+        #expect(lines.dropLast().last == "outer")
+    }
+
+    @Test("Empty physical lines trim trailing prefix whitespace")
+    func emptyLineTrimsPrefixWhitespace() {
+        var writer = CodeWriter(indentUsing: .spaces(2))
+        writer.indented { file in
+            file.writeLine("", prefix: "//  ")
+            file.writeLine("")
+        }
+
+        expectRendered(String(decoding: writer.rendered(), as: UTF8.self), equals: "  //\n\n")
+    }
 }

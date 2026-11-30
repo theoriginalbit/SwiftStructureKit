@@ -94,28 +94,32 @@ public extension AvailabilityArgumentDescriptor {
         .platform(.visionOS, version)
     }
 
+    static func applicationExtension(_ platformName: PlatformName, _ version: PlatformVersion) -> Self {
+        .platform(.applicationExtension(platformName), version)
+    }
+
     static func iOSApplicationExtension(_ version: PlatformVersion) -> Self {
-        .platform(.iOSApplicationExtension, version)
+        .applicationExtension(.iOS, version)
     }
 
     static func macOSApplicationExtension(_ version: PlatformVersion) -> Self {
-        .platform(.macOSApplicationExtension, version)
+        .applicationExtension(.macOS, version)
     }
 
     static func macCatalystApplicationExtension(_ version: PlatformVersion) -> Self {
-        .platform(.macCatalystApplicationExtension, version)
+        .applicationExtension(.macCatalyst, version)
     }
 
     static func watchOSApplicationExtension(_ version: PlatformVersion) -> Self {
-        .platform(.watchOSApplicationExtension, version)
+        .applicationExtension(.watchOS, version)
     }
 
     static func tvOSApplicationExtension(_ version: PlatformVersion) -> Self {
-        .platform(.tvOSApplicationExtension, version)
+        .applicationExtension(.tvOS, version)
     }
 
     static func visionOSApplicationExtension(_ version: PlatformVersion) -> Self {
-        .platform(.visionOSApplicationExtension, version)
+        .applicationExtension(.visionOS, version)
     }
 }
 

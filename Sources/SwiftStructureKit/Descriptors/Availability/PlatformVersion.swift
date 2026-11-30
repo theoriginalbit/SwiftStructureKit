@@ -7,7 +7,9 @@ public struct PlatformVersion: Hashable, Sendable {
 
     public init?(parsing string: String) {
         // Note: UInt("+1") will return 1, but that's ok.
-        let parts = string.split(separator: ".").compactMap { UInt($0) }
+        let components = string.split(separator: ".", omittingEmptySubsequences: false)
+        let parts = components.compactMap { UInt($0) }
+        guard parts.count == components.count else { return nil }
         switch parts.count {
         case 1: self.init(parts[0])
         case 2: self.init(parts[0], parts[1])
