@@ -130,12 +130,10 @@ import SwiftStructureKitTestSupport
         expectRendered(output, equals: "@ViewBuilder @inlinable @discardableResult @_disfavoredOverload @available(iOS 17, *) public func render(@ViewBuilder content: () -> String)\n")
     }
 
-    @Test("Render closure effects and inout parameters in function signatures")
-    func renderClosureEffectsAndInoutParameters() {
+    @Test func `render closure effects in function signatures`() {
         let signature = FunctionSignatureDescriptor(
             name: "perform",
             parameters: [
-                .init("value", type: .identifier("SomeObj"), isInout: true),
                 .init(
                     "completion",
                     type: .closure(
@@ -152,8 +150,60 @@ import SwiftStructureKitTestSupport
             FunctionRenderer.renderSignature(signature, to: &writer)
         }
         let expected = """
-        func perform(value: inout SomeObj, completion: @MainActor @Sendable @escaping (Int) async throws(any Error) -> Void)
+        func perform(completion: @MainActor @Sendable @escaping (Int) async throws(any Error) -> Void)
         
+        """
+        expectRendered(output, equals: expected)
+    }
+
+    @Test func `render inout parameters in function signatures`() {
+        let signature = FunctionSignatureDescriptor(
+            name: "perform",
+            parameters: [
+                .init("value", type: .identifier("SomeObj"), kind: .inout),
+            ],
+        )
+        let output = RenderTest.render { writer in
+            FunctionRenderer.renderSignature(signature, to: &writer)
+        }
+        let expected = """
+        func perform(value: inout SomeObj)
+
+        """
+        expectRendered(output, equals: expected)
+    }
+
+    @Test func `render variadic parameters in function signatures`() {
+        let signature = FunctionSignatureDescriptor(
+            name: "perform",
+            parameters: [
+                .init("value", type: .identifier("SomeObj"), kind: .variadic),
+            ],
+        )
+        let output = RenderTest.render { writer in
+            FunctionRenderer.renderSignature(signature, to: &writer)
+        }
+        let expected = """
+        func perform(value: SomeObj...)
+
+        """
+        expectRendered(output, equals: expected)
+    }
+
+    @Test func `render variadic parameters with following parameters function signatures`() {
+        let signature = FunctionSignatureDescriptor(
+            name: "perform",
+            parameters: [
+                .init("value", type: .identifier("SomeObj"), kind: .variadic),
+                .init("base", type: .int),
+            ],
+        )
+        let output = RenderTest.render { writer in
+            FunctionRenderer.renderSignature(signature, to: &writer)
+        }
+        let expected = """
+        func perform(value: SomeObj..., base: Int)
+
         """
         expectRendered(output, equals: expected)
     }

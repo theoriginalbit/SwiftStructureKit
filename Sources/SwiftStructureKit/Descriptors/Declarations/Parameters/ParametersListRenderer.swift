@@ -31,10 +31,21 @@ enum ParametersListRenderer {
         }
         line.token(SwiftIdentifier.sanitized(parameter.identifier))
         line.punctuation(.Postfix.colon)
-        if parameter.isInout {
+
+        let type = CodeRenderingSupport.renderedType(parameter.type)
+        switch parameter.kind {
+        case .none:
+            line.token(type)
+        case .inout:
             line.token("inout")
+            line.token(type)
+        case .variadic:
+            line.token(type)
+            line.punctuation(.period)
+            line.punctuation(.period)
+            line.punctuation(.period)
         }
-        line.token(CodeRenderingSupport.renderedType(parameter.type))
+
         if let defaultValue = parameter.defaultValue {
             line.punctuation(.assign)
             ExpressionRenderer.render(defaultValue, to: &line)

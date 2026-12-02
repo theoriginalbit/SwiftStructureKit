@@ -7,6 +7,14 @@ public typealias Parameter = ParameterDescriptor
 
 /// A parameter in a parameter list.
 public struct ParameterDescriptor: Sendable {
+    public enum Kind: Sendable {
+        /// Whether the parameter's type is marked inout. i.e. `inout Type`.
+        case `inout`
+
+        /// Whether the parameter's type is marked variadic. i.e. `Type...`.
+        case variadic
+    }
+
     /// The optional label that is used on the call-site.
     public let label: String?
 
@@ -16,8 +24,8 @@ public struct ParameterDescriptor: Sendable {
     /// The Swift type of the parameter.
     public let type: TypeReference
 
-    /// Whether the parameter is passed by reference using `inout`.
-    public let isInout: Bool
+    /// Whether the type will be marked `inout` or variadic.
+    public let kind: Kind?
 
     /// The declaration attributes applied to the parameter, rendered in front of the label.
     ///
@@ -44,7 +52,7 @@ public struct ParameterDescriptor: Sendable {
     ///   - identifier: The variable name used within the function body.
     ///   - label: The optional label used at the call site.
     ///   - type: The Swift type of the parameter.
-    ///   - isInout: Whether the parameter is passed by reference using `inout`.
+    ///   - kind: Whether the type will be marked `inout` or variadic.
     ///   - attributes: The attributes applied to the parameter.
     ///   - defaultValue: An optional default value expression for the parameter.
     ///   - comment: An optional inline comment describing the parameter.
@@ -52,7 +60,7 @@ public struct ParameterDescriptor: Sendable {
         _ identifier: String,
         label: String? = nil,
         type: TypeReference,
-        isInout: Bool = false,
+        kind: Kind? = nil,
         attributes: [AttributeDescriptor] = [],
         defaultValue: ExpressionDescriptor? = nil,
         comment: InlineCommentDescriptor? = nil
@@ -60,7 +68,7 @@ public struct ParameterDescriptor: Sendable {
         self.label = label
         self.identifier = identifier
         self.type = type
-        self.isInout = isInout
+        self.kind = kind
         self.attributes = attributes
         self.defaultValue = defaultValue
         self.comment = comment

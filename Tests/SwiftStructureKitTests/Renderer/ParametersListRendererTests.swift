@@ -52,16 +52,16 @@ import SwiftStructureKitTestSupport
         expectRendered(output, equals: "(count: Int = 10)\n")
     }
 
-    @Test("Render inout parameters", arguments: [
-        (false, "(value: Int)\n"),
-        (true, "(value: inout Int)\n"),
-    ])
-    func renderInoutParameter(isInout: Bool, expected: String) {
-        let list: ParametersList = [.init("value", type: .int, isInout: isInout)]
+    @Test func `render inout parameters`() {
+        let list: ParametersList = [.init("value", type: .int, kind: .inout)]
         let output = RenderTest.render { writer in
             ParametersListRenderer.render(list, to: &writer)
         }
 
+        let expected = """
+            (value: inout Int)
+
+            """
         expectRendered(output, equals: expected)
     }
 
