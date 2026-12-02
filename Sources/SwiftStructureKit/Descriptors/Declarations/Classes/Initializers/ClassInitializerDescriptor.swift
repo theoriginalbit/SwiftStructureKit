@@ -2,8 +2,12 @@
 // Copyright © 2026 SwiftStructureKit. All rights reserved.
 //
 
+/// The inheritance modifier for a class initializer.
 public enum ClassInitializerInheritanceDescriptor: Sendable {
+    /// Marks the initializer as required by subclasses.
     case required
+
+    /// Marks the initializer as an override of a superclass initializer.
     case override
 }
 

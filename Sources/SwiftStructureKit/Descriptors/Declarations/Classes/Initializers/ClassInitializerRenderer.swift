@@ -18,7 +18,7 @@ enum ClassInitializerRenderer {
         }
 
         if let accessModifier = descriptor.accessModifier {
-            line.token(ClassRenderer.renderedAccessModifier(accessModifier))
+            line.token(ClassRenderer.renderedAccessModifier(accessModifier, isFinal: false))
         }
 
         switch descriptor.inheritance {

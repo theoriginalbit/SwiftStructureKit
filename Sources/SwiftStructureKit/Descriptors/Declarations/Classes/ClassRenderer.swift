@@ -12,7 +12,7 @@ enum ClassRenderer {
 
         writer.writeLine { line in
             if let accessModifier = descriptor.accessModifier {
-                line.token(renderedAccessModifier(accessModifier))
+                line.token(renderedAccessModifier(accessModifier, isFinal: descriptor.isFinal))
             }
             if descriptor.isFinal {
                 line.token("final")
@@ -36,9 +36,9 @@ enum ClassRenderer {
         }
     }
 
-    static func renderedAccessModifier(_ accessModifier: ClassAccessModifierDescriptor) -> String {
+    static func renderedAccessModifier(_ accessModifier: ClassAccessModifierDescriptor, isFinal: Bool) -> String {
         switch accessModifier {
-        case .open: "open"
+        case .open: if isFinal { "public" } else { "open" }
         case .public: "public"
         case .package: "package"
         case .internal: "internal"
@@ -63,7 +63,7 @@ enum ClassRenderer {
             DeinitializerRenderer.render(descriptor, to: &writer)
 
         case let .function(descriptor):
-            FunctionRenderer.render(descriptor, to: &writer)
+            ClassFunctionRenderer.render(descriptor, to: &writer)
 
         case let .initializer(descriptor):
             ClassInitializerRenderer.render(descriptor, to: &writer)

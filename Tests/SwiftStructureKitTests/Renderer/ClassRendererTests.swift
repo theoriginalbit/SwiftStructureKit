@@ -229,4 +229,111 @@ import SwiftStructureKitTestSupport
             """
         expectRendered(output, equals: expected)
     }
+
+    @Test func `render function overrides`() {
+        let descriptor = ClassDescriptor("User") {
+            ClassFunctionDescriptor(
+                comment: "Gets the identifier.",
+                accessModifier: .public,
+                isOverride: true,
+                name: "getIdentifier",
+                returns: .string,
+            ) {
+                StatementDescriptor.return(.literal(.string("123")))
+            }
+        }
+        let output = RenderTest.render { writer in
+            ClassRenderer.render(descriptor, to: &writer)
+        }
+        let expected = """
+            class User {
+                /// Gets the identifier.
+                public override func getIdentifier() -> String {
+                    return "123"
+                }
+            }
+
+            """
+        expectRendered(output, equals: expected)
+    }
+
+    @Test func `render class functions`() {
+        let descriptor = ClassDescriptor("User") {
+            ClassFunctionDescriptor(
+                accessModifier: .open,
+                staticModifier: .class,
+                name: "getCurrentUser",
+                returns: .identifier("User"),
+            ) {
+                ExpressionDescriptor.functionCall("fatalError", ArgumentsList())
+            }
+        }
+        let output = RenderTest.render { writer in
+            ClassRenderer.render(descriptor, to: &writer)
+        }
+        let expected = """
+            class User {
+                open class func getCurrentUser() -> User {
+                    fatalError()
+                }
+            }
+
+            """
+        expectRendered(output, equals: expected)
+    }
+
+    @Test func `render final function overrides`() {
+        let descriptor = ClassDescriptor("User") {
+            ClassFunctionDescriptor(
+                comment: "Gets the identifier.",
+                accessModifier: .public,
+                isFinal: true,
+                name: "getIdentifier",
+                returns: .string,
+            ) {
+                StatementDescriptor.return(.literal(.string("123")))
+            }
+        }
+        let output = RenderTest.render { writer in
+            ClassRenderer.render(descriptor, to: &writer)
+        }
+        let expected = """
+            class User {
+                /// Gets the identifier.
+                public final func getIdentifier() -> String {
+                    return "123"
+                }
+            }
+
+            """
+        expectRendered(output, equals: expected)
+    }
+
+    @Test func `render final function override`() {
+        let descriptor = ClassDescriptor("User") {
+            ClassFunctionDescriptor(
+                comment: "Gets the identifier.",
+                accessModifier: .public,
+                isFinal: true,
+                isOverride: true,
+                name: "getIdentifier",
+                returns: .string,
+            ) {
+                StatementDescriptor.return(.literal(.string("123")))
+            }
+        }
+        let output = RenderTest.render { writer in
+            ClassRenderer.render(descriptor, to: &writer)
+        }
+        let expected = """
+            class User {
+                /// Gets the identifier.
+                public final override func getIdentifier() -> String {
+                    return "123"
+                }
+            }
+
+            """
+        expectRendered(output, equals: expected)
+    }
 }
