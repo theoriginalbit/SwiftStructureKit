@@ -11,6 +11,9 @@ public typealias TopLevelDeclarationBuilder = ArrayBuilder<TopLevelDeclarationDe
 /// ``DeclarationDescriptor``. Extensions, however, can only appear at the file scope, so
 /// have no counterpart in `DeclarationDescriptor`.
 public enum TopLevelDeclarationDescriptor: Sendable {
+    /// A member that is an actor, represented by its ``ActorDescriptor``.
+    case `actor`(ActorDescriptor)
+
     /// A member that is a class, represented by its ``ClassDescriptor``.
     case `class`(ClassDescriptor)
 

@@ -6,7 +6,16 @@
 public typealias DeclarationBuilder = ArrayBuilder<DeclarationDescriptor>
 
 /// A descriptor for a member of a type, such as a function or initializer.
-public enum DeclarationDescriptor: Sendable {
+public typealias DeclarationDescriptor = BaseDeclarationDescriptor<
+    FunctionDescriptor,
+    InitializerDescriptor,
+>
+
+/// A descriptor for a member of a type, such as a function or initializer.
+public enum BaseDeclarationDescriptor<Func: Sendable, Init: Sendable>: Sendable {
+    /// A member that is an actor, represented by its ``ActorDescriptor``.
+    case `actor`(ActorDescriptor)
+
     /// A member that is a class, represented by its ``ClassDescriptor``.
     case `class`(ClassDescriptor)
 
@@ -17,10 +26,10 @@ public enum DeclarationDescriptor: Sendable {
     case `enum`(AnyEnumDescriptor)
 
     /// A member that is a function, represented by its ``FunctionDescriptor``.
-    case function(FunctionDescriptor)
+    case function(Func)
 
     /// A member that is an initializer, represented by its ``InitializerDescriptor``.
-    case initializer(InitializerDescriptor)
+    case initializer(Init)
 
     /// A member that is a mark comment, represented by its ``MarkCommentDescriptor``
     case mark(MarkCommentDescriptor)

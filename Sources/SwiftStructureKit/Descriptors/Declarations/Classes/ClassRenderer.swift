@@ -53,6 +53,9 @@ enum ClassRenderer {
 
     private static func render(_ member: ClassDeclarationDescriptor, to writer: inout CodeWriter) {
         switch member {
+        case let .actor(descriptor):
+            ActorRenderer.render(descriptor, to: &writer)
+
         case let .class(descriptor):
             ClassRenderer.render(descriptor, to: &writer)
 

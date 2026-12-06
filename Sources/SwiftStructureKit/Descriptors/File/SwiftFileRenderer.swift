@@ -44,6 +44,9 @@ enum SwiftFileRenderer {
 
     static func render(_ declaration: TopLevelDeclarationDescriptor, to writer: inout CodeWriter) {
         switch declaration {
+        case let .actor(descriptor):
+            ActorRenderer.render(descriptor, to: &writer)
+
         case let .class(descriptor):
             ClassRenderer.render(descriptor, to: &writer)
 

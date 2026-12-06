@@ -6,37 +6,7 @@
 public typealias ClassDeclarationBuilder = ArrayBuilder<ClassDeclarationDescriptor>
 
 /// A descriptor for a member of a type, such as a function or initializer.
-public enum ClassDeclarationDescriptor: Sendable {
-    /// A member that is a class, represented by its ``ClassDescriptor``.
-    case `class`(ClassDescriptor)
-
-    /// A member that is a deinitializer, represented by its ``DeinitializerDescriptor``.
-    case deinitializer(DeinitializerDescriptor)
-
-    /// A member that is an enum, represented by its ``AnyEnumDescriptor``.
-    case `enum`(AnyEnumDescriptor)
-
-    /// A member that is a function, represented by its ``FunctionDescriptor``.
-    case function(ClassFunctionDescriptor)
-
-    /// A member that is an initializer, represented by its ``ClassInitializerDescriptor``.
-    case initializer(ClassInitializerDescriptor)
-
-    /// A member that is a mark comment, represented by its ``MarkCommentDescriptor``
-    case mark(MarkCommentDescriptor)
-
-    /// A member that is a property, represented by its ``PropertyDescriptor``.
-    case property(PropertyDescriptor)
-
-    /// A member that is a protocol, represented by its ``ProtocolDescriptor``.
-    case `protocol`(ProtocolDescriptor)
-
-    /// A member that is a struct, represented by its ``StructDescriptor``.
-    case `struct`(StructDescriptor)
-
-    /// A member that is a subscript function, represented by its ``SubscriptDescriptor``
-    case `subscript`(SubscriptDescriptor)
-
-    /// A member that is a typealias, represented by its ``TypealiasDescriptor``.
-    case `typealias`(TypealiasDescriptor)
-}
+public typealias ClassDeclarationDescriptor = BaseDeclarationDescriptor<
+    ClassFunctionDescriptor,
+    ClassInitializerDescriptor,
+>
