@@ -3,16 +3,25 @@
 //
 
 enum CommentRenderer {
-    static func render(_ descriptor: MarkCommentDescriptor, to writer: inout CodeWriter) {
+    static func render(_ descriptor: XcodeAnnotationCommentDescriptor, to writer: inout CodeWriter) {
         writer.writeLine { line in
-            line.token("// MARK:")
-            if descriptor.sectionBreak {
+            line.token("//")
+            switch descriptor.kind {
+            case .mark: line.token("MARK")
+            case .fixMe: line.token("FIXME")
+            case .todo: line.token("TODO")
+            }
+            line.punctuation(.Postfix.colon)
+            if descriptor.separator.contains(.above) {
                 line.punctuation(.minus)
             }
             if let value = descriptor.value, !value.isEmpty {
                 // A MARK comment is only recognised by Xcode when it occupies a single line, so
                 // any embedded newlines are escaped to avoid source issues
                 line.token(escapingNewlines(in: value))
+            }
+            if descriptor.separator.contains(.below) {
+                line.punctuation(.minus)
             }
         }
     }

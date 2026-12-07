@@ -43,7 +43,7 @@ import SwiftStructureKitTestSupport
 
     @Test("Render mark comment")
     func renderMarkComment() {
-        let descriptor = MarkCommentDescriptor("It's over Anakin, \nI have the high ground")
+        let descriptor = XcodeAnnotationCommentDescriptor(.mark, "It's over Anakin, \nI have the high ground")
         let output = RenderTest.render { writer in
             CommentRenderer.render(descriptor, to: &writer)
         }
@@ -52,7 +52,7 @@ import SwiftStructureKitTestSupport
 
     @Test("Render mark comment with section break")
     func renderMarkCommentWithSectionBreak() {
-        let descriptor = MarkCommentDescriptor("You were my brother, Anakin. \nI loved you!", sectionBreak: true)
+        let descriptor = XcodeAnnotationCommentDescriptor(.mark, "You were my brother, Anakin. \nI loved you!", separator: .above)
         let output = RenderTest.render { writer in
             CommentRenderer.render(descriptor, to: &writer)
         }

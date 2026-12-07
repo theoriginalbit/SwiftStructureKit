@@ -248,8 +248,7 @@ import SwiftStructureKitTestSupport
         expectRendered(output, equals: expected)
     }
 
-    @Test("Render namespace enum")
-    func renderNamespaceEnum() throws {
+    @Test("Render namespace enum") func renderNamespaceEnum() throws {
         let enumDescriptor = PlainEnumDescriptor("L10n") {} members: {
             DeclarationDescriptor.mark("Screen-based localization")
 
@@ -263,9 +262,10 @@ import SwiftStructureKitTestSupport
                 }
             }
 
-            DeclarationDescriptor.mark("Ran out of ideas", sectionBreak: true)
+            DeclarationDescriptor.mark("Ran out of ideas", separator: .above)
 
             DeclarationDescriptor.struct("Foo") {
+                DeclarationDescriptor.todo("Add fizz buzz", separator: .aboveAndBelow)
                 DeclarationDescriptor.function(
                     name: "bar",
                     returns: .string,
@@ -283,7 +283,7 @@ import SwiftStructureKitTestSupport
         let output = RenderTest.render { writer in
             EnumRenderer.render(enumDescriptor.descriptor, to: &writer)
         }
-        let expected = """
+        let expected = RenderedExpectation("""
         enum L10n {
             // MARK: Screen-based localization
         
@@ -296,6 +296,8 @@ import SwiftStructureKitTestSupport
             // MARK: - Ran out of ideas
         
             struct Foo {
+                // TODO: - Add fizz buzz -
+
                 func bar() -> String {
                     // The first thing
                     // you'll ever write
@@ -309,7 +311,7 @@ import SwiftStructureKitTestSupport
             }
         }
         
-        """
+        """)
         expectRendered(output, equals: expected)
     }
 }

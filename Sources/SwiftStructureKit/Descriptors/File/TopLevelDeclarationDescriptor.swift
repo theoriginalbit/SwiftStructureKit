@@ -39,7 +39,7 @@ public enum TopLevelDeclarationDescriptor: Sendable {
     case `import`(ImportDescriptor)
 
     /// A member that is a mark comment, represented by its ``MarkCommentDescriptor``
-    case mark(MarkCommentDescriptor)
+    case mark(XcodeAnnotationCommentDescriptor)
 
     /// A member that is a property, represented by its ``PropertyDescriptor``.
     case property(PropertyDescriptor)
