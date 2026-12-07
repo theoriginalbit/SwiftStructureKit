@@ -18,6 +18,7 @@ enum GitDiffTest {
         _ actualURL: URL,
         matches expectedURL: URL,
         attachmentName: String?,
+        expectedLocation: SourceLocation? = nil,
         sourceLocation: SourceLocation,
     ) throws {
         let diff = try _gitDiff(
@@ -49,12 +50,16 @@ enum GitDiffTest {
 
         // Report each diff hunk as separate issues to make it easier to grok.
         for change in diff.changes {
+            // Anchor the diff to the expectation literal when we know where it lives.
+            let issueLocation = expectedLocation?
+                .shifted(byLines: change.expectedStart) ?? sourceLocation
+
             Issue.record(
                 """
                 \(change.summary(isWhitespaceOnly: isWhitespaceOnly))
                 \(change.body)
                 """,
-                sourceLocation: sourceLocation
+                sourceLocation: issueLocation
             )
         }
     }
