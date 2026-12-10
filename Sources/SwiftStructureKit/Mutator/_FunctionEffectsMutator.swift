@@ -9,9 +9,9 @@ struct _FunctionEffectsMutator: _FunctionDescriptorMutator {
         self.effects = effects
     }
 
-    func write(to writer: inout LineWriter) {
+    func write(to writer: inout CodeWriter) {
         if effects.hasEffects {
-            writer.token(CodeRenderingSupport.renderedEffects(effects))
+            writer.write(CodeRenderingSupport.renderedEffects(effects))
         }
     }
 }

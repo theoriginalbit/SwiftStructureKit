@@ -153,37 +153,37 @@ import SwiftStructureKitTestSupport
         (Double.leastNormalMagnitude, "Double.leastNormalMagnitude"),
     ])
     func namedConstants(value: Double, expected: String) {
-        let result = RenderTest.renderLine { line in
-            CodeRenderingSupport.renderLiteral(.double(value), into: &line)
+        let result = RenderTest.renderLine { writer in
+            CodeRenderingSupport.renderLiteral(.double(value), into: &writer)
         }
         #expect(result == expected)
     }
 
     @Test func nan() {
-        let result = RenderTest.renderLine { line in
-            CodeRenderingSupport.renderLiteral(.double(.nan), into: &line)
+        let result = RenderTest.renderLine { writer in
+            CodeRenderingSupport.renderLiteral(.double(.nan), into: &writer)
         }
         #expect(result == "Double.nan")
     }
 
     @Test func signalingNaN() {
-        let result = RenderTest.renderLine { line in
-            CodeRenderingSupport.renderLiteral(.double(.signalingNaN), into: &line)
+        let result = RenderTest.renderLine { writer in
+            CodeRenderingSupport.renderLiteral(.double(.signalingNaN), into: &writer)
         }
         #expect(result == "Double.signalingNaN")
     }
 
     @Test func negativeNaNHasNoSign() {
-        let result = RenderTest.renderLine { line in
-            CodeRenderingSupport.renderLiteral(.double(-Double.nan), into: &line)
+        let result = RenderTest.renderLine { writer in
+            CodeRenderingSupport.renderLiteral(.double(-Double.nan), into: &writer)
         }
         #expect(result == "Double.nan")
     }
 
     @Test(arguments: [1.0, -1.0, 1.5, -1.5, 0.1, 1e-5, 1e300, -1e300, 123456789.123456789])
     func ordinaryValuesRoundTrip(value: Double) throws {
-        let output = RenderTest.renderLine { line in
-            CodeRenderingSupport.renderLiteral(.double(value), into: &line)
+        let output = RenderTest.renderLine { writer in
+            CodeRenderingSupport.renderLiteral(.double(value), into: &writer)
         }
         #expect(!output.hasPrefix("--"))
         let parsed = try #require(Double(output))
@@ -192,54 +192,54 @@ import SwiftStructureKitTestSupport
 
     @Test(arguments: [0.5, 2.0, 1e-5])
     func negativeHasExactlyOneMinus(value: Double) {
-        let pos = RenderTest.renderLine { line in
-            CodeRenderingSupport.renderLiteral(.double(value), into: &line)
+        let pos = RenderTest.renderLine { writer in
+            CodeRenderingSupport.renderLiteral(.double(value), into: &writer)
         }
-        let result = RenderTest.renderLine { line in
-            CodeRenderingSupport.renderLiteral(.double(-value), into: &line)
+        let result = RenderTest.renderLine { writer in
+            CodeRenderingSupport.renderLiteral(.double(-value), into: &writer)
         }
         #expect(result == "-" + pos)
     }
 
     @Test(arguments: [.nan, .infinity, -.infinity, 0, -0.0, 42])
     func outputIsAlwaysNonEmpty(value: Double) {
-        let result = RenderTest.renderLine { line in
-            CodeRenderingSupport.renderLiteral(.double(value), into: &line)
+        let result = RenderTest.renderLine { writer in
+            CodeRenderingSupport.renderLiteral(.double(value), into: &writer)
         }
         #expect(result.isEmpty == false)
     }
 
     @Test func decimalIntegerLiteral() {
-        let result = RenderTest.renderLine { line in
-            CodeRenderingSupport.renderLiteral(.integer(.decimal(1234)), into: &line)
+        let result = RenderTest.renderLine { writer in
+            CodeRenderingSupport.renderLiteral(.integer(.decimal(1234)), into: &writer)
         }
         #expect(result == "1234")
     }
 
     @Test func hexadecimalIntegerLiteral() {
-        let result = RenderTest.renderLine { line in
-            CodeRenderingSupport.renderLiteral(.integer(.hexadecimal(0x4096Ee)), into: &line)
+        let result = RenderTest.renderLine { writer in
+            CodeRenderingSupport.renderLiteral(.integer(.hexadecimal(0x4096Ee)), into: &writer)
         }
         #expect(result == "0x4096ee")
     }
 
     @Test func binaryIntegerLiteral() {
-        let result = RenderTest.renderLine { line in
-            CodeRenderingSupport.renderLiteral(.integer(.binary(0b100)), into: &line)
+        let result = RenderTest.renderLine { writer in
+            CodeRenderingSupport.renderLiteral(.integer(.binary(0b100)), into: &writer)
         }
         #expect(result == "0b100")
     }
 
     @Test func octalIntegerLiteral() {
-        let result = RenderTest.renderLine { line in
-            CodeRenderingSupport.renderLiteral(.integer(.octal(0o12345)), into: &line)
+        let result = RenderTest.renderLine { writer in
+            CodeRenderingSupport.renderLiteral(.integer(.octal(0o12345)), into: &writer)
         }
         #expect(result == "0o12345")
     }
 
     @Test func renderEmptyArrayLiteral() {
-        let result = RenderTest.renderLine { line in
-            CodeRenderingSupport.renderLiteral(.array([]), into: &line)
+        let result = RenderTest.renderLine { writer in
+            CodeRenderingSupport.renderLiteral(.array([]), into: &writer)
         }
         #expect(result == "[]")
     }
@@ -248,11 +248,11 @@ import SwiftStructureKitTestSupport
         func int(_ value: Int) -> ExpressionDescriptor {
             .literal(.integer(.decimal(value)))
         }
-        let result = RenderTest.renderLine { line in
+        let result = RenderTest.renderLine { writer in
             CodeRenderingSupport.renderLiteral(.array([
                 int(1),
                 int(2),
-            ]), into: &line)
+            ]), into: &writer)
         }
         let expected = """
         [
@@ -264,18 +264,18 @@ import SwiftStructureKitTestSupport
     }
 
     @Test func renderEmptyDictionaryLiteral() {
-        let result = RenderTest.renderLine { line in
-            CodeRenderingSupport.renderLiteral(.dictionary([]), into: &line)
+        let result = RenderTest.renderLine { writer in
+            CodeRenderingSupport.renderLiteral(.dictionary([]), into: &writer)
         }
         #expect(result == "[:]")
     }
 
     @Test func renderDictionaryLiteral() {
-        let result = RenderTest.renderLine { line in
+        let result = RenderTest.renderLine { writer in
             CodeRenderingSupport.renderLiteral(.dictionary([
                 .init(key: .literal(.string("foo")), value: .literal(.integer(1))),
                 .init(key: .literal(.string("bar")), value: .literal(.integer(2))),
-            ]), into: &line)
+            ]), into: &writer)
         }
         let expected = """
         [

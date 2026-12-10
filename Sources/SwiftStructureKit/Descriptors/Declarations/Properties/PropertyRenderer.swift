@@ -9,31 +9,31 @@ enum PropertyRenderer {
 
         switch property.kind {
         case let .stored(kind, defaultValue, observers):
-            writer.writeLine { line in
-                renderDeclarationPrefix(property, to: &line)
-                line.token(kind == .var ? "var" : "let")
-                line.token(SwiftIdentifier.sanitized(property.identifier))
-                line.punctuation(.Postfix.colon)
-                line.token(CodeRenderingSupport.renderedType(property.type))
+            writer.writeLine { writer in
+                renderDeclarationPrefix(property, to: &writer)
+                writer.write(kind == .var ? "var" : "let")
+                writer.write(SwiftIdentifier.sanitized(property.identifier))
+                writer.write(.Postfix.colon)
+                writer.write(CodeRenderingSupport.renderedType(property.type))
                 if let defaultValue {
-                    line.punctuation(.assign)
-                    ExpressionRenderer.render(defaultValue, to: &line)
+                    writer.write(.assign)
+                    ExpressionRenderer.render(defaultValue, to: &writer)
                 }
                 if !observers.isEmpty {
-                    line.block { writer in
+                    writer.block { writer in
                         render(observers, to: &writer)
                     }
                 }
             }
 
         case let .computed(getter, setter):
-            writer.writeLine { line in
-                renderDeclarationPrefix(property, to: &line)
-                line.token("var")
-                line.token(SwiftIdentifier.sanitized(property.identifier))
-                line.punctuation(.Postfix.colon)
-                line.token(CodeRenderingSupport.renderedType(property.type))
-                line.block { writer in
+            writer.writeLine { writer in
+                renderDeclarationPrefix(property, to: &writer)
+                writer.write("var")
+                writer.write(SwiftIdentifier.sanitized(property.identifier))
+                writer.write(.Postfix.colon)
+                writer.write(CodeRenderingSupport.renderedType(property.type))
+                writer.block { writer in
                     render(getter, hasSetter: setter != nil, to: &writer)
                     if let setter {
                         render(setter, to: &writer)
@@ -43,12 +43,12 @@ enum PropertyRenderer {
         }
     }
 
-    private static func renderDeclarationPrefix(_ property: PropertyDescriptor, to line: inout LineWriter) {
+    private static func renderDeclarationPrefix(_ property: PropertyDescriptor, to writer: inout CodeWriter) {
         if let accessModifier = property.accessModifier {
-            line.token(CodeRenderingSupport.renderedAccessModifier(accessModifier))
+            writer.write(CodeRenderingSupport.renderedAccessModifier(accessModifier))
         }
         if property.isStatic {
-            line.token("static")
+            writer.write("static")
         }
     }
 
@@ -59,32 +59,32 @@ enum PropertyRenderer {
             return
         }
 
-        writer.writeLine { line in
-            line.token("get")
+        writer.writeLine { writer in
+            writer.write("get")
             if getter.effects.hasEffects {
-                line.token(CodeRenderingSupport.renderedEffects(getter.effects))
+                writer.write(CodeRenderingSupport.renderedEffects(getter.effects))
             }
-            line.block(getter.body)
+            writer.block(getter.body)
         }
     }
 
     private static func render(_ setter: PropertyAccessorDescriptor.Setter, to writer: inout CodeWriter) {
-        writer.writeLine { line in
-            renderAccessorName("set", parameterName: setter.parameterName, to: &line)
-            line.block(setter.body)
+        writer.writeLine { writer in
+            renderAccessorName("set", parameterName: setter.parameterName, to: &writer)
+            writer.block(setter.body)
         }
     }
 
     private static func render(_ observers: [PropertyAccessorDescriptor.Observer], to writer: inout CodeWriter) {
         for observer in observers {
-            writer.writeLine { line in
+            writer.writeLine { writer in
                 switch observer.kind {
                 case let .willSet(parameterName):
-                    renderAccessorName("willSet", parameterName: parameterName, to: &line)
+                    renderAccessorName("willSet", parameterName: parameterName, to: &writer)
                 case let .didSet(parameterName):
-                    renderAccessorName("didSet", parameterName: parameterName, to: &line)
+                    renderAccessorName("didSet", parameterName: parameterName, to: &writer)
                 }
-                line.block(observer.body)
+                writer.block(observer.body)
             }
         }
     }
@@ -92,13 +92,13 @@ enum PropertyRenderer {
     private static func renderAccessorName(
         _ name: String,
         parameterName: String?,
-        to line: inout LineWriter,
+        to writer: inout CodeWriter,
     ) {
-        line.token(name)
+        writer.write(name)
         if let parameterName {
-            line.punctuation(.leftParen)
-            line.token(SwiftIdentifier.sanitized(parameterName))
-            line.punctuation(.rightParen)
+            writer.write(.leftParen)
+            writer.write(SwiftIdentifier.sanitized(parameterName))
+            writer.write(.rightParen)
         }
     }
 }

@@ -42,20 +42,20 @@ enum ProtocolRenderer {
     }
 
     private static func render(_ descriptor: ProtocolAssociatedtypeDescriptor, to writer: inout CodeWriter) {
-        writer.writeLine { line in
-            line.token("associatedtype")
-            line.token(SwiftIdentifier.sanitized(descriptor.name))
+        writer.writeLine { writer in
+            writer.write("associatedtype")
+            writer.write(SwiftIdentifier.sanitized(descriptor.name))
             switch descriptor.kind {
             case .none:
                 break
 
             case let .conformsTo(conformingType):
-                line.punctuation(.Postfix.colon)
-                line.token(CodeRenderingSupport.renderedComposition(conformingType))
+                writer.write(.Postfix.colon)
+                writer.write(CodeRenderingSupport.renderedComposition(conformingType))
 
             case let .defaultType(assignedType):
-                line.punctuation(.assign)
-                line.token(CodeRenderingSupport.renderedType(assignedType))
+                writer.write(.assign)
+                writer.write(CodeRenderingSupport.renderedType(assignedType))
             }
         }
     }
@@ -64,19 +64,19 @@ enum ProtocolRenderer {
         CommentRenderer.render(property.comment, to: &writer)
         AttributeRenderer.render(property.attributes, to: &writer)
 
-        writer.writeLine { line in
-            line.token("var")
-            line.token(SwiftIdentifier.sanitized(property.identifier))
-            line.punctuation(.Postfix.colon)
-            line.token(CodeRenderingSupport.renderedType(property.type))
-            line.punctuation(.leftBrace)
+        writer.writeLine { writer in
+            writer.write("var")
+            writer.write(SwiftIdentifier.sanitized(property.identifier))
+            writer.write(.Postfix.colon)
+            writer.write(CodeRenderingSupport.renderedType(property.type))
+            writer.write(.leftBrace)
             switch property.accessorSpecifier {
-            case .get: line.token("get")
-            case .getSet: line.token("get set")
-            case .borrow: line.token("borrow")
-            case .borrowMutate: line.token("borrow mutate")
+            case .get: writer.write("get")
+            case .getSet: writer.write("get set")
+            case .borrow: writer.write("borrow")
+            case .borrowMutate: writer.write("borrow mutate")
             }
-            line.punctuation(.rightBrace)
+            writer.write(.rightBrace)
         }
     }
 }

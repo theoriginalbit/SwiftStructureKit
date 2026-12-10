@@ -3,16 +3,16 @@
 //
 
 enum ExpressionRenderer {
-    static func render(_ expression: ExpressionDescriptor, to writer: inout LineWriter) {
+    static func render(_ expression: ExpressionDescriptor, to writer: inout CodeWriter) {
         switch expression {
         case let .literal(literal):
             CodeRenderingSupport.renderLiteral(literal, into: &writer)
 
         case let .identifier(identifier):
-            writer.token(CodeRenderingSupport.renderedIdentifier(identifier))
+            writer.write(CodeRenderingSupport.renderedIdentifier(identifier))
 
         case let .raw(value):
-            writer.token(value)
+            writer.write(value)
 
         case let .functionCall(descriptor):
             renderFunctionCall(descriptor, argumentDelimiter: .paren, to: &writer)
@@ -21,16 +21,16 @@ enum ExpressionRenderer {
             renderMemberAccess(descriptor, to: &writer)
 
         case let .inOut(expression):
-            writer.punctuation(.Prefix.ampersand)
+            writer.write(.Prefix.ampersand)
             render(expression, to: &writer)
 
         case let .forcedValue(expression):
             render(expression, to: &writer)
-            writer.punctuation(.Postfix.exclamationMark)
+            writer.write(.Postfix.exclamationMark)
 
         case let .optionalChaining(expression):
             render(expression, to: &writer)
-            writer.punctuation(.Postfix.questionMark)
+            writer.write(.Postfix.questionMark)
 
         case let .tuple(descriptor):
             renderTuple(descriptor, to: &writer)
@@ -67,150 +67,150 @@ enum ExpressionRenderer {
     private static func renderFunctionCall(
         _ descriptor: FunctionCallDescriptor,
         argumentDelimiter: ArgumentDelimiter,
-        to writer: inout LineWriter
+        to writer: inout CodeWriter
     ) {
         render(descriptor.calledExpression, to: &writer)
-        writer.punctuation(argumentDelimiter.left)
+        writer.write(argumentDelimiter.left)
 
         var iterator = descriptor.arguments.makeIterator()
         if let first = iterator.next() {
             renderArgument(first, to: &writer)
             while let next = iterator.next() {
-                writer.punctuation(.comma)
+                writer.write(.comma)
                 renderArgument(next, to: &writer)
             }
         }
-        writer.punctuation(argumentDelimiter.right)
+        writer.write(argumentDelimiter.right)
     }
 
-    private static func renderArgument(_ argument: Argument, to writer: inout LineWriter) {
+    private static func renderArgument(_ argument: Argument, to writer: inout CodeWriter) {
         if let label = argument.label {
-            writer.token(SwiftIdentifier.sanitized(label, position: .argumentLabel))
-            writer.punctuation(.Postfix.colon)
+            writer.write(SwiftIdentifier.sanitized(label, position: .argumentLabel))
+            writer.write(.Postfix.colon)
         }
         render(argument.value, to: &writer)
     }
 
-    private static func renderMemberAccess(_ descriptor: MemberAccessDescriptor, to writer: inout LineWriter) {
+    private static func renderMemberAccess(_ descriptor: MemberAccessDescriptor, to writer: inout CodeWriter) {
         if let left = descriptor.left {
             render(left, to: &writer)
-            writer.punctuation(.period)
+            writer.write(.period)
         } else {
-            writer.punctuation(.Prefix.period)
+            writer.write(.Prefix.period)
         }
-        writer.token(SwiftIdentifier.sanitized(descriptor.right, position: .memberAccess))
+        writer.write(SwiftIdentifier.sanitized(descriptor.right, position: .memberAccess))
     }
 
-    private static func renderTuple(_ descriptor: TupleExpressionDescriptor, to writer: inout LineWriter) {
-        writer.punctuation(.Prefix.leftParen)
+    private static func renderTuple(_ descriptor: TupleExpressionDescriptor, to writer: inout CodeWriter) {
+        writer.write(.Prefix.leftParen)
         var iterator = descriptor.elements.makeIterator()
         if let first = iterator.next() {
             renderTupleElement(first, to: &writer)
             while let next = iterator.next() {
-                writer.punctuation(.comma)
+                writer.write(.comma)
                 renderTupleElement(next, to: &writer)
             }
         }
-        writer.punctuation(.rightParen)
+        writer.write(.rightParen)
     }
 
-    private static func renderTupleElement(_ descriptor: TupleExpressionDescriptor.TupleElement, to writer: inout LineWriter) {
+    private static func renderTupleElement(_ descriptor: TupleExpressionDescriptor.TupleElement, to writer: inout CodeWriter) {
         if let label = descriptor.label {
-            writer.token(SwiftIdentifier.sanitized(label, position: .argumentLabel))
-            writer.punctuation(.Postfix.colon)
+            writer.write(SwiftIdentifier.sanitized(label, position: .argumentLabel))
+            writer.write(.Postfix.colon)
         }
         render(descriptor.value, to: &writer)
     }
 
-    private static func renderNilCoalescing(_ descriptor: NilCoalescingDescriptor, to writer: inout LineWriter) {
+    private static func renderNilCoalescing(_ descriptor: NilCoalescingDescriptor, to writer: inout CodeWriter) {
         render(descriptor.left, to: &writer)
-        writer.punctuation(.Operator.nilCoalescing)
+        writer.write(.Operator.nilCoalescing)
         render(descriptor.right, to: &writer)
     }
 
-    private static func renderIfConditional(_ branches: [IfExpressionDescriptor.Branch], elseBody: ExpressionDescriptor? = nil, to writer: inout LineWriter) {
+    private static func renderIfConditional(_ branches: [IfExpressionDescriptor.Branch], elseBody: ExpressionDescriptor? = nil, to writer: inout CodeWriter) {
         // The whole chain is one logical line: each block's closing
         // brace is followed by the next `else` on the same physical line.
         var iterator = branches.makeIterator()
         if let first = iterator.next() {
             renderIfConditional(branch: first, to: &writer)
             while let next = iterator.next() {
-                writer.token("else")
+                writer.write("else")
                 renderIfConditional(branch: next, to: &writer)
             }
         }
 
         if let elseBody {
-            writer.token("else")
+            writer.write("else")
             writer.block { writer in
-                writer.writeLine { line in
-                    render(elseBody, to: &line)
+                writer.writeLine { writer in
+                    render(elseBody, to: &writer)
                 }
             }
         }
     }
 
-    private static func renderIfConditional(branch: IfExpressionDescriptor.Branch, to line: inout LineWriter) {
-        line.token("if")
-        render(branch.condition, to: &line)
-        line.block { writer in
-            writer.writeLine { line in
-                render(branch.body, to: &line)
+    private static func renderIfConditional(branch: IfExpressionDescriptor.Branch, to writer: inout CodeWriter) {
+        writer.write("if")
+        render(branch.condition, to: &writer)
+        writer.block { writer in
+            writer.writeLine { writer in
+                render(branch.body, to: &writer)
             }
         }
     }
 
-    private static func renderTry(_ descriptor: TryDescriptor, to writer: inout LineWriter) {
-        writer.token("try")
+    private static func renderTry(_ descriptor: TryDescriptor, to writer: inout CodeWriter) {
+        writer.write("try")
         switch descriptor.variant {
         case .none:
             break
 
         case .optional:
-            writer.punctuation(.Postfix.questionMark)
+            writer.write(.Postfix.questionMark)
 
         case .forced:
-            writer.punctuation(.Postfix.exclamationMark)
+            writer.write(.Postfix.exclamationMark)
         }
         render(descriptor.expression, to: &writer)
     }
 
-    private static func renderAwait(_ expression: ExpressionDescriptor, to writer: inout LineWriter) {
-        writer.token("await")
+    private static func renderAwait(_ expression: ExpressionDescriptor, to writer: inout CodeWriter) {
+        writer.write("await")
         render(expression, to: &writer)
     }
 
-    private static func renderParenthesized(_ expression: ExpressionDescriptor, when needsGrouping: Bool, to writer: inout LineWriter) {
+    private static func renderParenthesized(_ expression: ExpressionDescriptor, when needsGrouping: Bool, to writer: inout CodeWriter) {
         guard needsGrouping else {
             return render(expression, to: &writer)
         }
-        writer.punctuation(.Prefix.leftParen)
+        writer.write(.Prefix.leftParen)
         render(expression, to: &writer)
-        writer.punctuation(.rightParen)
+        writer.write(.rightParen)
     }
 
-    private static func renderTypeCast(_ descriptor: TypeCastingOperatorDescriptor, to writer: inout LineWriter) {
+    private static func renderTypeCast(_ descriptor: TypeCastingOperatorDescriptor, to writer: inout CodeWriter) {
         render(descriptor.expression, to: &writer)
         switch descriptor.kind {
         case .is:
-            writer.token("is")
+            writer.write("is")
         case let .as(variant):
-            writer.token("as")
+            writer.write("as")
             switch variant {
             case .none: break
             case .optionally:
-                writer.punctuation(.Postfix.questionMark)
+                writer.write(.Postfix.questionMark)
             case .forced:
-                writer.punctuation(.Postfix.exclamationMark)
+                writer.write(.Postfix.exclamationMark)
             }
         }
-        writer.token(CodeRenderingSupport.renderedType(descriptor.type))
+        writer.write(CodeRenderingSupport.renderedType(descriptor.type))
     }
 
-    private static func renderPostfixSelf(_ descriptor: ExpressionDescriptor, to writer: inout LineWriter) {
+    private static func renderPostfixSelf(_ descriptor: ExpressionDescriptor, to writer: inout CodeWriter) {
         render(descriptor, to: &writer)
-        writer.punctuation(.period)
-        writer.token("self")
+        writer.write(.period)
+        writer.write("self")
     }
 }
 

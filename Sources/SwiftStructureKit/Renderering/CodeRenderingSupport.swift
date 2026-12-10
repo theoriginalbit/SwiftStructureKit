@@ -9,10 +9,10 @@ enum CodeRenderingSupport {
 
     static func renderGenericSignature(
         _ genericParameters: [GenericParameterDescriptor],
-        to line: inout LineWriter,
+        to writer: inout CodeWriter,
     ) {
         guard !genericParameters.isEmpty else { return }
-        line.punctuation(.leftAngle)
+        writer.write(.leftAngle)
 
         // track identifiers that have been rendered to de-duplicate
         var seen: Set<TypeIdentifier> = []
@@ -22,20 +22,20 @@ enum CodeRenderingSupport {
             if index > 0 {
                 // not the first one, need to render another one, add the comma
                 // since we don't know if the next token is a duplicate or not
-                line.punctuation(.comma)
+                writer.write(.comma)
             }
-            line.token(renderedGenericParameter(genericParameter))
+            writer.write(renderedGenericParameter(genericParameter))
         }
-        line.punctuation(.rightAngle)
+        writer.write(.rightAngle)
     }
 
     static func renderGenericRequirements(
         _ requirements: [TypeConstraintDescriptor],
-        to line: inout LineWriter,
+        to writer: inout CodeWriter,
     ) {
         guard !requirements.isEmpty else { return }
-        line.token("where")
-        line.token(TokenWriter.render { writer in
+        writer.write("where")
+        writer.write(TokenWriter.render { writer in
             var iterator = requirements.makeIterator()
             if let first = iterator.next() {
                 writer.write(renderedConstraint(first))
@@ -88,23 +88,23 @@ enum CodeRenderingSupport {
         CommentRenderer.render(comment, to: &writer)
         AttributeRenderer.render(attributes, to: &writer)
 
-        writer.writeLine { line in
+        writer.writeLine { writer in
             if let accessModifier {
-                line.token(renderedAccessModifier(accessModifier))
+                writer.write(renderedAccessModifier(accessModifier))
             }
 
-            line.token(typeKeyword)
-            line.token(renderedType(identifier))
-            renderGenericSignature(genericParameters, to: &line)
+            writer.write(typeKeyword)
+            writer.write(renderedType(identifier))
+            renderGenericSignature(genericParameters, to: &writer)
 
             if !conformances.isEmpty {
-                line.punctuation(.Postfix.colon)
+                writer.write(.Postfix.colon)
                 let conformances = conformances.removingDuplicates()
-                line.token(renderedTypesList(conformances))
+                writer.write(renderedTypesList(conformances))
             }
 
-            renderGenericRequirements(genericRequirements, to: &line)
-            line.block(body: body)
+            renderGenericRequirements(genericRequirements, to: &writer)
+            writer.block(body: body)
         }
     }
 
@@ -141,56 +141,56 @@ enum CodeRenderingSupport {
         }
     }
 
-    static func renderLiteral(_ literal: LiteralDescriptor, into lineWriter: inout LineWriter) {
+    static func renderLiteral(_ literal: LiteralDescriptor, into writer: inout CodeWriter) {
         return switch literal {
         case let .string(value):
-            lineWriter.token(renderedStringLiteral(value))
+            writer.write(renderedStringLiteral(value))
         case let .integer(.decimal(value)):
-            lineWriter.token(String(value))
+            writer.write(String(value))
         case let .integer(.hexadecimal(value)):
-            lineWriter.token("0x" + String(value, radix: 16))
+            writer.write("0x" + String(value, radix: 16))
         case let .integer(.octal(value)):
-            lineWriter.token("0o" + String(value, radix: 8))
+            writer.write("0o" + String(value, radix: 8))
         case let .integer(.binary(value)):
-            lineWriter.token("0b" + String(value, radix: 2))
+            writer.write("0b" + String(value, radix: 2))
         case let .boolean(value):
-            lineWriter.token(String(value))
+            writer.write(String(value))
         case let .double(value):
-            lineWriter.token(renderedDouble(value))
+            writer.write(renderedDouble(value))
         case .nil:
-            lineWriter.token("nil")
+            writer.write("nil")
         case let .array(values):
-            renderArrayLiteral(values, into: &lineWriter)
+            renderArrayLiteral(values, into: &writer)
         case let .dictionary(values):
-            renderDictionaryLiteral(values, into: &lineWriter)
+            renderDictionaryLiteral(values, into: &writer)
         }
     }
 
-    private static func renderArrayLiteral(_ values: [ExpressionDescriptor], into lineWriter: inout LineWriter) {
-        lineWriter.block(.bracket) { writer in
+    private static func renderArrayLiteral(_ values: [ExpressionDescriptor], into writer: inout CodeWriter) {
+        writer.block(.bracket) { writer in
             for value in values {
-                writer.writeLine { line in
-                    ExpressionRenderer.render(value, to: &line)
-                    line.punctuation(.comma)
+                writer.writeLine { writer in
+                    ExpressionRenderer.render(value, to: &writer)
+                    writer.write(.comma)
                 }
             }
         }
     }
 
-    private static func renderDictionaryLiteral(_ values: [DictionaryLiteralItemDescriptor], into lineWriter: inout LineWriter) {
+    private static func renderDictionaryLiteral(_ values: [DictionaryLiteralItemDescriptor], into writer: inout CodeWriter) {
         guard !values.isEmpty else {
-            lineWriter.punctuation(.Prefix.leftBracket)
-            lineWriter.punctuation(.Postfix.colon)
-            lineWriter.punctuation(.rightBracket)
+            writer.write(.Prefix.leftBracket)
+            writer.write(.Postfix.colon)
+            writer.write(.rightBracket)
             return
         }
-        lineWriter.block(.bracket) { writer in
+        writer.block(.bracket) { writer in
             for value in values {
-                writer.writeLine { line in
-                    ExpressionRenderer.render(value.key, to: &line)
-                    line.punctuation(.Postfix.colon)
-                    ExpressionRenderer.render(value.value, to: &line)
-                    line.punctuation(.comma)
+                writer.writeLine { writer in
+                    ExpressionRenderer.render(value.key, to: &writer)
+                    writer.write(.Postfix.colon)
+                    ExpressionRenderer.render(value.value, to: &writer)
+                    writer.write(.comma)
                 }
             }
         }

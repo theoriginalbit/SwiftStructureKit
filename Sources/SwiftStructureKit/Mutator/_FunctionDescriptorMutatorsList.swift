@@ -13,7 +13,7 @@ struct _FunctionDescriptorMutatorsList: _FunctionDescriptorMutator {
         self.mutators = mutators()
     }
 
-    func write(to writer: inout LineWriter) {
+    func write(to writer: inout CodeWriter) {
         for mutator in mutators {
             mutator.write(to: &writer)
         }

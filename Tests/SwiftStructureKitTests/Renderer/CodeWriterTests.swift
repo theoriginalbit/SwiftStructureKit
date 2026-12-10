@@ -15,13 +15,13 @@ import SwiftStructureKitTestSupport
         writer.writeLine("import Foundation")
         writer.writeBlankLine()
 
-        writer.writeLine { line in
-            line.token("public")
-            line.token("func")
-            line.token("hello")
-            line.punctuation(.leftParen)
-            line.punctuation(.rightParen)
-            line.block { writer in
+        writer.writeLine { writer in
+            writer.write("public")
+            writer.write("func")
+            writer.write("hello")
+            writer.write(.leftParen)
+            writer.write(.rightParen)
+            writer.block { writer in
                 writer.indented(to: 4) { writer in
                     writer.writeLine(#"print("Hello, world 1!")"#)
                 }
@@ -29,23 +29,23 @@ import SwiftStructureKitTestSupport
                 writer.writeLine("print(\"Hello, world 2!\")")
                 writer.writeBlankLine()
 
-                writer.writeLine { line in
-                    line.token("func")
-                    line.token("hello")
-                    line.punctuation(.leftParen)
-                    line.punctuation(.rightParen)
-                    line.block { writer in
+                writer.writeLine { writer in
+                    writer.write("func")
+                    writer.write("hello")
+                    writer.write(.leftParen)
+                    writer.write(.rightParen)
+                    writer.block { writer in
                         writer.writeLine("print(\"Hello, world 3!\")")
                         writer.writeLine("#if DEBUG", indent: false)
                         writer.writeLine("Only needed\nin debug", prefix: "// ")
                         writer.writeLine("print(\"Hello, world 4!\")")
                         writer.writeLine("#endif", indent: false)
                         writer.writeLine("print(\"Hello, world 5!\")")
-                        writer.writeLine { line in
-                            line.token("let")
-                            line.token("closure")
-                            line.punctuation(.assign)
-                            line.token("{\n    print(\"Hello, world 6!\")\n}")
+                        writer.writeLine { writer in
+                            writer.write("let")
+                            writer.write("closure")
+                            writer.write(.assign)
+                            writer.write("{\n    print(\"Hello, world 6!\")\n}")
                         }
                         writer.writeLine(#"""
                         print("Hello, world 7!")

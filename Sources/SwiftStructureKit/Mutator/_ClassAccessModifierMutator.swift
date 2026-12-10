@@ -17,8 +17,8 @@ struct _ClassAccessModifierMutator {
 }
 
 extension _ClassAccessModifierMutator: _FunctionDescriptorMutator {
-    func write(to writer: inout LineWriter) {
-        writer.token(rendered())
+    func write(to writer: inout CodeWriter) {
+        writer.write(rendered())
     }
 
     private func rendered() -> String {

@@ -3,5 +3,5 @@
 //
 
 protocol _FunctionDescriptorMutator: Sendable {
-    func write(to writer: inout LineWriter)
+    func write(to writer: inout CodeWriter)
 }

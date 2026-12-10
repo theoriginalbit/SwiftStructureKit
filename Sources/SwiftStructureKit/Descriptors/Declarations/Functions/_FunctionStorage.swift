@@ -25,8 +25,8 @@ struct _FunctionStorage: Sendable {
             if let modifiersMutator {
                 modifiersMutator.write(to: &writer)
             }
-            writer.token("func")
-            writer.token(SwiftIdentifier.sanitized(identifier))
+            writer.write("func")
+            writer.write(SwiftIdentifier.sanitized(identifier))
 
             CodeRenderingSupport.renderGenericSignature(genericParameters, to: &writer)
             ParametersListRenderer.render(parameters, into: &writer)
@@ -34,8 +34,8 @@ struct _FunctionStorage: Sendable {
             effectsMutator.write(to: &writer)
 
             if let returns {
-                writer.punctuation(.arrow)
-                writer.token(CodeRenderingSupport.renderedType(returns))
+                writer.write(.arrow)
+                writer.write(CodeRenderingSupport.renderedType(returns))
             }
 
             CodeRenderingSupport.renderGenericRequirements(genericRequirements, to: &writer)

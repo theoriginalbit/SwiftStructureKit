@@ -67,9 +67,9 @@ enum TopLevelCompilerControlRenderer {
     ) {
         writer.indented(to: 0) { writer in
             if let condition {
-                writer.writeLine { line in
-                    line.token(keyword)
-                    line.token(condition)
+                writer.writeLine { writer in
+                    writer.write(keyword)
+                    writer.write(condition)
                 }
             } else {
                 writer.writeLine(keyword)

@@ -7,25 +7,25 @@ enum ActorRenderer {
         CommentRenderer.render(descriptor.comment, to: &writer)
         AttributeRenderer.render(descriptor.attributes, to: &writer)
 
-        writer.writeLine { line in
+        writer.writeLine { writer in
             if let accessModifier = descriptor.accessModifier {
-                line.token(CodeRenderingSupport.renderedAccessModifier(accessModifier))
+                writer.write(CodeRenderingSupport.renderedAccessModifier(accessModifier))
             }
-            line.token("final")
-            line.token("actor")
-            line.token(CodeRenderingSupport.renderedType(
+            writer.write("final")
+            writer.write("actor")
+            writer.write(CodeRenderingSupport.renderedType(
                 .identifier([descriptor.identifier]) // pass as components to avoid splitting by '.' and let the sanitizer replace
             ))
-            CodeRenderingSupport.renderGenericSignature(descriptor.genericParameters, to: &line)
+            CodeRenderingSupport.renderGenericSignature(descriptor.genericParameters, to: &writer)
 
             if !descriptor.conformances.isEmpty {
-                line.punctuation(.Postfix.colon)
+                writer.write(.Postfix.colon)
                 let conformances = descriptor.conformances.removingDuplicates()
-                line.token(CodeRenderingSupport.renderedTypesList(conformances))
+                writer.write(CodeRenderingSupport.renderedTypesList(conformances))
             }
 
-            CodeRenderingSupport.renderGenericRequirements(descriptor.genericRequirements, to: &line)
-            line.block { writer in
+            CodeRenderingSupport.renderGenericRequirements(descriptor.genericRequirements, to: &writer)
+            writer.block { writer in
                 render(descriptor.members, to: &writer)
             }
         }

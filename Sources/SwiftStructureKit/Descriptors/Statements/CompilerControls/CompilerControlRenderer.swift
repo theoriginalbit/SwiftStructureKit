@@ -13,15 +13,15 @@ enum CompilerControlRenderer {
     }
 
     static func render(_ descriptor: DiagnosticDirectiveDescriptor, to writer: inout CodeWriter) {
-        writer.writeLine { line in
-            line.punctuation(.Prefix.pound)
+        writer.writeLine { writer in
+            writer.write(.Prefix.pound)
             switch descriptor.kind {
-            case .warning: line.token("warning")
-            case .error: line.token("error")
+            case .warning: writer.write("warning")
+            case .error: writer.write("error")
             }
-            line.punctuation(.leftParen)
-            CodeRenderingSupport.renderLiteral(.string(descriptor.message), into: &line)
-            line.punctuation(.rightParen)
+            writer.write(.leftParen)
+            CodeRenderingSupport.renderLiteral(.string(descriptor.message), into: &writer)
+            writer.write(.rightParen)
         }
     }
 
@@ -80,9 +80,9 @@ enum CompilerControlRenderer {
     ) {
         writer.indented(to: 0) { writer in
             if let condition {
-                writer.writeLine { line in
-                    line.token(keyword)
-                    ExpressionRenderer.render(condition, to: &line)
+                writer.writeLine { writer in
+                    writer.write(keyword)
+                    ExpressionRenderer.render(condition, to: &writer)
                 }
             } else {
                 writer.writeLine(keyword)

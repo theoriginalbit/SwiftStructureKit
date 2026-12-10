@@ -3,25 +3,25 @@
 //
 
 enum AttributeRenderer {
-    static func render(_ attribute: AttributeDescriptor, to writer: inout LineWriter) {
-        writer.punctuation(.Prefix.at)
-        writer.token(attribute.name)
+    static func render(_ attribute: AttributeDescriptor, to writer: inout CodeWriter) {
+        writer.write(.Prefix.at)
+        writer.write(attribute.name)
         var iterator = attribute.arguments.makeIterator()
         if let first = iterator.next() {
-            writer.punctuation(.leftParen)
-            writer.token(first)
+            writer.write(.leftParen)
+            writer.write(first)
             while let next = iterator.next() {
-                writer.punctuation(.comma)
-                writer.token(next)
+                writer.write(.comma)
+                writer.write(next)
             }
-            writer.punctuation(.rightParen)
+            writer.write(.rightParen)
         }
     }
 
     static func render(_ attributes: [AttributeDescriptor], to writer: inout CodeWriter) {
         for attribute in attributes {
-            writer.writeLine { line in
-                render(attribute, to: &line)
+            writer.writeLine { writer in
+                render(attribute, to: &writer)
             }
         }
     }

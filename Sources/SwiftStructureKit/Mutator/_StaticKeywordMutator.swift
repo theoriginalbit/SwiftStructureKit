@@ -5,7 +5,7 @@
 struct _StaticKeywordMutator {}
 
 extension _StaticKeywordMutator: _FunctionDescriptorMutator {
-    func write(to writer: inout LineWriter) {
-        writer.token("static")
+    func write(to writer: inout CodeWriter) {
+        writer.write("static")
     }
 }

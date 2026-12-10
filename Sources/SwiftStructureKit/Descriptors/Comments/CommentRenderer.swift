@@ -4,24 +4,24 @@
 
 enum CommentRenderer {
     static func render(_ descriptor: XcodeAnnotationCommentDescriptor, to writer: inout CodeWriter) {
-        writer.writeLine { line in
-            line.token("//")
+        writer.writeLine { writer in
+            writer.write("//")
             switch descriptor.kind {
-            case .mark: line.token("MARK")
-            case .fixMe: line.token("FIXME")
-            case .todo: line.token("TODO")
+            case .mark: writer.write("MARK")
+            case .fixMe: writer.write("FIXME")
+            case .todo: writer.write("TODO")
             }
-            line.punctuation(.Postfix.colon)
+            writer.write(.Postfix.colon)
             if descriptor.separator.contains(.above) {
-                line.punctuation(.minus)
+                writer.write(.minus)
             }
             if let value = descriptor.value, !value.isEmpty {
                 // A MARK comment is only recognised by Xcode when it occupies a single line, so
                 // any embedded newlines are escaped to avoid source issues
-                line.token(escapingNewlines(in: value))
+                writer.write(escapingNewlines(in: value))
             }
             if descriptor.separator.contains(.below) {
-                line.punctuation(.minus)
+                writer.write(.minus)
             }
         }
     }

@@ -10,8 +10,8 @@ import Foundation
 /// whitespace because:
 ///
 /// - Indentation is emitted when the first content of a line is written;
-/// - the space between two neighbouring pieces of content is decided by the pieces themselves (see ``LineWriter``);
-/// - brace-delimited blocks are opened and closed by ``LineWriter/block(_:)``; and
+/// - the space between two neighbouring pieces of content is decided by the pieces themselves;
+/// - brace-delimited blocks are opened and closed by ``CodeWriter/block(_:)``; and
 /// - punctuation influences content spacing.
 public struct CodeWriter: ~Copyable {
     private static let newLine = UInt8(ascii: "\n")
@@ -68,7 +68,7 @@ public struct CodeWriter: ~Copyable {
         work(&self)
     }
 
-    // MARK: Lines
+    // MARK: Writing
 
     /// Writes an empty line
     mutating func writeBlankLine() {
@@ -129,23 +129,28 @@ public struct CodeWriter: ~Copyable {
     /// Writes a single logical line whose content is produced by `work`.
     ///
     /// The line may span several physical lines when it contains a multi-line token or a
-    /// ``LineWriter/block(_:)``; it is terminated once `work` returns.
-    mutating func writeLine(_ work: (_ line: inout LineWriter) -> Void) {
+    /// ``CodeWriter/block(_:)``; it is terminated once `work` returns.
+    mutating func writeLine(_ work: (_ line: inout CodeWriter) -> Void) {
         beginLine()
-        var line = LineWriter(consume self)
-        work(&line)
-        self = line.finish()
+        work(&self)
         breakLine()
     }
 
-    consuming func rendered() -> Data {
-        buffer
+    /// Writes a keyword, identifier, operator or rendered expression. Tokens are separated
+    /// from neighbouring tokens by a single space.
+    ///
+    /// Embedded newlines are preserved and each continuation line is indented to the current
+    /// level, so a multi-line raw expressions will keep their structure.
+    mutating func write(_ value: String) {
+        writeContent(
+            value.utf8,
+            acceptsSpaceBefore: true,
+            acceptsSpaceAfter: true
+        )
     }
 
-    // MARK: LineWriter Contract
-
-    /// Writes `punctuation` on the current line.
-    fileprivate mutating func writePunctuation(_ punctuation: Punctuation) {
+    /// Writes a punctuation mark.
+    mutating func write(_ punctuation: Punctuation) {
         writeContent(
             punctuation.text.utf8,
             acceptsSpaceBefore: punctuation.acceptsSpaceBefore,
@@ -153,10 +158,52 @@ public struct CodeWriter: ~Copyable {
         )
     }
 
+    struct BlockTerminators {
+        let leadingPunctuation: Punctuation
+        let trailingPunctuation: Punctuation
+        private init(leadingPunctuation: Punctuation, trailingPunctuation: Punctuation) {
+            self.leadingPunctuation = leadingPunctuation
+            self.trailingPunctuation = trailingPunctuation
+        }
+        /// `{` and `}`
+        static let brace = Self(leadingPunctuation: .leftBrace, trailingPunctuation: .rightBrace)
+        /// `[` and `]`
+        static let bracket = Self(leadingPunctuation: .Prefix.leftBracket, trailingPunctuation: .rightBracket)
+    }
+
+    /// Writes a brace-delimited block whose lines are produced by `body`.
+    ///
+    /// The opening brace is written on the current line. The body's lines are indented one
+    /// level deeper and the closing brace is placed on a line of its own at the enclosing
+    /// indentation, or directly after the opening brace when the body writes nothing. The
+    /// current line resumes after the closing brace, so content that follows a block, such
+    /// as `else` or a chained member access, is written as if the block were a single token.
+    mutating func block(
+        _ terminators: BlockTerminators = .brace,
+        body: (_ writer: inout CodeWriter) -> Void,
+    ) {
+        beginBlock(terminators.leadingPunctuation)
+        body(&self)
+        endBlock(terminators.trailingPunctuation)
+    }
+
+    /// Writes a ``CodeBlockDescriptor``'s statements as a brace-delimited block on the current line.
+    mutating func block(_ body: CodeBlockDescriptor) {
+        block(.brace) { writer in
+            StatementRenderer.render(body.statements, to: &writer)
+        }
+    }
+
+    consuming func rendered() -> Data {
+        buffer
+    }
+
+    // MARK: Helpers
+
     /// Writes `bytes` on the current line, separating them from the preceding content with a
     /// space when both sides accept one. Each embedded newline ends the physical line and the
     /// continuation is indented to the current level.
-    fileprivate mutating func writeContent(
+    private mutating func writeContent(
         _ bytes: some BidirectionalCollection<UInt8>,
         acceptsSpaceBefore: Bool,
         acceptsSpaceAfter: Bool
@@ -176,8 +223,8 @@ public struct CodeWriter: ~Copyable {
 
     /// Opens a block on the current line. The block's lines are indented one level deeper
     /// and the line break that follows the `{` is deferred until the first of them begins.
-    fileprivate mutating func beginBlock(_ punctuation: Punctuation = .leftBrace) {
-        writePunctuation(punctuation)
+    private mutating func beginBlock(_ terminator: Punctuation = .leftBrace) {
+        write(terminator)
         hasPendingLineBreak = true
         indentLevel += 1
     }
@@ -185,7 +232,7 @@ public struct CodeWriter: ~Copyable {
     /// Closes the block opened by the matching ``beginBlock()``. The closing brace shares
     /// the opening line when the block is empty and otherwise starts a line of its own at
     /// the enclosing indentation. Either way the line continues after it.
-    fileprivate mutating func endBlock(_ punctuation: Punctuation = .rightBrace) {
+    private mutating func endBlock(_ terminator: Punctuation = .rightBrace) {
         indentLevel -= 1
         if hasPendingLineBreak {
             // Nothing was written inside the block, so it closes as `{}`.
@@ -194,10 +241,8 @@ public struct CodeWriter: ~Copyable {
         } else {
             assert(isAtLineStart, "A block body must end at the start of a line")
         }
-        writePunctuation(punctuation)
+        write(terminator)
     }
-
-    // MARK: Helpers
 
     /// Prepares to start a new line, ending the opening line of an enclosing block if this is the block's first line.
     private mutating func beginLine() {
@@ -247,78 +292,5 @@ public struct CodeWriter: ~Copyable {
             // Get the first byte of the run and repeat it for whatever was needed.
             buffer.append(repeating: run[0], count: count)
         }
-    }
-}
-
-/// Writes the content of a single logical line of source.
-///
-/// Each piece of content declares whether it accepts a space on either side, and a space is
-/// written between two neighbours only when both accept a space on their neighbours edge.
-/// Punctuation defines their spacing rules.
-///
-/// Callers therefore describe *what* is on the line and never its whitespace.
-struct LineWriter: ~Copyable {
-    private var writer: CodeWriter
-
-    fileprivate init(_ writer: consuming CodeWriter) {
-        self.writer = writer
-    }
-
-    /// Writes a keyword, identifier, operator or rendered expression. Tokens are separated
-    /// from neighbouring tokens by a single space.
-    ///
-    /// Embedded newlines are preserved and each continuation line is indented to the current
-    /// level, so a multi-line raw expressions will keep their structure.
-    mutating func token(_ value: String) {
-        writer.writeContent(
-            value.utf8,
-            acceptsSpaceBefore: true,
-            acceptsSpaceAfter: true
-        )
-    }
-
-    /// Writes a punctuation mark.
-    mutating func punctuation(_ punctuation: Punctuation) {
-        writer.writePunctuation(punctuation)
-    }
-
-    struct BlockTerminators {
-        let leadingPunctuation: Punctuation
-        let trailingPunctuation: Punctuation
-        private init(leadingPunctuation: Punctuation, trailingPunctuation: Punctuation) {
-            self.leadingPunctuation = leadingPunctuation
-            self.trailingPunctuation = trailingPunctuation
-        }
-        /// `{` and `}`
-        static let brace = Self(leadingPunctuation: .leftBrace, trailingPunctuation: .rightBrace)
-        /// `[` and `]`
-        static let bracket = Self(leadingPunctuation: .Prefix.leftBracket, trailingPunctuation: .rightBracket)
-    }
-
-    /// Writes a brace-delimited block whose lines are produced by `body`.
-    ///
-    /// The opening brace is written on the current line. The body's lines are indented one
-    /// level deeper and the closing brace is placed on a line of its own at the enclosing
-    /// indentation, or directly after the opening brace when the body writes nothing. The
-    /// current line resumes after the closing brace, so content that follows a block, such
-    /// as `else` or a chained member access, is written as if the block were a single token.
-    mutating func block(
-        _ terminators: BlockTerminators = .brace,
-        body: (_ writer: inout CodeWriter) -> Void,
-    ) {
-        writer.beginBlock(terminators.leadingPunctuation)
-        body(&writer)
-        writer.endBlock(terminators.trailingPunctuation)
-    }
-
-    /// Writes a ``CodeBlockDescriptor``'s statements as a brace-delimited block on the current line.
-    mutating func block(_ body: CodeBlockDescriptor) {
-        block(.brace) { writer in
-            StatementRenderer.render(body.statements, to: &writer)
-        }
-    }
-
-    fileprivate consuming func finish() -> CodeWriter {
-        writer
     }
 }

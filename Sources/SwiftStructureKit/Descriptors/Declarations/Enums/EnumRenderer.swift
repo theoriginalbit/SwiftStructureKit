@@ -40,34 +40,34 @@ enum EnumRenderer {
     private static func render(_ descriptor: AnyEnumCaseDescriptor, to writer: inout CodeWriter) {
         CommentRenderer.render(descriptor.comment, to: &writer)
 
-        writer.writeLine { line in
-            line.token("case")
-            line.token(SwiftIdentifier.sanitized(descriptor.name))
+        writer.writeLine { writer in
+            writer.write("case")
+            writer.write(SwiftIdentifier.sanitized(descriptor.name))
 
             if !descriptor.associatedValues.isEmpty {
-                line.punctuation(.leftParen)
+                writer.write(.leftParen)
                 for (index, associatedValue) in descriptor.associatedValues.enumerated() {
                     if let label = associatedValue.label {
-                        line.token(SwiftIdentifier.sanitized(label, position: .argumentLabel))
-                        line.punctuation(.Postfix.colon)
+                        writer.write(SwiftIdentifier.sanitized(label, position: .argumentLabel))
+                        writer.write(.Postfix.colon)
                     }
-                    line.token(CodeRenderingSupport.renderedType(associatedValue.type))
+                    writer.write(CodeRenderingSupport.renderedType(associatedValue.type))
 
                     if let defaultValue = associatedValue.defaultValue {
-                        line.punctuation(.assign)
-                        ExpressionRenderer.render(defaultValue, to: &line)
+                        writer.write(.assign)
+                        ExpressionRenderer.render(defaultValue, to: &writer)
                     }
 
                     if index < descriptor.associatedValues.count - 1 {
-                        line.punctuation(.comma)
+                        writer.write(.comma)
                     }
                 }
-                line.punctuation(.rightParen)
+                writer.write(.rightParen)
             }
 
             if let rawValue = descriptor.rawValue {
-                line.punctuation(.assign)
-                CodeRenderingSupport.renderLiteral(rawValue, into: &line)
+                writer.write(.assign)
+                CodeRenderingSupport.renderLiteral(rawValue, into: &writer)
             }
         }
     }

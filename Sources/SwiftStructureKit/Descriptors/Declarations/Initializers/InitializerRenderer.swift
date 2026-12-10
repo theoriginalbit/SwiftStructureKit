@@ -6,45 +6,45 @@ enum InitializerRenderer {
     static func render(_ descriptor: InitializerDescriptor, to writer: inout CodeWriter) {
         CommentRenderer.renderDocComment(descriptor.signature.comment, with: descriptor.signature.parameters, to: &writer)
 
-        writer.writeLine { line in
-            renderSignature(descriptor.signature, to: &line)
-            line.block(descriptor.body)
+        writer.writeLine { writer in
+            _renderSignature(descriptor.signature, to: &writer)
+            writer.block(descriptor.body)
         }
     }
 
     static func renderSignature(_ descriptor: InitializerSignatureDescriptor, to writer: inout CodeWriter) {
         CommentRenderer.renderDocComment(descriptor.comment, with: descriptor.parameters, to: &writer)
 
-        writer.writeLine { line in
-            renderSignature(descriptor, to: &line)
+        writer.writeLine { writer in
+            _renderSignature(descriptor, to: &writer)
         }
     }
 
-    private static func renderSignature(_ descriptor: InitializerSignatureDescriptor, to line: inout LineWriter) {
+    private static func _renderSignature(_ descriptor: InitializerSignatureDescriptor, to writer: inout CodeWriter) {
         for attribute in descriptor.attributes {
-            AttributeRenderer.render(attribute, to: &line)
+            AttributeRenderer.render(attribute, to: &writer)
         }
 
         if let accessModifier = descriptor.accessModifier {
-            line.token(CodeRenderingSupport.renderedAccessModifier(accessModifier))
+            writer.write(CodeRenderingSupport.renderedAccessModifier(accessModifier))
         }
 
-        line.token("init")
+        writer.write("init")
         switch descriptor.failable {
         case .none: break
         case .optional:
-            line.punctuation(.Postfix.questionMark)
+            writer.write(.Postfix.questionMark)
         case .forced:
-            line.punctuation(.Postfix.exclamationMark)
+            writer.write(.Postfix.exclamationMark)
         }
 
-        CodeRenderingSupport.renderGenericSignature(descriptor.genericParameters, to: &line)
-        ParametersListRenderer.render(descriptor.parameters, into: &line)
+        CodeRenderingSupport.renderGenericSignature(descriptor.genericParameters, to: &writer)
+        ParametersListRenderer.render(descriptor.parameters, into: &writer)
 
         if descriptor.effects.hasEffects {
-            line.token(CodeRenderingSupport.renderedEffects(descriptor.effects))
+            writer.write(CodeRenderingSupport.renderedEffects(descriptor.effects))
         }
 
-        CodeRenderingSupport.renderGenericRequirements(descriptor.genericRequirements, to: &line)
+        CodeRenderingSupport.renderGenericRequirements(descriptor.genericRequirements, to: &writer)
     }
 }

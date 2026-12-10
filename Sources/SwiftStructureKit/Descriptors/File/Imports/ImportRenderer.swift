@@ -4,45 +4,45 @@
 
 enum ImportRenderer {
     static func render(_ descriptor: ImportDescriptor, to writer: inout CodeWriter) {
-        writer.writeLine { line in
+        writer.writeLine { writer in
             var seenAttributes: Set<AttributeDescriptor> = []
             for attribute in descriptor.attributes {
                 if seenAttributes.contains(attribute) { continue }
                 seenAttributes.insert(attribute)
-                AttributeRenderer.render(attribute, to: &line)
+                AttributeRenderer.render(attribute, to: &writer)
             }
 
             if let accessModifier = descriptor.accessModifier {
-                line.token(CodeRenderingSupport.renderedAccessModifier(accessModifier))
+                writer.write(CodeRenderingSupport.renderedAccessModifier(accessModifier))
             }
 
-            line.token("import")
+            writer.write("import")
 
             switch descriptor.kind {
             case .none:
                 break
             case .class:
-                line.token("class")
+                writer.write("class")
             case .enum:
-                line.token("enum")
+                writer.write("enum")
             case .function:
-                line.token("func")
+                writer.write("func")
             case .protocol:
-                line.token("protocol")
+                writer.write("protocol")
             case .struct:
-                line.token("struct")
+                writer.write("struct")
             case .typealias:
-                line.token("typealias")
+                writer.write("typealias")
             case .var:
-                line.token("var")
+                writer.write("var")
             case .let:
-                line.token("let")
+                writer.write("let")
             }
 
-            line.token(descriptor.moduleName)
+            writer.write(descriptor.moduleName)
             if let submodule = descriptor.submodule {
-                line.punctuation(.period)
-                line.token(submodule)
+                writer.write(.period)
+                writer.write(submodule)
             }
         }
     }

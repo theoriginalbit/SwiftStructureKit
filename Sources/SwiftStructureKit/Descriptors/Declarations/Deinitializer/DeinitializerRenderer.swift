@@ -6,9 +6,9 @@ enum DeinitializerRenderer {
     static func render(_ descriptor: DeinitializerDescriptor, to writer: inout CodeWriter) {
         CommentRenderer.render(descriptor.comment, to: &writer)
 
-        writer.writeLine { line in
-            line.token("deinit")
-            line.block(descriptor.body)
+        writer.writeLine { writer in
+            writer.write("deinit")
+            writer.block(descriptor.body)
         }
     }
 }

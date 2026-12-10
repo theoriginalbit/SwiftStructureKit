@@ -3,37 +3,37 @@
 //
 
 enum AvailabilityArgumentsListRenderer {
-    static func render(_ list: AvailabilityArgumentsList, to writer: inout LineWriter) {
+    static func render(_ list: AvailabilityArgumentsList, to writer: inout CodeWriter) {
         var iterator = list.elements.makeIterator()
         // we know there will be elements, but the compiler doesn't...do the standard array rendering
         if let first = iterator.next() {
             render(first, to: &writer)
             while let next = iterator.next() {
-                writer.punctuation(.comma)
+                writer.write(.comma)
                 render(next, to: &writer)
             }
         }
     }
 
-    private static func render(_ descriptor: AvailabilityArgumentDescriptor, to writer: inout LineWriter) {
+    private static func render(_ descriptor: AvailabilityArgumentDescriptor, to writer: inout CodeWriter) {
         switch descriptor {
         case let .platform(platformName):
-            writer.token(rendered(platformName))
+            writer.write(rendered(platformName))
         case let .platformVersion(platformName, version):
-            writer.token(rendered(platformName))
-            writer.token(version.value)
+            writer.write(rendered(platformName))
+            writer.write(version.value)
         case .wildcard:
-            writer.punctuation(.asterisk)
+            writer.write(.asterisk)
         case let .keyword(value):
-            writer.token(value.rawValue)
+            writer.write(value.rawValue)
         case let .labeledVersion(label, version):
-            writer.token(label.rawValue)
-            writer.punctuation(.Postfix.colon)
-            writer.token(version.value)
+            writer.write(label.rawValue)
+            writer.write(.Postfix.colon)
+            writer.write(version.value)
         case let .labeledString(label, value):
-            writer.token(label.rawValue)
-            writer.punctuation(.Postfix.colon)
-            writer.token(CodeRenderingSupport.renderedStringLiteral(value))
+            writer.write(label.rawValue)
+            writer.write(.Postfix.colon)
+            writer.write(CodeRenderingSupport.renderedStringLiteral(value))
         }
     }
 

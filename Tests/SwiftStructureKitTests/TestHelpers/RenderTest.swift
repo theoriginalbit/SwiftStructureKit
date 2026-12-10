@@ -17,10 +17,10 @@ enum RenderTest {
         return String(decoding: rendered, as: UTF8.self)
     }
 
-    static func renderLine(indentUsing style: CodeIndentStyle = .tabs, _ block: (inout LineWriter) -> Void) -> String {
+    static func renderLine(indentUsing style: CodeIndentStyle = .tabs, _ block: (inout CodeWriter) -> Void) -> String {
         let result = render(indentUsing: style) { writer in
-            writer.writeLine { line in
-                block(&line)
+            writer.writeLine { writer in
+                block(&writer)
             }
         }
         return String(result.dropLast())

@@ -11,7 +11,11 @@ struct TokenWriter: ~Copyable {
     /// only written when the following content accepts one before it as well.
     private var previousAcceptedSpaceAfter = false
 
-    mutating func write(_ value: String, acceptsSpaceBefore: Bool = true, acceptsSpaceAfter: Bool = true) {
+    mutating func write(
+        _ value: String,
+        acceptsSpaceBefore: Bool = true,
+        acceptsSpaceAfter: Bool = true
+    ) {
         guard !value.isEmpty else { return }
         if previousAcceptedSpaceAfter && acceptsSpaceBefore {
             // both writes were happy to add spacing

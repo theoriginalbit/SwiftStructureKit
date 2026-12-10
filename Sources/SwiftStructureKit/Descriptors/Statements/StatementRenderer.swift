@@ -15,7 +15,7 @@ enum StatementRenderer {
             renderAssignment(descriptor, to: &writer)
 
         case let .expression(expression):
-            writer.writeLine { line in ExpressionRenderer.render(expression, to: &line) }
+            writer.writeLine { writer in ExpressionRenderer.render(expression, to: &writer) }
 
         case let .declaration(descriptor):
             renderDeclaration(descriptor, to: &writer)
@@ -46,10 +46,10 @@ enum StatementRenderer {
     }
 
     private static func renderAssignment(_ descriptor: AssignmentStatementDescriptor, to writer: inout CodeWriter) {
-        writer.writeLine { line in
-            ExpressionRenderer.render(descriptor.left, to: &line)
-            line.punctuation(.assign)
-            ExpressionRenderer.render(descriptor.right, to: &line)
+        writer.writeLine { writer in
+            ExpressionRenderer.render(descriptor.left, to: &writer)
+            writer.write(.assign)
+            ExpressionRenderer.render(descriptor.right, to: &writer)
         }
     }
 
@@ -65,28 +65,28 @@ enum StatementRenderer {
     }
 
     private static func renderControlTransfer(_ descriptor: ControlTransferDescriptor, to writer: inout CodeWriter) {
-        writer.writeLine { line in
+        writer.writeLine { writer in
             switch descriptor {
             case let .return(expression):
-                line.token("return")
+                writer.write("return")
                 if let expression {
-                    ExpressionRenderer.render(expression, to: &line)
+                    ExpressionRenderer.render(expression, to: &writer)
                 }
             case let .throw(expression):
-                line.token("throw")
-                ExpressionRenderer.render(expression, to: &line)
+                writer.write("throw")
+                ExpressionRenderer.render(expression, to: &writer)
             case let .continue(label):
-                line.token("continue")
+                writer.write("continue")
                 if let label {
-                    line.token(label)
+                    writer.write(label)
                 }
             case let .break(label):
-                line.token("break")
+                writer.write("break")
                 if let label {
-                    line.token(label)
+                    writer.write(label)
                 }
             case .fallthrough:
-                line.token("fallthrough")
+                writer.write("fallthrough")
             }
         }
     }
@@ -100,11 +100,11 @@ enum StatementRenderer {
             renderIfConditional(descriptor.branches, elseBody: descriptor.elseBody, to: &writer)
 
         case let .guard(descriptor):
-            writer.writeLine { line in
-                line.token("guard")
-                ExpressionRenderer.render(descriptor.condition, to: &line)
-                line.token("else")
-                line.block(descriptor.elseBody)
+            writer.writeLine { writer in
+                writer.write("guard")
+                ExpressionRenderer.render(descriptor.condition, to: &writer)
+                writer.write("else")
+                writer.block(descriptor.elseBody)
             }
         }
     }
@@ -117,29 +117,29 @@ enum StatementRenderer {
     ) {
         // The whole chain is one logical line: each block's closing
         // brace is followed by the next `else` on the same physical line.
-        writer.writeLine { line in
-            renderLabel(label, to: &line)
+        writer.writeLine { writer in
+            renderLabel(label, to: &writer)
 
             var iterator = branches.makeIterator()
             if let first = iterator.next() {
-                renderIfConditional(branch: first, to: &line)
+                renderIfConditional(branch: first, to: &writer)
                 while let next = iterator.next() {
-                    line.token("else")
-                    renderIfConditional(branch: next, to: &line)
+                    writer.write("else")
+                    renderIfConditional(branch: next, to: &writer)
                 }
             }
 
             if let elseBody {
-                line.token("else")
-                line.block(elseBody)
+                writer.write("else")
+                writer.block(elseBody)
             }
         }
     }
 
-    private static func renderIfConditional(branch: IfStatementDescriptor.Branch, to line: inout LineWriter) {
-        line.token("if")
-        ExpressionRenderer.render(branch.condition, to: &line)
-        line.block(branch.body)
+    private static func renderIfConditional(branch: IfStatementDescriptor.Branch, to writer: inout CodeWriter) {
+        writer.write("if")
+        ExpressionRenderer.render(branch.condition, to: &writer)
+        writer.block(branch.body)
     }
 
     private static func renderLabeled(_ descriptor: LabeledStatementDescriptor, to writer: inout CodeWriter) {
@@ -156,22 +156,22 @@ enum StatementRenderer {
         }
     }
 
-    private static func renderLabel(_ label: String?, to line: inout LineWriter) {
+    private static func renderLabel(_ label: String?, to writer: inout CodeWriter) {
         if let label {
-            line.token(label)
-            line.punctuation(.Postfix.colon)
+            writer.write(label)
+            writer.write(.Postfix.colon)
         }
     }
 
     private static func renderDo(_ descriptor: DoStatementDescriptor, label: String? = nil, to writer: inout CodeWriter) {
-        writer.writeLine { line in
-            renderLabel(label, to: &line)
+        writer.writeLine { writer in
+            renderLabel(label, to: &writer)
 
-            line.token("do")
-            line.block(descriptor.body)
+            writer.write("do")
+            writer.block(descriptor.body)
             if let catchBody = descriptor.catchBody {
-                line.token("catch")
-                line.block(catchBody)
+                writer.write("catch")
+                writer.block(catchBody)
             }
         }
     }

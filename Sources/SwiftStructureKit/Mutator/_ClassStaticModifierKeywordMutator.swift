@@ -11,10 +11,10 @@ struct _ClassStaticModifierKeywordMutator {
 }
 
 extension _ClassStaticModifierKeywordMutator: _FunctionDescriptorMutator {
-    func write(to writer: inout LineWriter) {
+    func write(to writer: inout CodeWriter) {
         switch modifier {
-        case .static: writer.token("static")
-        case .class: writer.token("class")
+        case .static: writer.write("static")
+        case .class: writer.write("class")
         }
 
     }

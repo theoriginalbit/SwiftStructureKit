@@ -5,7 +5,7 @@
 struct _NonisolatedKeywordMutator {}
 
 extension _NonisolatedKeywordMutator: _FunctionDescriptorMutator {
-    func write(to writer: inout LineWriter) {
-        writer.token("nonisolated")
+    func write(to writer: inout CodeWriter) {
+        writer.write("nonisolated")
     }
 }
