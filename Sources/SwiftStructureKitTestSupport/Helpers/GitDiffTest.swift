@@ -286,7 +286,7 @@ enum GitDiffTest {
         var description: String {
             """
             git diff failed with exit status \(terminationStatus).
-            
+
             \(output)
             """
         }

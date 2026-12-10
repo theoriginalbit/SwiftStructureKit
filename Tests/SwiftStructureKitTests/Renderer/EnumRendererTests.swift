@@ -15,9 +15,9 @@ import SwiftStructureKitTestSupport
             EnumRenderer.render(enumDescriptor.descriptor, to: &writer)
         }
         let expected = """
-        enum Direction {}
-        
-        """
+            enum Direction {}
+
+            """
         expectRendered(output, equals: expected)
     }
 
@@ -36,11 +36,11 @@ import SwiftStructureKitTestSupport
             EnumRenderer.render(descriptor.descriptor, to: &writer)
         }
         let expected = """
-        enum _dollar_Response {
-            case `class`(_1_hyphen_value: `try`, _: String)
-        }
-        
-        """
+            enum _dollar_Response {
+                case `class`(_1_hyphen_value: `try`, _: String)
+            }
+
+            """
         expectRendered(output, equals: expected)
     }
 
@@ -57,11 +57,11 @@ import SwiftStructureKitTestSupport
             EnumRenderer.render(enumDescriptor.descriptor, to: &writer)
         }
         let expected = """
-        @frozen
-        @objc(SKResult)
-        public enum Result<Success, Failure>: Sendable {}
-        
-        """
+            @frozen
+            @objc(SKResult)
+            public enum Result<Success, Failure>: Sendable {}
+
+            """
         expectRendered(output, equals: expected)
     }
 
@@ -80,18 +80,18 @@ import SwiftStructureKitTestSupport
             EnumRenderer.render(enumDescriptor.descriptor, to: &writer)
         }
         let expected = """
-        /// A compass direction.
-        enum CompassDirection {
-            case north
-        
-            /// Heading south.
-            case south
-        
-            case east
-            case west
-        }
-        
-        """
+            /// A compass direction.
+            enum CompassDirection {
+                case north
+
+                /// Heading south.
+                case south
+
+                case east
+                case west
+            }
+
+            """
         expectRendered(output, equals: expected)
     }
 
@@ -110,13 +110,13 @@ import SwiftStructureKitTestSupport
             EnumRenderer.render(enumDescriptor.descriptor, to: &writer)
         }
         let expected = """
-        public enum HTTPMethod: String {
-            case get = "GET"
-            case post = "POST"
-            case custom
-        }
-        
-        """
+            public enum HTTPMethod: String {
+                case get = "GET"
+                case post = "POST"
+                case custom
+            }
+
+            """
         expectRendered(output, equals: expected)
     }
 
@@ -133,12 +133,12 @@ import SwiftStructureKitTestSupport
             EnumRenderer.render(enumDescriptor.descriptor, to: &writer)
         }
         let expected = """
-        enum StatusCode: Int {
-            case ok = 200
-            case notFound = 404
-        }
-        
-        """
+            enum StatusCode: Int {
+                case ok = 200
+                case notFound = 404
+            }
+
+            """
         expectRendered(output, equals: expected)
     }
 
@@ -163,14 +163,14 @@ import SwiftStructureKitTestSupport
             EnumRenderer.render(enumDescriptor.descriptor, to: &writer)
         }
         let expected = """
-        enum NetworkState {
-            case idle
-            case loading(progress: Double)
-            case success(data: Data, String)
-            case failure(Error)
-        }
-        
-        """
+            enum NetworkState {
+                case idle
+                case loading(progress: Double)
+                case success(data: Data, String)
+                case failure(Error)
+            }
+
+            """
         expectRendered(output, equals: expected)
     }
 
@@ -184,7 +184,7 @@ import SwiftStructureKitTestSupport
                 PlainEnumCaseDescriptor("inactive")
             },
             members: {
-                DeclarationDescriptor.function(
+                FunctionDescriptor(
                     accessModifier: .public,
                     name: "toggle",
                     returns: .identifier("State")
@@ -197,16 +197,16 @@ import SwiftStructureKitTestSupport
             EnumRenderer.render(enumDescriptor.descriptor, to: &writer)
         }
         let expected = """
-        public enum State {
-            case active
-            case inactive
-        
-            public func toggle() -> State {
-                return self == .active ? .inactive : .active
+            public enum State {
+                case active
+                case inactive
+
+                public func toggle() -> State {
+                    return self == .active ? .inactive : .active
+                }
             }
-        }
-        
-        """
+
+            """
         expectRendered(output, equals: expected)
     }
 
@@ -239,12 +239,12 @@ import SwiftStructureKitTestSupport
             EnumRenderer.render(enumDescriptor.descriptor, to: &writer)
         }
         let expected = """
-        enum NetworkResult {
-            case success(Data, String = "")
-            case failure(afterAttempts: Int = 1, Optional<Error> = nil)
-        }
-        
-        """
+            enum NetworkResult {
+                case success(Data, String = "")
+                case failure(afterAttempts: Int = 1, Optional<Error> = nil)
+            }
+
+            """
         expectRendered(output, equals: expected)
     }
 
@@ -253,7 +253,7 @@ import SwiftStructureKitTestSupport
             DeclarationDescriptor.mark("Screen-based localization")
 
             DeclarationDescriptor.enum("Screen") {} members: {
-                DeclarationDescriptor.function(
+                FunctionDescriptor(
                     isStatic: true,
                     name: "okay",
                     returns: .string,
@@ -266,7 +266,7 @@ import SwiftStructureKitTestSupport
 
             DeclarationDescriptor.struct("Foo") {
                 DeclarationDescriptor.todo("Add fizz buzz", separator: .aboveAndBelow)
-                DeclarationDescriptor.function(
+                FunctionDescriptor(
                     name: "bar",
                     returns: .string,
                 ) {
@@ -284,34 +284,34 @@ import SwiftStructureKitTestSupport
             EnumRenderer.render(enumDescriptor.descriptor, to: &writer)
         }
         let expected = RenderedExpectation("""
-        enum L10n {
-            // MARK: Screen-based localization
-        
-            enum Screen {
-                static func okay() -> String {
-                    return "Okay"
-                }
-            }
-        
-            // MARK: - Ran out of ideas
-        
-            struct Foo {
-                // TODO: - Add fizz buzz -
+            enum L10n {
+                // MARK: Screen-based localization
 
-                func bar() -> String {
-                    // The first thing
-                    // you'll ever write
-                    return "Hello, world!"
+                enum Screen {
+                    static func okay() -> String {
+                        return "Okay"
+                    }
+                }
+
+                // MARK: - Ran out of ideas
+
+                struct Foo {
+                    // TODO: - Add fizz buzz -
+
+                    func bar() -> String {
+                        // The first thing
+                        // you'll ever write
+                        return "Hello, world!"
+                    }
+                }
+
+                enum CodingKeys: String {
+                    case key
+                    case localizationValue = "loc_value"
                 }
             }
-        
-            enum CodingKeys: String {
-                case key
-                case localizationValue = "loc_value"
-            }
-        }
-        
-        """)
+
+            """)
         expectRendered(output, equals: expected)
     }
 }

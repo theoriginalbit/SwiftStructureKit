@@ -13,11 +13,10 @@ import SwiftStructureKitTestSupport
         let output = RenderTest.render { writer in
             StructRenderer.render(structDescriptor, to: &writer)
         }
-        let expected = """
-        struct SimpleStruct {}
-        
-        """
-        expectRendered(output, equals: expected)
+        expectRendered(output, equals: """
+            struct SimpleStruct {}
+
+            """)
     }
 
     @Test("Render struct with access modifier, generic types, and conformances")
@@ -32,14 +31,13 @@ import SwiftStructureKitTestSupport
         let output = RenderTest.render { writer in
             StructRenderer.render(structDescriptor, to: &writer)
         }
-        let expected = """
-        @MainActor
-        @frozen
-        @available(iOS 17, *)
-        public struct GenericContainer<T, U>: Sendable, Equatable {}
-        
-        """
-        expectRendered(output, equals: expected)
+        expectRendered(output, equals: """
+            @MainActor
+            @frozen
+            @available(iOS 17, *)
+            public struct GenericContainer<T, U>: Sendable, Equatable {}
+
+            """)
     }
 
     @Test("Render generic parameter constraints and where requirements")
@@ -56,9 +54,9 @@ import SwiftStructureKitTestSupport
         }
 
         expectRendered(output, equals: """
-        struct F<T, N> where T: Equatable {}
-        
-        """)
+            struct F<T, N> where T: Equatable {}
+
+            """)
     }
 
     @Test("Render struct with doc comment")
@@ -70,14 +68,13 @@ import SwiftStructureKitTestSupport
         let output = RenderTest.render { writer in
             StructRenderer.render(structDescriptor, to: &writer)
         }
-        let expected = """
-        /// A user model.
-        ///
-        /// Replicates the server model.
-        struct UserModel {}
-        
-        """
-        expectRendered(output, equals: expected)
+        expectRendered(output, equals: """
+            /// A user model.
+            ///
+            /// Replicates the server model.
+            struct UserModel {}
+
+            """)
     }
 
     @Test("Render struct with members")
@@ -87,7 +84,7 @@ import SwiftStructureKitTestSupport
                 accessModifier: .public,
                 parameters: [.init("id", type: .string)]
             ) {}
-            DeclarationDescriptor.function(
+            FunctionDescriptor(
                 comment: "Gets the identifier.",
                 accessModifier: .public,
                 name: "getIdentifier",
@@ -99,17 +96,16 @@ import SwiftStructureKitTestSupport
         let output = RenderTest.render { writer in
             StructRenderer.render(structDescriptor, to: &writer)
         }
-        let expected = """
-        struct User {
-            public init(id: String) {}
-        
-            /// Gets the identifier.
-            public func getIdentifier() -> String {
-                return "123"
+        expectRendered(output, equals: """
+            struct User {
+                public init(id: String) {}
+
+                /// Gets the identifier.
+                public func getIdentifier() -> String {
+                    return "123"
+                }
             }
-        }
-        
-        """
-        expectRendered(output, equals: expected)
+
+            """)
     }
 }

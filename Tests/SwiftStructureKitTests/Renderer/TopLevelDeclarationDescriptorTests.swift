@@ -28,7 +28,7 @@ private typealias Decl = TopLevelDeclarationDescriptor
 
             Decl.if("TESTING") {
                 StructDescriptor("Status") {
-                    DeclarationDescriptor.function(name: "greeting", returns: .string) {
+                    FunctionDescriptor(name: "greeting", returns: .string) {
                         StatementDescriptor.return(.literal(.string("Hello")))
                     }
                 }
@@ -36,7 +36,7 @@ private typealias Decl = TopLevelDeclarationDescriptor
                 ExtensionDescriptor("String") {}
             } else: {
                 StructDescriptor("Status") {
-                    DeclarationDescriptor.function(name: "greeting", returns: .string) {
+                    FunctionDescriptor(name: "greeting", returns: .string) {
                         StatementDescriptor.return(.literal(.string("World")))
                     }
                 }

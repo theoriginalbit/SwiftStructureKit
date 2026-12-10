@@ -18,7 +18,7 @@ import Testing
         }
         expectRendered(output, equals: """
             #warning("This is just a warning")
-            
+
             """)
     }
 

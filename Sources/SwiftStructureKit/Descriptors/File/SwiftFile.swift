@@ -5,7 +5,7 @@
 public import Foundation
 
 /// A descriptor representing a generated Swift source file.
-public struct SwiftFile: Sendable {
+public struct SwiftFile: Renderable, Sendable {
     /// The comment rendered at the beginning of the file, if any.
     public let headerComment: FileHeaderCommentDescriptor?
 
@@ -32,6 +32,10 @@ public struct SwiftFile: Sendable {
         self.headerComment = headerComment
         self.imports = imports
         self.declarations = declarations()
+    }
+
+    public func render(to writer: inout CodeWriter) {
+        SwiftFileRenderer.render(self, to: &writer)
     }
 
     /// Renders the file descriptor as UTF-8 source data.

@@ -64,15 +64,15 @@ import SwiftStructureKitTestSupport
         let output = String(decoding: file.render(), as: UTF8.self)
 
         expectRendered(output, equals: """
-        struct Point {}
-        
-        extension Point: Equatable {}
-        
-        extension Point {
-            // MARK: Helpers
-        }
-        
-        """)
+            struct Point {}
+
+            extension Point: Equatable {}
+
+            extension Point {
+                // MARK: Helpers
+            }
+
+            """)
     }
 
     @Test("Render a complex file sourced from this repo") func renderComplexFile() throws {
@@ -87,7 +87,7 @@ import SwiftStructureKitTestSupport
                 "ProtocolDescriptor",
                 comment: """
                 A descriptor representing a Swift protocol declaration.
-                
+
                 - Note: Primary associated types are automatically added to `genericParameters`, after explicitly supplied parameters.
                 """,
                 accessModifier: .public,
@@ -173,7 +173,7 @@ import SwiftStructureKitTestSupport
                     DeclarationDescriptor.initializer(
                         comment: """
                         Creates a protocol descriptor using a result builder to define its members.
-                        
+
                         Primary associated types declared by `members` are added to `genericParameters`
                         automatically. Explicit generic types retain their order, followed by any
                         primary associated types not already present.
@@ -552,7 +552,7 @@ import SwiftStructureKitTestSupport
                 ] as [(type: String, member: String)]
 
                 for support in supporting {
-                    DeclarationDescriptor.function(
+                    FunctionDescriptor(
                         accessModifier: .public,
                         isStatic: true,
                         name: "buildExpression",
@@ -586,7 +586,7 @@ import SwiftStructureKitTestSupport
                 genericRequirements: [
                     TypeConstraintDescriptor("T", sameType: "DeclarationDescriptor"),
                 ]) {
-                    DeclarationDescriptor.function(
+                    FunctionDescriptor(
                         isStatic: true,
                         name: "buildExpression",
                         parameters: ParametersList {
@@ -617,7 +617,7 @@ import SwiftStructureKitTestSupport
                 genericRequirements: [
                     TypeConstraintDescriptor("T", sameType: "TopLevelDeclarationDescriptor"),
                 ]) {
-                    DeclarationDescriptor.function(
+                    FunctionDescriptor(
                         isStatic: true,
                         name: "buildExpression",
                         parameters: ParametersList {

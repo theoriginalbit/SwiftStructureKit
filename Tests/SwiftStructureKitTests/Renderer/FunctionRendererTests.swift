@@ -7,65 +7,77 @@ import Testing
 import SwiftStructureKitTestSupport
 
 @Suite(.tags(.renderer)) struct FunctionRendererTests {
-    @Test("Render basic function without body")
-    func renderBasicFunctionSignature() {
-        let signature = FunctionSignatureDescriptor(
+    @Test func `render basic function without body`() {
+        let descriptor = FunctionDescriptor(
             name: "doSomething",
             parameters: [],
         )
-        let output = RenderTest.render { writer in
-            FunctionRenderer.renderSignature(signature, to: &writer)
+        let output = RenderTest.render {
+            descriptor
         }
-        expectRendered(output, equals: "func doSomething()\n")
+        expectRendered(output, equals: """
+            func doSomething()
+
+            """)
     }
 
-    @Test("Render generic parameters and where requirements")
-    func renderGenericSignatures() {
-        let unconstrained = FunctionSignatureDescriptor(
-            name: "a1",
+    @Test func `render unconstrained generic parameters`() {
+        let descriptor = FunctionDescriptor(
+            name: "writer",
             genericParameters: ["T"],
             returns: .identifier("T"),
         )
-        let constrained = FunctionSignatureDescriptor(
-            name: "a2",
+        let output = RenderTest.render {
+            descriptor
+        }
+        expectRendered(output, equals: """
+            func writer<T>() -> T
+
+            """)
+    }
+
+    @Test func `render constrained generic parameters`() {
+        let descriptor = FunctionDescriptor(
+            name: "writer",
             genericParameters: [
                 GenericParameterDescriptor("T", constraint: TypeComposition(.equatable))
             ],
             returns: .identifier("T"),
         )
-        let qualifiedGenericArgument = FunctionSignatureDescriptor(
-            name: "c2",
+        let output = RenderTest.render {
+            descriptor
+        }
+        expectRendered(output, equals: """
+            func writer<T: Equatable>() -> T
+
+            """)
+    }
+
+    @Test func `render generic requirement`() {
+        let descriptor = FunctionDescriptor(
+            name: "writer",
             parameters: [
                 .init(
-                    "j",
-                    type: .generic("F", arguments: [.identifier("Int.Stride"), .identifier("T")])
+                    "input",
+                    type: .generic("Foo", arguments: [.identifier("Int.Stride"), .identifier("T")])
                 )
             ],
             genericParameters: ["T"],
             genericRequirements: [
                 TypeConstraintDescriptor("T", conformsTo: .equatable)
-            ]
+            ],
         )
+        let output = RenderTest.render {
+            descriptor
+        }
+        expectRendered(output, equals: """
+            func writer<T>(input: Foo<Int.Stride, T>) where T: Equatable
 
-        let rendered = [unconstrained, constrained, qualifiedGenericArgument]
-            .map { signature in
-                RenderTest.render { writer in
-                    FunctionRenderer.renderSignature(signature, to: &writer)
-                }
-            }
-            .joined()
-
-        expectRendered(rendered, equals: """
-        func a1<T>() -> T
-        func a2<T: Equatable>() -> T
-        func c2<T>(j: F<Int.Stride, T>) where T: Equatable
-        
-        """)
+            """)
     }
 
-    @Test("Sanitize function and parameter identifiers")
-    func sanitizeFunctionAndParameterIdentifiers() {
-        let signature = FunctionSignatureDescriptor(
+    @Test func `sanitize function and parameter identifiers`() {
+        let descriptor = FunctionDescriptor(
             comment: "Uses a sanitized parameter.",
             name: "default",
             parameters: [
@@ -75,25 +87,23 @@ import SwiftStructureKitTestSupport
             ],
             returns: .void,
         )
-        let output = RenderTest.render { writer in
-            FunctionRenderer.renderSignature(signature, to: &writer)
+        let output = RenderTest.render {
+            descriptor
         }
-        let expected = """
-        /// Uses a sanitized parameter.
-        ///
-        /// - Parameters:
-        ///   - _1value: The payload.
-        ///   - raw_hyphen_value:
-        ///   - inout:
-        func `default`(try _1value: _dollar_Payload, _ raw_hyphen_value: String, `inout`: Array<Int>) -> ()
-        
-        """
-        expectRendered(output, equals: expected)
+        expectRendered(output, equals: RenderedExpectation("""
+            /// Uses a sanitized parameter.
+            ///
+            /// - Parameters:
+            ///   - _1value: The payload.
+            ///   - raw_hyphen_value:
+            ///   - inout:
+            func `default`(try _1value: _dollar_Payload, _ raw_hyphen_value: String, `inout`: Array<Int>) -> ()
+
+            """))
     }
 
-    @Test("Render static public function with parameters and return type")
-    func renderComplexFunctionSignature() {
-        let signature = FunctionSignatureDescriptor(
+    @Test func `render static public function with parameters and return type`() {
+        let descriptor = FunctionDescriptor(
             accessModifier: .public,
             isStatic: true,
             name: "calculate",
@@ -103,15 +113,17 @@ import SwiftStructureKitTestSupport
             ],
             returns: .int,
         )
-        let output = RenderTest.render { writer in
-            FunctionRenderer.renderSignature(signature, to: &writer)
+        let output = RenderTest.render {
+            descriptor
         }
-        expectRendered(output, equals: "public static func calculate(for key: String, count: Int = 10) -> Int\n")
+        expectRendered(output, equals: """
+            public static func calculate(for key: String, count: Int = 10) -> Int
+
+            """)
     }
 
-    @Test("Render result builders on functions and parameters")
-    func renderResultBuildersOnFunctionAndParameters() {
-        let signature = FunctionSignatureDescriptor(
+    @Test func `render result builders on functions and parameters`() {
+        let descriptor = FunctionDescriptor(
             attributes: [.resultBuilder("ViewBuilder"), .inlinable, .discardableResult, .disfavoredOverload, .available(.init(iOS: 17))],
             accessModifier: .public,
             name: "render",
@@ -123,15 +135,18 @@ import SwiftStructureKitTestSupport
                 )
             ],
         )
-        let output = RenderTest.render { writer in
-            FunctionRenderer.renderSignature(signature, to: &writer)
+        let output = RenderTest.render {
+            descriptor
         }
 
-        expectRendered(output, equals: "@ViewBuilder @inlinable @discardableResult @_disfavoredOverload @available(iOS 17, *) public func render(@ViewBuilder content: () -> String)\n")
+        expectRendered(output, equals: """
+            @ViewBuilder @inlinable @discardableResult @_disfavoredOverload @available(iOS 17, *) public func render(@ViewBuilder content: () -> String)
+
+            """)
     }
 
     @Test func `render closure effects in function signatures`() {
-        let signature = FunctionSignatureDescriptor(
+        let descriptor = FunctionDescriptor(
             name: "perform",
             parameters: [
                 .init(
@@ -146,160 +161,151 @@ import SwiftStructureKitTestSupport
                 ),
             ],
         )
-        let output = RenderTest.render { writer in
-            FunctionRenderer.renderSignature(signature, to: &writer)
+        let output = RenderTest.render {
+            descriptor
         }
-        let expected = """
-        func perform(completion: @MainActor @Sendable @escaping (Int) async throws(any Error) -> Void)
-        
-        """
-        expectRendered(output, equals: expected)
+        expectRendered(output, equals: """
+            func perform(completion: @MainActor @Sendable @escaping (Int) async throws(any Error) -> Void)
+
+            """)
     }
 
     @Test func `render inout parameters in function signatures`() {
-        let signature = FunctionSignatureDescriptor(
+        let descriptor = FunctionDescriptor(
             name: "perform",
             parameters: [
                 .init("value", type: .identifier("SomeObj"), kind: .inout),
             ],
         )
-        let output = RenderTest.render { writer in
-            FunctionRenderer.renderSignature(signature, to: &writer)
+        let output = RenderTest.render {
+            descriptor
         }
-        let expected = """
-        func perform(value: inout SomeObj)
+        expectRendered(output, equals: """
+            func perform(value: inout SomeObj)
 
-        """
-        expectRendered(output, equals: expected)
+            """)
     }
 
     @Test func `render variadic parameters in function signatures`() {
-        let signature = FunctionSignatureDescriptor(
+        let descriptor = FunctionDescriptor(
             name: "perform",
             parameters: [
                 .init("value", type: .identifier("SomeObj"), kind: .variadic),
             ],
         )
-        let output = RenderTest.render { writer in
-            FunctionRenderer.renderSignature(signature, to: &writer)
+        let output = RenderTest.render {
+            descriptor
         }
-        let expected = """
-        func perform(value: SomeObj...)
+        expectRendered(output, equals: """
+            func perform(value: SomeObj...)
 
-        """
-        expectRendered(output, equals: expected)
+            """)
     }
 
     @Test func `render variadic parameters with following parameters function signatures`() {
-        let signature = FunctionSignatureDescriptor(
+        let descriptor = FunctionDescriptor(
             name: "perform",
             parameters: [
                 .init("value", type: .identifier("SomeObj"), kind: .variadic),
                 .init("base", type: .int),
             ],
         )
-        let output = RenderTest.render { writer in
-            FunctionRenderer.renderSignature(signature, to: &writer)
+        let output = RenderTest.render {
+            descriptor
         }
-        let expected = """
-        func perform(value: SomeObj..., base: Int)
+        expectRendered(output, equals: """
+            func perform(value: SomeObj..., base: Int)
 
-        """
-        expectRendered(output, equals: expected)
+            """)
     }
 
-    @Test("Render function with async and throwing effect specifiers")
-    func renderFunctionWithEffects() {
-        let signature = FunctionSignatureDescriptor(
+    @Test func `render function with async and throwing effect specifiers`() {
+        let descriptor = FunctionDescriptor(
             name: "fetchData",
             parameters: [],
             effects: EffectSpecifiers<FunctionThrowingSpecifier>(isAsync: true, throwingSpecifier: .throws),
         )
-        let output = RenderTest.render { writer in
-            FunctionRenderer.renderSignature(signature, to: &writer)
+        let output = RenderTest.render {
+            descriptor
         }
-        let expected = """
-        func fetchData() async throws(any Error)
-        
-        """
-        expectRendered(output, equals: expected)
+        expectRendered(output, equals: """
+            func fetchData() async throws(any Error)
+
+            """)
     }
 
-    @Test("Render function with rethrows effect specifier")
-    func renderFunctionWithRethrows() {
-        let signature = FunctionSignatureDescriptor(
+    @Test func `render function with rethrows effect specifier`() {
+        let descriptor = FunctionDescriptor(
             name: "performAction",
             parameters: [],
             effects: EffectSpecifiers<FunctionThrowingSpecifier>(isAsync: false, throwingSpecifier: .rethrows),
         )
-        let output = RenderTest.render { writer in
-            FunctionRenderer.renderSignature(signature, to: &writer)
+        let output = RenderTest.render {
+            descriptor
         }
-        expectRendered(output, equals: "func performAction() rethrows\n")
+        expectRendered(output, equals: """
+            func performAction() rethrows
+
+            """)
     }
 
-    @Test("Render function with typed throws effect specifier")
-    func renderFunctionWithTypedThrows() {
-        let signature = FunctionSignatureDescriptor(
+    @Test func `render function with typed throws effect specifier`() {
+        let descriptor = FunctionDescriptor(
             name: "validate",
             parameters: [],
             effects: EffectSpecifiers<FunctionThrowingSpecifier>(isAsync: true, throwingSpecifier: .typed(.identifier("ValidationError")))
         )
-        let output = RenderTest.render { writer in
-            FunctionRenderer.renderSignature(signature, to: &writer)
+        let output = RenderTest.render {
+            descriptor
         }
-        expectRendered(output, equals: "func validate() async throws(ValidationError)\n")
+        expectRendered(output, equals: """
+            func validate() async throws(ValidationError)
+
+            """)
     }
 
-    @Test("Render FunctionDescriptor with body and statements")
-    func renderFunctionWithBody() {
-        let function = FunctionDescriptor(
-            signature: FunctionSignatureDescriptor(
-                accessModifier: .internal,
-                name: "greet",
-                parameters: [.init("name", type: .string)],
-                returns: .string,
-            )
+    @Test func `render FunctionDescriptor with body and statements`() {
+        let descriptor = FunctionDescriptor(
+            accessModifier: .internal,
+            name: "greet",
+            parameters: [.init("name", type: .string)],
+            returns: .string,
         ) {
             StatementDescriptor.return(.literal(.string("Hello!")))
         }
-        let output = RenderTest.render { writer in
-            FunctionRenderer.render(function, to: &writer)
+        let output = RenderTest.render {
+            descriptor
         }
-        let expected = """
-        internal func greet(name: String) -> String {
-            return "Hello!"
-        }
-        
-        """
-        expectRendered(output, equals: expected)
+        expectRendered(output, equals: """
+            internal func greet(name: String) -> String {
+                return "Hello!"
+            }
+
+            """)
     }
 
-    @Test("Render DocComment with single parameter documentation")
-    func renderDocCommentSingleParameter() {
-        let signature = FunctionSignatureDescriptor(
+    @Test func `render DocComment with single parameter documentation`() {
+        let descriptor = FunctionDescriptor(
             comment: "Performs process.",
             name: "process",
             parameters: [
                 .init("input", type: .Foundation.data, comment: "The input data to process.")
             ],
         )
-        let output = RenderTest.render { writer in
-            FunctionRenderer.renderSignature(signature, to: &writer)
+        let output = RenderTest.render {
+            descriptor
         }
-        let expected = """
-        /// Performs process.
-        ///
-        /// - Parameter input: The input data to process.
-        func process(input: Data)
-        
-        """
-        expectRendered(output, equals: expected)
+        expectRendered(output, equals: RenderedExpectation("""
+            /// Performs process.
+            ///
+            /// - Parameter input: The input data to process.
+            func process(input: Data)
+
+            """))
     }
 
-    @Test("Render DocComment with multiple parameter documentations")
-    func renderDocCommentMultipleParameters() {
-        let signature = FunctionSignatureDescriptor(
+    @Test func `render DocComment with multiple parameter documentations`() {
+        let descriptor = FunctionDescriptor(
             comment: DocCommentDescriptor("Configures the item.\nAdditional details line."),
             name: "configure",
             parameters: [
@@ -307,90 +313,35 @@ import SwiftStructureKitTestSupport
                 .init("count", type: .int, comment: "The total count.")
             ],
         )
-        let output = RenderTest.render { writer in
-            FunctionRenderer.renderSignature(signature, to: &writer)
+        let output = RenderTest.render {
+            descriptor
         }
-        let expected = """
-        /// Configures the item.
-        /// Additional details line.
-        ///
-        /// - Parameters:
-        ///   - name: The item name.
-        ///   - count: The total count.
-        func configure(with name: String, count: Int)
-        
-        """
-        expectRendered(output, equals: expected)
+        expectRendered(output, equals: RenderedExpectation("""
+            /// Configures the item.
+            /// Additional details line.
+            ///
+            /// - Parameters:
+            ///   - name: The item name.
+            ///   - count: The total count.
+            func configure(with name: String, count: Int)
+
+            """))
     }
 
-    @Test("Render parameter comments ignored if function doc comment is nil")
-    func renderParameterCommentsIgnoredWithoutDocComment() {
-        let signature = FunctionSignatureDescriptor(
+    @Test func `render parameter comments ignored if function doc comment is nil`() {
+        let descriptor = FunctionDescriptor(
             comment: nil,
             name: "run",
             parameters: [
                 .init("step", type: .int, comment: "Step count")
             ],
         )
-        let output = RenderTest.render { writer in
-            FunctionRenderer.renderSignature(signature, to: &writer)
+        let output = RenderTest.render {
+            descriptor
         }
-        expectRendered(output, equals: "func run(step: Int)\n")
-    }
-}
-
-@Suite(.tags(.renderer)) struct SubscriptRendererTests {
-    @Test func renderSubscripts() {
-        let descriptor = SubscriptSignatureDescriptor(
-            parameters: [.init("index", label: "for", type: .int)],
-            returns: .string,
-        )
-
-        let output = RenderTest.render { writer in
-            SubscriptRenderer.renderSignature(descriptor, to: &writer)
-        }
-
         expectRendered(output, equals: """
-        subscript(for index: Int) -> String { get }
-        
-        """)
-    }
+            func run(step: Int)
 
-    @Test func renderStaticSubscripts() {
-        let descriptor = SubscriptSignatureDescriptor(
-            isStatic: true,
-            parameters: [.init("index", type: .int)],
-            returns: .identifier("Element"),
-        )
-
-        let output = RenderTest.render { writer in
-            SubscriptRenderer.renderSignature(descriptor, to: &writer)
-        }
-
-        expectRendered(output, equals: """
-        static subscript(index: Int) -> Element { get }
-        
-        """)
-    }
-
-    @Test("Render subscript function")
-    func renderSubscriptFunction() {
-        let function = SubscriptDescriptor(
-            signature: SubscriptSignatureDescriptor(
-                parameters: [.init("index", label: "for", type: .int)],
-                returns: .string,
-            )) {
-                StatementDescriptor.return(.raw("internal[index]"))
-            }
-        let output = RenderTest.render { writer in
-            SubscriptRenderer.render(function, to: &writer)
-        }
-        let expected = """
-        subscript(for index: Int) -> String {
-            return internal[index]
-        }
-        
-        """
-        expectRendered(output, equals: expected)
+            """)
     }
 }

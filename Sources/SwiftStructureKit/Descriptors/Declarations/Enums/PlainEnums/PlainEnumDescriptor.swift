@@ -184,4 +184,3 @@ public extension ArrayBuilder<TopLevelDeclarationDescriptor> {
         [.enum(expression.descriptor)]
     }
 }
-

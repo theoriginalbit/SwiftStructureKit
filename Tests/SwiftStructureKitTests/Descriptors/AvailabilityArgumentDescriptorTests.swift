@@ -44,9 +44,9 @@ import SwiftStructureKitTestSupport
         let descriptor = FunctionDescriptor(
             attributes: [attribute],
             name: "attributeTestFunction",
-        )
-        return RenderTest.render { writer in
-            FunctionRenderer.render(descriptor, to: &writer)
+        ) {}
+        return RenderTest.render {
+            descriptor
         }
     }
 }

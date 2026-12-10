@@ -22,7 +22,7 @@ enum DeclarationDescriptorRenderer {
             EnumRenderer.render(descriptor, to: &writer)
 
         case let .function(descriptor):
-            FunctionRenderer.render(descriptor, to: &writer)
+            descriptor.storage.render(to: &writer)
 
         case let .initializer(descriptor):
             InitializerRenderer.render(descriptor, to: &writer)

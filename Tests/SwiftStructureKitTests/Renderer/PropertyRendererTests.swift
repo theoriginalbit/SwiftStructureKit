@@ -51,32 +51,32 @@ import SwiftStructureKitTestSupport
         }
 
         expectRendered(output, equals: """
-        struct Convenient {
-            var stored: Int = 0 {
-                didSet {
-                    // Track changes.
+            struct Convenient {
+                var stored: Int = 0 {
+                    didSet {
+                        // Track changes.
+                    }
+                }
+
+                let constant: String = "value"
+
+                var computed: Int {
+                    get {
+                        return 42
+                    }
+                    set {
+                        // Update the value.
+                    }
+                }
+
+                var asyncValue: String {
+                    get async throws(ReadError) {
+                        return "value"
+                    }
                 }
             }
-        
-            let constant: String = "value"
-        
-            var computed: Int {
-                get {
-                    return 42
-                }
-                set {
-                    // Update the value.
-                }
-            }
-        
-            var asyncValue: String {
-                get async throws(ReadError) {
-                    return "value"
-                }
-            }
-        }
-        
-        """)
+
+            """)
     }
 
     @Test("Render stored properties")
@@ -101,14 +101,14 @@ import SwiftStructureKitTestSupport
         }
 
         expectRendered(output, equals: """
-        struct Settings {
-            /// The name.
-            public let name: String = "Swift"
-        
-            static var count: Int = 0
-        }
-        
-        """)
+            struct Settings {
+                /// The name.
+                public let name: String = "Swift"
+
+                static var count: Int = 0
+            }
+
+            """)
     }
 
     @Test("Sanitize property and accessor parameter identifiers")
@@ -126,12 +126,12 @@ import SwiftStructureKitTestSupport
         }
 
         expectRendered(output, equals: """
-        var `default`: String {
-            get {}
-            set(new_hyphen_value) {}
-        }
-        
-        """)
+            var `default`: String {
+                get {}
+                set(new_hyphen_value) {}
+            }
+
+            """)
     }
 
     @Test("Render stored properties with observers")
@@ -157,16 +157,16 @@ import SwiftStructureKitTestSupport
         }
 
         expectRendered(output, equals: """
-        var value: Int = 0 {
-            willSet(next) {
-                // Observe the incoming value.
+            var value: Int = 0 {
+                willSet(next) {
+                    // Observe the incoming value.
+                }
+                didSet {
+                    // Observe the previous value.
+                }
             }
-            didSet {
-                // Observe the previous value.
-            }
-        }
-        
-        """)
+
+            """)
     }
 
     @Test("Render computed property getter and setter")
@@ -193,16 +193,16 @@ import SwiftStructureKitTestSupport
         }
 
         expectRendered(output, equals: """
-        private var value: Int {
-            get {
-                return 42
+            private var value: Int {
+                get {
+                    return 42
+                }
+                set(newValue) {
+                    var storedValue: Int = 42
+                }
             }
-            set(newValue) {
-                var storedValue: Int = 42
-            }
-        }
-        
-        """)
+
+            """)
     }
 
     @Test("Render result builder on a computed property, not its getter")
@@ -220,13 +220,13 @@ import SwiftStructureKitTestSupport
         }
 
         expectRendered(output, equals: """
-        /// The rendered body.
-        @ViewBuilder
-        var body: Content {
-            return "content"
-        }
-        
-        """)
+            /// The rendered body.
+            @ViewBuilder
+            var body: Content {
+                return "content"
+            }
+
+            """)
     }
 
     @Test("Render async getter with typed throws")
@@ -243,11 +243,11 @@ import SwiftStructureKitTestSupport
         }
 
         expectRendered(output, equals: """
-        var value: String {
-            get throws(ReadError) {}
-        }
-        
-        """)
+            var value: String {
+                get throws(ReadError) {}
+            }
+
+            """)
     }
 
     @Test("Render async throwing getter")
@@ -264,11 +264,11 @@ import SwiftStructureKitTestSupport
         }
 
         expectRendered(output, equals: """
-        var value: String {
-            get async throws(any Error) {}
-        }
-        
-        """)
+            var value: String {
+                get async throws(any Error) {}
+            }
+
+            """)
     }
 
     @Test("Render async getter")
@@ -285,10 +285,10 @@ import SwiftStructureKitTestSupport
         }
 
         expectRendered(output, equals: """
-        var value: String {
-            get async {}
-        }
-        
-        """)
+            var value: String {
+                get async {}
+            }
+
+            """)
     }
 }

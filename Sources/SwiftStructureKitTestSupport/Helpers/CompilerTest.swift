@@ -120,7 +120,7 @@ enum CompilerTest {
         var description: String {
             """
             compilation failed with exit status \(terminationStatus).
-            
+
             \(output)
             """
         }

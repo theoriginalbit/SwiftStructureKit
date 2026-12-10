@@ -13,7 +13,7 @@ import Foundation
 /// - the space between two neighbouring pieces of content is decided by the pieces themselves (see ``LineWriter``);
 /// - brace-delimited blocks are opened and closed by ``LineWriter/block(_:)``; and
 /// - punctuation influences content spacing.
-struct CodeWriter: ~Copyable {
+public struct CodeWriter: ~Copyable {
     private static let newLine = UInt8(ascii: "\n")
     private static let space = UInt8(ascii: " ")
     private static let tab = UInt8(ascii: "\t")

@@ -66,7 +66,7 @@ enum ClassRenderer {
             DeinitializerRenderer.render(descriptor, to: &writer)
 
         case let .function(descriptor):
-            ClassFunctionRenderer.render(descriptor, to: &writer)
+            descriptor.storage.render(to: &writer)
 
         case let .initializer(descriptor):
             ClassInitializerRenderer.render(descriptor, to: &writer)
@@ -91,4 +91,3 @@ enum ClassRenderer {
         }
     }
 }
-

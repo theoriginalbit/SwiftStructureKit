@@ -101,7 +101,7 @@ enum Namespace {
     }
 
     public init() {}
-    
+
     /// Creates a greeting for the specified subject
     ///
     /// - Parameter subject: The subject the greeting is being addressed to.

@@ -14,9 +14,9 @@ import SwiftStructureKitTestSupport
         }
 
         expectRendered(output, equals: """
-        import Foundation
-        
-        """)
+            import Foundation
+
+            """)
     }
 
     @Test func renderSubmoduleImport() {
@@ -26,9 +26,9 @@ import SwiftStructureKitTestSupport
         }
 
         expectRendered(output, equals: """
-        import Darwin.C
-        
-        """)
+            import Darwin.C
+
+            """)
     }
 
     @Test(arguments: zip(AccessModifierDescriptor.allCases, ["public", "package", "internal", "fileprivate", "private"]))
@@ -39,9 +39,9 @@ import SwiftStructureKitTestSupport
         }
 
         expectRendered(output, equals: """
-        \(rendered) import Foundation
-        
-        """)
+            \(rendered) import Foundation
+
+            """)
     }
 
     private static let kinds: [(ImportDescriptor.Kind, String)] = [

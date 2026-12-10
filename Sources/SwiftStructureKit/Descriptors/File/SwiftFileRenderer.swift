@@ -63,7 +63,7 @@ enum SwiftFileRenderer {
             ExtensionRenderer.render(descriptor, to: &writer)
 
         case let .function(descriptor):
-            FunctionRenderer.render(descriptor, to: &writer)
+            descriptor.render(to: &writer)
 
         case let .import(descriptor):
             ImportRenderer.render(descriptor, to: &writer)

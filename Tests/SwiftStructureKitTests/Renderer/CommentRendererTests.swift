@@ -14,30 +14,30 @@ import SwiftStructureKitTestSupport
             CommentRenderer.render(descriptor, to: &writer)
         }
         let expected = """
-        // You were the Chosen One!
-        // It was said that you would destroy the Sith, not join them!
-        // Bring balance to the Force, not leave it in darkness!
-        
-        """
+            // You were the Chosen One!
+            // It was said that you would destroy the Sith, not join them!
+            // Bring balance to the Force, not leave it in darkness!
+
+            """
         expectRendered(output, equals: expected)
     }
 
     @Test("Render inline comment from multiline string")
     func renderInlineCommentFromMultilineString() {
         let descriptor = InlineCommentDescriptor("""
-        I see through the lies of the Jedi.
-        I do not fear the Dark Side as you do!
-        I have brought peace, freedom, justice and security to my new empire!
-        """)
+            I see through the lies of the Jedi.
+            I do not fear the Dark Side as you do!
+            I have brought peace, freedom, justice and security to my new empire!
+            """)
         let output = RenderTest.render { writer in
             CommentRenderer.render(descriptor, to: &writer)
         }
         let expected = """
-        // I see through the lies of the Jedi.
-        // I do not fear the Dark Side as you do!
-        // I have brought peace, freedom, justice and security to my new empire!
-        
-        """
+            // I see through the lies of the Jedi.
+            // I do not fear the Dark Side as you do!
+            // I have brought peace, freedom, justice and security to my new empire!
+
+            """
         expectRendered(output, equals: expected)
     }
 

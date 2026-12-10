@@ -25,9 +25,9 @@ import SwiftStructureKitTestSupport
             StructRenderer.render(descriptor, to: &writer)
         }
         let expected = """
-        struct Widget: Sendable, Equatable, CustomStringConvertible {}
-        
-        """
+            struct Widget: Sendable, Equatable, CustomStringConvertible {}
+
+            """
         expectRendered(output, equals: expected)
     }
 
@@ -45,9 +45,9 @@ import SwiftStructureKitTestSupport
             EnumRenderer.render(descriptor.descriptor, to: &writer)
         }
         let expected = """
-        enum Status: Sendable, Equatable {}
-        
-        """
+            enum Status: Sendable, Equatable {}
+
+            """
         expectRendered(output, equals: expected)
     }
 
@@ -66,9 +66,9 @@ import SwiftStructureKitTestSupport
             EnumRenderer.render(descriptor.descriptor, to: &writer)
         }
         let expected = """
-        enum State: String, Sendable {}
-        
-        """
+            enum State: String, Sendable {}
+
+            """
         expectRendered(output, equals: expected)
     }
 
@@ -86,9 +86,9 @@ import SwiftStructureKitTestSupport
             ProtocolRenderer.render(descriptor, to: &writer)
         }
         let expected = """
-        protocol MyProtocol: Sendable, Equatable {}
-        
-        """
+            protocol MyProtocol: Sendable, Equatable {}
+
+            """
         expectRendered(output, equals: expected)
     }
 
@@ -108,16 +108,15 @@ import SwiftStructureKitTestSupport
             ExtensionRenderer.render(descriptor, to: &writer)
         }
         let expected = """
-        extension Widget: Sendable, Equatable, CustomStringConvertible {}
-        
-        """
+            extension Widget: Sendable, Equatable, CustomStringConvertible {}
+
+            """
         expectRendered(output, equals: expected)
     }
 
     // MARK: - Generic Parameters De-duplication
 
-    @Test("De-duplicate generic parameters when rendering struct")
-    func deduplicateStructGenericParameters() {
+    @Test func `de-duplicate generic parameters when rendering struct`() {
         let descriptor = StructDescriptor(
             "Container",
             genericParameters: [
@@ -132,14 +131,13 @@ import SwiftStructureKitTestSupport
             StructRenderer.render(descriptor, to: &writer)
         }
         let expected = """
-        struct Container<T, U, V> {}
-        
-        """
+            struct Container<T, U, V> {}
+
+            """
         expectRendered(output, equals: expected)
     }
 
-    @Test("De-duplicate generic parameters with constraints keeping first occurrence")
-    func deduplicateGenericParametersWithConstraints() {
+    @Test func `de-duplicate generic parameters with constraints keeping first occurrence`() {
         let descriptor = StructDescriptor(
             "Container",
             genericParameters: [
@@ -151,33 +149,30 @@ import SwiftStructureKitTestSupport
             StructRenderer.render(descriptor, to: &writer)
         }
         let expected = """
-        struct Container<T: Equatable> {}
-        
-        """
+            struct Container<T: Equatable> {}
+
+            """
         expectRendered(output, equals: expected)
     }
 
-    @Test("De-duplicate generic parameters when rendering function")
-    func deduplicateFunctionGenericParameters() {
+    @Test func `de-duplicate generic parameters when rendering function`() {
         let descriptor = FunctionDescriptor(
             name: "process",
             genericParameters: [
                 "Element",
                 "Element", // should be removed
             ]
-        )
-        let output = RenderTest.render { writer in
-            FunctionRenderer.render(descriptor, to: &writer)
+        ) {}
+        let output = RenderTest.render {
+            descriptor
         }
-        let expected = """
-        func process<Element>() {}
-        
-        """
-        expectRendered(output, equals: expected)
+        expectRendered(output, equals: """
+            func process<Element>() {}
+
+            """)
     }
 
-    @Test("De-duplicate generic parameters when rendering protocol")
-    func deduplicateProtocolGenericParameters() {
+    @Test func `de-duplicate generic parameters when rendering protocol`() {
         let descriptor = ProtocolDescriptor(
             "Keyed",
             genericParameters: [
@@ -189,9 +184,9 @@ import SwiftStructureKitTestSupport
             ProtocolRenderer.render(descriptor, to: &writer)
         }
         let expected = """
-        protocol Keyed<Key> {}
-        
-        """
+            protocol Keyed<Key> {}
+
+            """
         expectRendered(output, equals: expected)
     }
 
@@ -208,9 +203,9 @@ import SwiftStructureKitTestSupport
             EnumRenderer.render(descriptor.descriptor, to: &writer)
         }
         let expected = """
-        enum Box<Item> {}
-        
-        """
+            enum Box<Item> {}
+
+            """
         expectRendered(output, equals: expected)
     }
 
@@ -232,9 +227,9 @@ import SwiftStructureKitTestSupport
             TypealiasRenderer.render(descriptor, to: &writer)
         }
         let expected = """
-        typealias Composite = Sendable & Equatable & Codable
-        
-        """
+            typealias Composite = Sendable & Equatable & Codable
+
+            """
         expectRendered(output, equals: expected)
     }
 
@@ -268,11 +263,11 @@ import SwiftStructureKitTestSupport
             ProtocolRenderer.render(descriptor, to: &writer)
         }
         let expected = """
-        protocol Container {
-            associatedtype Element: Sendable & Equatable
-        }
-        
-        """
+            protocol Container {
+                associatedtype Element: Sendable & Equatable
+            }
+
+            """
         expectRendered(output, equals: expected)
     }
 

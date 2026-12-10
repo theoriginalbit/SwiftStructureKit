@@ -30,7 +30,7 @@ public struct SubscriptSignatureDescriptor: Sendable {
 
     /// A ``TypeReference`` describing the subscripts's return type.
     public let returns: TypeReference
-    
+
     /// Creates a subscript function signature.
     ///
     /// - Parameters:

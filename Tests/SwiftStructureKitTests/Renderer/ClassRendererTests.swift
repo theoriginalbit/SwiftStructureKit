@@ -14,7 +14,7 @@ import SwiftStructureKitTestSupport
         }
         let expected = """
         class Simple {}
-        
+
         """
         expectRendered(output, equals: expected)
     }
@@ -35,7 +35,7 @@ import SwiftStructureKitTestSupport
         @MainActor
         @available(iOS 17, *)
         open class WithMore<T, U>: Sendable, Equatable {}
-        
+
         """
         expectRendered(output, equals: expected)
     }
@@ -54,7 +54,7 @@ import SwiftStructureKitTestSupport
         }
         let expected = """
         class F<T, N> where T: Equatable {}
-        
+
         """
         expectRendered(output, equals: expected)
     }
@@ -65,7 +65,7 @@ import SwiftStructureKitTestSupport
             "UserModel",
             comment: """
             A user model.
-            
+
             Replicates the server model.
             """,
             isFinal: true,
@@ -78,7 +78,7 @@ import SwiftStructureKitTestSupport
         ///
         /// Replicates the server model.
         final class UserModel {}
-        
+
         """
         expectRendered(output, equals: expected)
     }
@@ -105,13 +105,13 @@ import SwiftStructureKitTestSupport
         let expected = """
         class User {
             public init(id: String) {}
-        
+
             /// Gets the identifier.
             public func getIdentifier() -> String {
                 return "123"
             }
         }
-        
+
         """
         expectRendered(output, equals: expected)
     }
@@ -124,18 +124,17 @@ import SwiftStructureKitTestSupport
             ) {}
             DeinitializerDescriptor {}
         }
-        let output = RenderTest.render(indentUsing: .tabs) { writer in
+        let output = RenderTest.render { writer in
             ClassRenderer.render(descriptor, to: &writer)
         }
-        let expected = """
-        class User {
-        	public init(id: String) {}
-        
-        	deinit {}
-        }
-        
-        """
-        expectRendered(output, equals: expected)
+        expectRendered(output, equals: """
+            class User {
+                public init(id: String) {}
+
+                deinit {}
+            }
+
+            """)
     }
 
     @Test func renderClassWithDeinit() {
@@ -146,18 +145,17 @@ import SwiftStructureKitTestSupport
                 }
             }
         }
-        let output = RenderTest.render(indentUsing: .tabs) { writer in
+        let output = RenderTest.render { writer in
             ClassRenderer.render(descriptor, to: &writer)
         }
-        let expected = """
-        class ContentService {
-        	deinit {
-        		GlobalRegistry.unregister(self)
-        	}
-        }
-        
-        """
-        expectRendered(output, equals: expected)
+        expectRendered(output, equals: """
+            class ContentService {
+                deinit {
+                    GlobalRegistry.unregister(self)
+                }
+            }
+
+            """)
     }
 
     @Test("Render each class access modifier", arguments: [
@@ -173,11 +171,10 @@ import SwiftStructureKitTestSupport
         let output = RenderTest.render { writer in
             ClassRenderer.render(descriptor, to: &writer)
         }
-        let expected = """
+        expectRendered(output, equals: """
             \(expectedModifier) class Visible {}
 
-            """
-        expectRendered(output, equals: expected)
+            """)
     }
 
     @Test("Sanitize class identifiers", arguments: [

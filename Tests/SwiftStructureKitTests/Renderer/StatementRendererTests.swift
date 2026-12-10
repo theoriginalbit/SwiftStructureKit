@@ -58,18 +58,18 @@ import SwiftStructureKitTestSupport
             .memberAccess("self", "name"),
             .if(.memberAccess("name", "isEmpty"), .literal(.string("User")), else: .identifier("name")),
         )
-        let output = RenderTest.render(indentUsing: .tabs) { writer in
+        let output = RenderTest.render { writer in
             StatementRenderer.render(input, to: &writer)
         }
 
         expectRendered(output, equals: """
-        self.name = if name.isEmpty {
-        	"User"
-        } else {
-        	name
-        }
-        
-        """)
+            self.name = if name.isEmpty {
+                "User"
+            } else {
+                name
+            }
+
+            """)
     }
 
     @Test func assignmentWithFunctionCallExpression() {
@@ -121,10 +121,10 @@ import SwiftStructureKitTestSupport
         }
 
         expectRendered(output, equals: """
-        self.init(identifier, comment: comment, members: members())
-        self.kind = Kind.conformsTo(TypeComposition(other))
-        
-        """)
+            self.init(identifier, comment: comment, members: members())
+            self.kind = Kind.conformsTo(TypeComposition(other))
+
+            """)
     }
 
     @Test func storedAndComputedProperties() {
@@ -143,12 +143,12 @@ import SwiftStructureKitTestSupport
         }
 
         expectRendered(output, equals: """
-        var stored: Int = 1
-        var computed: Int {
-            return 2
-        }
-        
-        """)
+            var stored: Int = 1
+            var computed: Int {
+                return 2
+            }
+
+            """)
     }
 
     @Test func localPropertyWithAccessModifierExits() async {
@@ -212,15 +212,15 @@ import SwiftStructureKitTestSupport
         }
 
         expectRendered(output, equals: """
-        if value > 0 {
-            return 1
-        } else if value < 0 {
-            return -1
-        } else {
-            return 0
-        }
-        
-        """)
+            if value > 0 {
+                return 1
+            } else if value < 0 {
+                return -1
+            } else {
+                return 0
+            }
+
+            """)
     }
 
     @Test func ifWithElse() {
@@ -231,18 +231,18 @@ import SwiftStructureKitTestSupport
                 StatementDescriptor.expression(.functionCall("performWork"))
             }
         }
-        let output = RenderTest.render(indentUsing: .tabs) { writer in
+        let output = RenderTest.render { writer in
             StatementRenderer.render(block.statements, to: &writer)
         }
 
         expectRendered(output, equals: """
-        if isEnabled {
-        	return
-        } else {
-        	performWork()
-        }
-        
-        """)
+            if isEnabled {
+                return
+            } else {
+                performWork()
+            }
+
+            """)
     }
 
     @Test func ifWithoutElse() {
@@ -251,16 +251,16 @@ import SwiftStructureKitTestSupport
                 StatementDescriptor.return()
             }
         }
-        let output = RenderTest.render(indentUsing: .tabs) { writer in
+        let output = RenderTest.render { writer in
             StatementRenderer.render(block.statements, to: &writer)
         }
 
         expectRendered(output, equals: """
-        if isEnabled {
-        	return
-        }
-        
-        """)
+            if isEnabled {
+                return
+            }
+
+            """)
     }
 
     @Test func guardWithContinuation() {
@@ -275,12 +275,12 @@ import SwiftStructureKitTestSupport
         }
 
         expectRendered(output, equals: """
-        guard isValid else {
-            return
-        }
-        return value
-        
-        """)
+            guard isValid else {
+                return
+            }
+            return value
+
+            """)
     }
 
     // MARK: - Labeled statements
@@ -292,16 +292,16 @@ import SwiftStructureKitTestSupport
             }
             .labeled("outer")
         }
-        let output = RenderTest.render(indentUsing: .tabs) { writer in
+        let output = RenderTest.render { writer in
             StatementRenderer.render(block.statements, to: &writer)
         }
 
         expectRendered(output, equals: """
-        outer: if isEnabled {
-        	return
-        }
-        
-        """)
+            outer: if isEnabled {
+                return
+            }
+
+            """)
     }
 
     @Test func labeledIfElseIfElse() {
@@ -317,20 +317,20 @@ import SwiftStructureKitTestSupport
             }
             .labeled("check")
         }
-        let output = RenderTest.render(indentUsing: .tabs) { writer in
+        let output = RenderTest.render { writer in
             StatementRenderer.render(block.statements, to: &writer)
         }
 
         expectRendered(output, equals: """
-        check: if value > 0 {
-        	return 1
-        } else if value < 0 {
-        	return -1
-        } else {
-        	return 0
-        }
-        
-        """)
+            check: if value > 0 {
+                return 1
+            } else if value < 0 {
+                return -1
+            } else {
+                return 0
+            }
+
+            """)
     }
 
     @Test func `labeled do`() {
@@ -339,18 +339,18 @@ import SwiftStructureKitTestSupport
                 .break("outer")
             }
         })
-        let output = RenderTest.render(indentUsing: .tabs) { writer in
+        let output = RenderTest.render { writer in
             StatementRenderer.render(input, to: &writer)
         }
 
         expectRendered(output, equals: """
-        outer: do {
-        	if doTheThing() {
-        		break outer
-        	}
-        }
-        
-        """)
+            outer: do {
+                if doTheThing() {
+                    break outer
+                }
+            }
+
+            """)
     }
 
     @Test func `labeled do with catch`() {
@@ -360,19 +360,19 @@ import SwiftStructureKitTestSupport
             StatementDescriptor.try(.functionCall("attemptRecovery"))
             StatementDescriptor.continue("outer")
         })
-        let output = RenderTest.render(indentUsing: .tabs) { writer in
+        let output = RenderTest.render { writer in
             StatementRenderer.render(input, to: &writer)
         }
 
         expectRendered(output, equals: """
-        outer: do {
-        	try doTheThing()
-        } catch {
-        	try attemptRecovery()
-        	continue outer
-        }
-        
-        """)
+            outer: do {
+                try doTheThing()
+            } catch {
+                try attemptRecovery()
+                continue outer
+            }
+
+            """)
     }
 
     // MARK: - Do/catch statement
@@ -381,16 +381,16 @@ import SwiftStructureKitTestSupport
         let input = StatementDescriptor.do {
             StatementDescriptor.functionCall("doTheThing")
         }
-        let output = RenderTest.render(indentUsing: .tabs) { writer in
+        let output = RenderTest.render { writer in
             StatementRenderer.render(input, to: &writer)
         }
 
         expectRendered(output, equals: """
-        do {
-        	doTheThing()
-        }
-        
-        """)
+            do {
+                doTheThing()
+            }
+
+            """)
     }
 
     @Test func `do with catch`() {
@@ -399,18 +399,18 @@ import SwiftStructureKitTestSupport
         } catch: {
             StatementDescriptor.functionCall("doTheFallbackThing")
         }
-        let output = RenderTest.render(indentUsing: .tabs) { writer in
+        let output = RenderTest.render { writer in
             StatementRenderer.render(input, to: &writer)
         }
 
         expectRendered(output, equals: """
-        do {
-        	try doTheThing()
-        } catch {
-        	doTheFallbackThing()
-        }
-        
-        """)
+            do {
+                try doTheThing()
+            } catch {
+                doTheFallbackThing()
+            }
+
+            """)
     }
 
     // MARK: - Compiler directives
@@ -421,11 +421,10 @@ import SwiftStructureKitTestSupport
         let output = RenderTest.render { writer in
             StatementRenderer.render(.compilerControl(.directive(descriptor)), to: &writer)
         }
-        let expected = """
-        #warning("This is my warning")
-        
-        """
-        expectRendered(output, equals: expected)
+        expectRendered(output, equals: """
+            #warning("This is my warning")
+
+            """)
     }
 
     @Test("Render error diagnostic directive")
@@ -434,11 +433,10 @@ import SwiftStructureKitTestSupport
         let output = RenderTest.render { writer in
             StatementRenderer.render(.compilerControl(.directive(descriptor)), to: &writer)
         }
-        let expected = """
-        #error("This is an error")
-        
-        """
-        expectRendered(output, equals: expected)
+        expectRendered(output, equals: """
+            #error("This is an error")
+
+            """)
     }
 
     @Test("Render compiler conditional")
@@ -449,18 +447,17 @@ import SwiftStructureKitTestSupport
             } else: {
                 FunctionCallDescriptor(calledIdentifier: "doReleaseThing")
             }))
-        let output = RenderTest.render(indentUsing: .tabs) { writer in
+        let output = RenderTest.render { writer in
             StatementRenderer.render(descriptor, to: &writer)
         }
-        let expected = """
-        #if DEBUG
-        doDebugThing()
-        #else
-        doReleaseThing()
-        #endif
-        
-        """
-        expectRendered(output, equals: expected)
+        expectRendered(output, equals: """
+            #if DEBUG
+            doDebugThing()
+            #else
+            doReleaseThing()
+            #endif
+
+            """)
     }
 
     @Test("Rendered compiler conditional de-indents")
@@ -471,7 +468,7 @@ import SwiftStructureKitTestSupport
 
         let file = SwiftFile {
             TLD.struct("Worker") {
-                Decl.function(name: "performWork") {
+                FunctionDescriptor(name: "performWork") {
                     Stmt.compilerControl(.conditional(
                         .if(.raw("DEBUG")) {
                             FunctionCallDescriptor(calledIdentifier: "doDebugThing")
@@ -481,20 +478,18 @@ import SwiftStructureKitTestSupport
                 }
             }
         }
-        let expected = """
-        struct Worker {
-        	func performWork() {
-        #if DEBUG
-        		doDebugThing()
-        #else
-        		doReleaseThing()
-        #endif
-        	}
-        }
-        
-        """
-		
-        let output = String(decoding: file.render(indentUsing: .tabs), as: UTF8.self)
-        expectRendered(output, equals: expected)
+        let output = String(decoding: file.render(), as: UTF8.self)
+        expectRendered(output, equals: """
+            struct Worker {
+                func performWork() {
+            #if DEBUG
+                    doDebugThing()
+            #else
+                    doReleaseThing()
+            #endif
+                }
+            }
+
+            """)
     }
 }

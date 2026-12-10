@@ -8,7 +8,7 @@ public enum ProtocolMemberDescriptor: Sendable {
     case `associatedtype`(ProtocolAssociatedtypeDescriptor)
 
     /// A function requirement.
-    case function(FunctionSignatureDescriptor)
+    case function(ProtocolFunctionDescriptor)
 
     /// An initializer requirement.
     case initializer(InitializerSignatureDescriptor)

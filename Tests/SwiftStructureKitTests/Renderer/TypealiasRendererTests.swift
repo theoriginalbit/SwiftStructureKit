@@ -18,9 +18,9 @@ import SwiftStructureKitTestSupport
         }
 
         expectRendered(output, equals: """
-        typealias StringAlias = String
-        
-        """)
+            typealias StringAlias = String
+
+            """)
     }
 
     @Test("Render access modifier and composed assigned types")
@@ -36,10 +36,10 @@ import SwiftStructureKitTestSupport
         }
 
         expectRendered(output, equals: """
-        @available(macOS 15, *)
-        public typealias Value = Sendable & Equatable
-        
-        """)
+            @available(macOS 15, *)
+            public typealias Value = Sendable & Equatable
+
+            """)
     }
 
     @Test("Render generic typealias")
@@ -57,8 +57,8 @@ import SwiftStructureKitTestSupport
         }
 
         expectRendered(output, equals: """
-        typealias Pair<T, U: Sendable> = (T, U)
-        
-        """)
+            typealias Pair<T, U: Sendable> = (T, U)
+
+            """)
     }
 }

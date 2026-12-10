@@ -60,9 +60,9 @@ import SwiftStructureKitTestSupport
             StatementRenderer.render(input, to: &writer)
         }
         expectRendered(output, equals: """
-        return try await fn()
-        
-        """)
+            return try await fn()
+
+            """)
     }
 
     @Test func optionalTry() {
