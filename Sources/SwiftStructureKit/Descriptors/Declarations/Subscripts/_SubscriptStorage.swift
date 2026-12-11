@@ -49,10 +49,10 @@ struct _SubscriptStorage: Sendable {
 
             switch kind {
             case let .implementation(getter, effectsOrSetter):
-                if let effectsOrSetter, effectsOrSetter.hasEffects {
-                    writer.block { writer in
-                        switch effectsOrSetter {
-                        case let .left(setter):
+                if let effectsOrSetter {
+                    switch effectsOrSetter {
+                    case let .left(setter):
+                        writer.block { writer in
                             writer.writeLine { writer in
                                 writer.write("get")
                                 writer.block(getter)
@@ -61,12 +61,20 @@ struct _SubscriptStorage: Sendable {
                                 writer.write("set")
                                 writer.block(setter)
                             }
-                        case let .right(effects):
-                            writer.writeLine { writer in
-                                writer.write("get")
-                                effects.write(to: &writer)
-                                writer.block(getter)
+                        }
+                    case let .right(effects):
+                        // only add the explicit get block if there are effects, otherwise
+                        // render as a regular function syntax
+                        if effects.hasEffects {
+                            writer.block { writer in
+                                writer.writeLine { writer in
+                                    writer.write("get")
+                                    effects.write(to: &writer)
+                                    writer.block(getter)
+                                }
                             }
+                        } else {
+                            writer.block(getter)
                         }
                     }
                 } else {
@@ -93,7 +101,7 @@ extension Either<CodeBlockDescriptor, _FunctionEffectsMutator> {
         guard case let .right(mutator) = self else {
             return false
         }
-        return mutator.effects.hasEffects
+        return mutator.hasEffects
     }
 
     static func setter(_ descriptor: CodeBlockDescriptor) -> Self {
@@ -103,6 +111,10 @@ extension Either<CodeBlockDescriptor, _FunctionEffectsMutator> {
     static func effects(_ effects: EffectSpecifiers<FunctionThrowingSpecifier>) -> Self {
         .right(.mutate(with: effects))
     }
+
+    static func effects(_ effects: EffectSpecifiers<ThrowingSpecifier>) -> Self {
+        .right(.mutate(with: effects))
+    }
 }
 
 extension Either<Bool, _FunctionEffectsMutator> {
@@ -110,7 +122,7 @@ extension Either<Bool, _FunctionEffectsMutator> {
         guard case let .right(mutator) = self else {
             return false
         }
-        return mutator.effects.hasEffects
+        return mutator.hasEffects
     }
 
     static func setter(_ hasSetter: Bool) -> Self {
@@ -118,6 +130,10 @@ extension Either<Bool, _FunctionEffectsMutator> {
     }
 
     static func effects(_ effects: EffectSpecifiers<FunctionThrowingSpecifier>) -> Self {
+        .right(.mutate(with: effects))
+    }
+
+    static func effects(_ effects: EffectSpecifiers<ThrowingSpecifier>) -> Self {
         .right(.mutate(with: effects))
     }
 }

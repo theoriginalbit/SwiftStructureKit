@@ -30,7 +30,7 @@ public struct ActorSubscriptDescriptor: Sendable {
         genericParameters: [GenericParameterDescriptor] = [],
         genericRequirements: [TypeConstraintDescriptor] = [],
         returns: TypeReference = .void,
-        effects: EffectSpecifiers<FunctionThrowingSpecifier> = .none,
+        effects: EffectSpecifiers<ThrowingSpecifier> = .none,
         @CodeBlockBuilder getter: () -> [StatementDescriptor] = { [] },
     ) {
         storage = _SubscriptStorage(

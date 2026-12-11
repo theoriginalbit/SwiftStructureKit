@@ -11,7 +11,6 @@ public struct ProtocolSubscriptDescriptor: Sendable {
     /// - Parameters:
     ///   - comment: An optional documentation comment for the function.
     ///   - attributes: The attributes applied to the function.
-    ///   - accessModifier: An optional access modifier for the function.
     ///   - isStatic: Whether the subscript is statically accessible.
     ///   - parameters: The parameters accepted by the function.
     ///   - genericParameters: The generic parameters declared by the function.
@@ -21,21 +20,17 @@ public struct ProtocolSubscriptDescriptor: Sendable {
     public init(
         comment: DocCommentDescriptor? = nil,
         attributes: [AttributeDescriptor] = [],
-        accessModifier: AccessModifierDescriptor? = nil,
         isStatic: Bool = false,
         parameters: ParametersList = [],
         genericParameters: [GenericParameterDescriptor] = [],
         genericRequirements: [TypeConstraintDescriptor] = [],
         returns: TypeReference = .void,
-        effects: EffectSpecifiers<FunctionThrowingSpecifier> = .none,
+        effects: EffectSpecifiers<ThrowingSpecifier> = .none,
     ) {
         storage = _SubscriptStorage(
             comment: comment,
             attributes: attributes,
             modifiersMutator: _FunctionDescriptorMutatorsList {
-                if let accessModifier {
-                    _AccessModifierMutator(accessModifier)
-                }
                 if isStatic {
                     _StaticKeywordMutator()
                 }
@@ -53,7 +48,6 @@ public struct ProtocolSubscriptDescriptor: Sendable {
     /// - Parameters:
     ///   - comment: An optional documentation comment for the function.
     ///   - attributes: The attributes applied to the function.
-    ///   - accessModifier: An optional access modifier for the function.
     ///   - isStatic: Whether the subscript is statically accessible.
     ///   - parameters: The parameters accepted by the function.
     ///   - genericParameters: The generic parameters declared by the function.
@@ -63,7 +57,6 @@ public struct ProtocolSubscriptDescriptor: Sendable {
     public init(
         comment: DocCommentDescriptor? = nil,
         attributes: [AttributeDescriptor] = [],
-        accessModifier: AccessModifierDescriptor? = nil,
         isStatic: Bool = false,
         parameters: ParametersList = [],
         genericParameters: [GenericParameterDescriptor] = [],
@@ -75,9 +68,6 @@ public struct ProtocolSubscriptDescriptor: Sendable {
             comment: comment,
             attributes: attributes,
             modifiersMutator: _FunctionDescriptorMutatorsList {
-                if let accessModifier {
-                    _AccessModifierMutator(accessModifier)
-                }
                 if isStatic {
                     _StaticKeywordMutator()
                 }
@@ -91,7 +81,16 @@ public struct ProtocolSubscriptDescriptor: Sendable {
     }
 
     init(copying descriptor: _SubscriptStorage) {
-        self.storage = descriptor
+        self.storage = _SubscriptStorage(
+            comment: descriptor.comment,
+            attributes: descriptor.attributes,
+            modifiersMutator: descriptor.modifiersMutator?.stripProtocolInvalidModifiers(),
+            parameters: descriptor.parameters,
+            genericParameters: descriptor.genericParameters,
+            genericRequirements: descriptor.genericRequirements,
+            returns: descriptor.returns,
+            kind: descriptor.kind
+        )
     }
 }
 
