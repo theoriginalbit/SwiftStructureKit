@@ -536,9 +536,9 @@ import SwiftStructureKitTestSupport
 
             TypealiasDescriptor(
                 "ProtocolMemberBuilder",
+                comment: "A result builder for assembling protocol member declarations.",
                 accessModifier: .public,
                 assignedType: .generic("ArrayBuilder", arguments: ["ProtocolMemberDescriptor"]),
-                comment: "A result builder for assembling protocol member declarations.",
             )
 
             ExtensionDescriptor("ProtocolMemberBuilder") {

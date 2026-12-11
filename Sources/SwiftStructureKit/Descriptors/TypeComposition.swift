@@ -6,7 +6,7 @@
 ///
 /// Use this type to represent a Swift protocol composition such as
 /// `Sendable & Equatable`.
-public struct TypeComposition: Equatable, Sendable {
+public struct TypeComposition: Equatable, ExpressibleByArrayLiteral, Sendable {
     /// The types that make up the composition.
     public let types: [TypeReference]
 
@@ -21,6 +21,10 @@ public struct TypeComposition: Equatable, Sendable {
     ///
     /// - Parameter types: The types to include in the composition.
     public init(_ types: [TypeReference]) {
+        self.types = types
+    }
+
+    public init(arrayLiteral types: TypeReference...) {
         self.types = types
     }
 }

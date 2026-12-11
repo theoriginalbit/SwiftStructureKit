@@ -11,9 +11,9 @@ import Testing
             "StringAlias",
             accessModifier: .public,
             assignedType: .string,
-        )
+        ).storage
 
-        #expect(descriptor.name == "StringAlias")
+        #expect(descriptor.identifier == "StringAlias")
         #expect(descriptor.accessModifier == .public)
         #expect(descriptor.assignedType.types == [.string])
     }
@@ -22,10 +22,10 @@ import Testing
         let assignedTypes: [TypeReference] = [.sendable, .equatable]
         let descriptor = TypealiasDescriptor(
             "Value",
-            assignedTypes: assignedTypes,
-        )
+            assignedType: TypeComposition(assignedTypes),
+        ).storage
 
-        #expect(descriptor.name == "Value")
+        #expect(descriptor.identifier == "Value")
         #expect(descriptor.accessModifier == nil)
         #expect(descriptor.assignedType.types == assignedTypes)
     }
@@ -42,10 +42,10 @@ import Testing
         let descriptor = TypealiasDescriptor(
             "Value",
             genericParameters: genericParameters,
-            assignedTypes: assignedTypes,
-        )
+            assignedType: TypeComposition(assignedTypes),
+        ).storage
 
-        #expect(descriptor.name == "Value")
+        #expect(descriptor.identifier == "Value")
         #expect(descriptor.accessModifier == nil)
         #expect(descriptor.genericParameters == genericParameters)
         #expect(descriptor.assignedType.types == assignedTypes)

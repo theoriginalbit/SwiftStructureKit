@@ -12,8 +12,8 @@ import SwiftStructureKitTestSupport
             "StringAlias",
             assignedType: .string,
         )
-        let output = RenderTest.render { writer in
-            TypealiasRenderer.render(descriptor, to: &writer)
+        let output = RenderTest.render {
+            descriptor
         }
 
         expectRendered(output, equals: """
@@ -27,12 +27,11 @@ import SwiftStructureKitTestSupport
             "Value",
             accessModifier: .public,
             attributes: [.available(.init(macOS: 15))],
-            assignedTypes: [.sendable, .equatable],
+            assignedType: [.sendable, .equatable],
         )
-        let output = RenderTest.render { writer in
-            TypealiasRenderer.render(descriptor, to: &writer)
+        let output = RenderTest.render {
+            descriptor
         }
-
         expectRendered(output, equals: """
             @available(macOS 15, *)
             public typealias Value = Sendable & Equatable
@@ -49,10 +48,9 @@ import SwiftStructureKitTestSupport
             ],
             assignedType: .tuple(.identifier("T"), .identifier("U")),
         )
-        let output = RenderTest.render { writer in
-            TypealiasRenderer.render(descriptor, to: &writer)
+        let output = RenderTest.render {
+            descriptor
         }
-
         expectRendered(output, equals: """
             typealias Pair<T, U: Sendable> = (T, U)
 

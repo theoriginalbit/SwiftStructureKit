@@ -25,7 +25,7 @@ enum ProtocolRenderer {
             render(descriptor, to: &writer)
 
         case let .typealias(descriptor):
-            TypealiasRenderer.render(descriptor.descriptor, to: &writer)
+            descriptor.render(to: &writer)
 
         case let .property(descriptor):
             render(descriptor, to: &writer)

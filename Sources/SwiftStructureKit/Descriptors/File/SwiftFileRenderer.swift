@@ -81,7 +81,7 @@ enum SwiftFileRenderer {
             StructRenderer.render(descriptor, to: &writer)
 
         case let .typealias(descriptor):
-            TypealiasRenderer.render(descriptor, to: &writer)
+            descriptor.render(to: &writer)
         }
     }
 }

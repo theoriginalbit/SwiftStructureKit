@@ -208,7 +208,7 @@ import SwiftStructureKitTestSupport
     @Test func `de-duplicate types in typealias composition`() {
         let descriptor = TypealiasDescriptor(
             "Composite",
-            assignedTypes: [
+            assignedType: [
                 .sendable,
                 .equatable,
                 .sendable, // should be removed
@@ -216,8 +216,8 @@ import SwiftStructureKitTestSupport
                 .equatable, // should be removed
             ]
         )
-        let output = RenderTest.render { writer in
-            TypealiasRenderer.render(descriptor, to: &writer)
+        let output = RenderTest.render {
+            descriptor
         }
         let expected = """
             typealias Composite = Sendable & Equatable & Codable
