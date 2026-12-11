@@ -4,14 +4,29 @@
 
 import Foundation
 
-public func CodeRenderer(indentUsing style: CodeIndentStyle = .spaces(4), _ renderable: some Renderable) -> Data {
-    var writer = CodeWriter(indentUsing: style)
-    renderable.render(to: &writer)
-    return writer.rendered()
-}
+public struct CodeRenderer<T: Renderable> {
+    public let style: CodeIndentStyle
+    private let renderable: T
 
-public func CodeRenderer(indentUsing style: CodeIndentStyle = .spaces(4), _ renderable: () -> some Renderable) -> Data {
-    var writer = CodeWriter(indentUsing: style)
-    renderable().render(to: &writer)
-    return writer.rendered()
+    public init(
+        indentUsing style: CodeIndentStyle = .spaces(4),
+        _ renderable: () -> T,
+    ) {
+        self.style = style
+        self.renderable = renderable()
+    }
+
+    public func data() -> Data {
+        var writer = CodeWriter(indentUsing: style)
+        renderable.render(to: &writer)
+        return writer.rendered()
+    }
+
+    public func string() -> String {
+        String(decoding: data(), as: UTF8.self)
+    }
+
+    public func write(to url: URL) throws {
+        try data().write(to: url, options: .atomic)
+    }
 }
