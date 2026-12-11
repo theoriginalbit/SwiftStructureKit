@@ -9,7 +9,7 @@ import SwiftStructureKitTestSupport
 @Suite(.tags(.renderer)) struct StatementRendererTests {
     // MARK: - Assignment
 
-    @Test func varDeclaration() {
+    @Test func `var declaration`() {
         let input = StatementDescriptor.var("test", type: .optional(.string))
         let output = RenderTest.render { writer in
             StatementRenderer.render(input, to: &writer)
@@ -17,7 +17,7 @@ import SwiftStructureKitTestSupport
         expectRendered(output, equals: "var test: Optional<String>\n")
     }
 
-    @Test func varStatement() {
+    @Test func `var statement`() {
         let input = StatementDescriptor.var("test", type: .int, expression: .literal(.integer(123)))
         let output = RenderTest.render { writer in
             StatementRenderer.render(input, to: &writer)
@@ -25,7 +25,7 @@ import SwiftStructureKitTestSupport
         expectRendered(output, equals: "var test: Int = 123\n")
     }
 
-    @Test func letDeclaration() {
+    @Test func `let declaration`() {
         let input = StatementDescriptor.let("test", type: .optional(.string))
         let output = RenderTest.render { writer in
             StatementRenderer.render(input, to: &writer)
@@ -33,7 +33,7 @@ import SwiftStructureKitTestSupport
         expectRendered(output, equals: "let test: Optional<String>\n")
     }
 
-    @Test func letStatement() {
+    @Test func `let statement`() {
         let input = StatementDescriptor.let("test", type: .int, expression: .literal(.integer(123)))
         let output = RenderTest.render { writer in
             StatementRenderer.render(input, to: &writer)
@@ -41,7 +41,7 @@ import SwiftStructureKitTestSupport
         expectRendered(output, equals: "let test: Int = 123\n")
     }
 
-    @Test func assignmentStatement() {
+    @Test func `assignment statement`() {
         let input = StatementDescriptor.assignment(
             .selfMember("name"),
             .identifier("name"),
@@ -53,7 +53,7 @@ import SwiftStructureKitTestSupport
         expectRendered(output, equals: "self.name = name\n")
     }
 
-    @Test func assignmentIfExpression() {
+    @Test func `assignment if expression`() {
         let input = StatementDescriptor.assignment(
             .memberAccess("self", "name"),
             .if(.memberAccess("name", "isEmpty"), .literal(.string("User")), else: .identifier("name")),
@@ -72,7 +72,7 @@ import SwiftStructureKitTestSupport
             """)
     }
 
-    @Test func assignmentWithFunctionCallExpression() {
+    @Test func `assignment with function call expression`() {
         let input = StatementDescriptor.assignment(
             "self.descriptor",
             .functionCall(
@@ -91,7 +91,7 @@ import SwiftStructureKitTestSupport
         expectRendered(output, equals: "self.descriptor = TypealiasDescriptor(name, attributes: attributes, assignedType: assignedType)\n")
     }
 
-    @Test func expressionStatementWithNestedFunctionCall() {
+    @Test func `expression statement with nested function call`() {
         let block = CodeBlockDescriptor {
             ExpressionDescriptor.functionCall(
                 "self.init",
@@ -127,7 +127,7 @@ import SwiftStructureKitTestSupport
             """)
     }
 
-    @Test func storedAndComputedProperties() {
+    @Test func `stored and computed properties`() {
         let statements = CodeBlockDescriptor {
             PropertyDescriptor.var(
                 "stored",
@@ -151,7 +151,7 @@ import SwiftStructureKitTestSupport
             """)
     }
 
-    @Test func localPropertyWithAccessModifierExits() async {
+    @Test func `local property with access modifier exits`() async {
         await #expect(processExitsWith: .failure) {
             let property = PropertyDescriptor.var(
                 "invalid",
@@ -163,7 +163,7 @@ import SwiftStructureKitTestSupport
         }
     }
 
-    @Test func localStaticPropertyExits() async {
+    @Test func `local static property exits`() async {
         await #expect(processExitsWith: .failure) {
             let property = PropertyDescriptor.var(
                 "invalid",
@@ -177,7 +177,7 @@ import SwiftStructureKitTestSupport
 
     // MARK: - Return
 
-    @Test func renderJustReturn() {
+    @Test func `render just return`() {
         let input = StatementDescriptor.return()
         let output = RenderTest.render { writer in
             StatementRenderer.render(input, to: &writer)
@@ -185,7 +185,7 @@ import SwiftStructureKitTestSupport
         expectRendered(output, equals: "return\n")
     }
 
-    @Test func renderReturnWithValue() {
+    @Test func `render return with value`() {
         let input = StatementDescriptor.return(.literal(.integer(123)))
         let output = RenderTest.render { writer in
             StatementRenderer.render(input, to: &writer)
@@ -195,7 +195,7 @@ import SwiftStructureKitTestSupport
 
     // MARK: - Conditional statements
 
-    @Test func ifElseIfElse() {
+    @Test func `if else if else`() {
         let block = CodeBlockDescriptor {
             StatementDescriptor.if(.raw("value > 0")) {
                 StatementDescriptor.return(.literal(.integer(1)))
@@ -223,7 +223,7 @@ import SwiftStructureKitTestSupport
             """)
     }
 
-    @Test func ifWithElse() {
+    @Test func `if with else`() {
         let block = CodeBlockDescriptor {
             StatementDescriptor.if(.raw("isEnabled")) {
                 StatementDescriptor.return()
@@ -245,7 +245,7 @@ import SwiftStructureKitTestSupport
             """)
     }
 
-    @Test func ifWithoutElse() {
+    @Test func `if without else`() {
         let block = CodeBlockDescriptor {
             StatementDescriptor.if(.identifier("isEnabled")) {
                 StatementDescriptor.return()
@@ -263,7 +263,7 @@ import SwiftStructureKitTestSupport
             """)
     }
 
-    @Test func guardWithContinuation() {
+    @Test func `guard with continuation`() {
         let block = CodeBlockDescriptor {
             StatementDescriptor.guard(.identifier("isValid")) {
                 StatementDescriptor.return()
@@ -285,7 +285,7 @@ import SwiftStructureKitTestSupport
 
     // MARK: - Labeled statements
 
-    @Test func labeledIf() {
+    @Test func `labeled if`() {
         let block = CodeBlockDescriptor {
             StatementDescriptor.if(.identifier("isEnabled")) {
                 StatementDescriptor.return()
@@ -304,7 +304,7 @@ import SwiftStructureKitTestSupport
             """)
     }
 
-    @Test func labeledIfElseIfElse() {
+    @Test func `labeled if else if else`() {
         let block = CodeBlockDescriptor {
             StatementDescriptor.if(.raw("value > 0")) {
                 StatementDescriptor.return(.literal(.integer(1)))
@@ -415,8 +415,7 @@ import SwiftStructureKitTestSupport
 
     // MARK: - Compiler directives
 
-    @Test("Render warning diagnostic directive")
-    func renderWarningDiagnosticDirective() {
+    @Test func `render warning diagnostic directive`() {
         let descriptor = DiagnosticDirectiveDescriptor.warning("This is my warning")
         let output = RenderTest.render { writer in
             StatementRenderer.render(.compilerControl(.directive(descriptor)), to: &writer)
@@ -427,8 +426,7 @@ import SwiftStructureKitTestSupport
             """)
     }
 
-    @Test("Render error diagnostic directive")
-    func renderErrorDiagnosticDirective() {
+    @Test func `render error diagnostic directive`() {
         let descriptor = DiagnosticDirectiveDescriptor.error("This is an error")
         let output = RenderTest.render { writer in
             StatementRenderer.render(.compilerControl(.directive(descriptor)), to: &writer)
@@ -439,8 +437,7 @@ import SwiftStructureKitTestSupport
             """)
     }
 
-    @Test("Render compiler conditional")
-    func renderCompilerConditional() {
+    @Test func `render compiler conditional`() {
         let descriptor = StatementDescriptor.compilerControl(.conditional(
             .if(.raw("DEBUG")) {
                 FunctionCallDescriptor(calledIdentifier: "doDebugThing")
@@ -460,8 +457,7 @@ import SwiftStructureKitTestSupport
             """)
     }
 
-    @Test("Rendered compiler conditional de-indents")
-    func renderCompilerConditionalDeIndents() {
+    @Test func `rendered compiler conditional de-indents`() {
         typealias TLD = TopLevelDeclarationDescriptor
         typealias Decl = DeclarationDescriptor
         typealias Stmt = StatementDescriptor

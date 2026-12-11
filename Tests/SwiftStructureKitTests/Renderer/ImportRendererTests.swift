@@ -7,7 +7,7 @@ import Testing
 import SwiftStructureKitTestSupport
 
 @Suite(.tags(.renderer)) struct ImportRendererTests {
-    @Test func renderSimpleImport() {
+    @Test func `render simple import`() {
         let descriptor = ImportDescriptor("Foundation")
         let output = RenderTest.render { writer in
             ImportRenderer.render(descriptor, to: &writer)
@@ -19,7 +19,7 @@ import SwiftStructureKitTestSupport
             """)
     }
 
-    @Test func renderSubmoduleImport() {
+    @Test func `render submodule import`() {
         let descriptor = ImportDescriptor("Darwin", submodule: "C")
         let output = RenderTest.render { writer in
             ImportRenderer.render(descriptor, to: &writer)
@@ -31,8 +31,7 @@ import SwiftStructureKitTestSupport
             """)
     }
 
-    @Test(arguments: zip(AccessModifierDescriptor.allCases, ["public", "package", "internal", "fileprivate", "private"]))
-    func renderImportWithAccessModifier(accessModifier: AccessModifierDescriptor, rendered: String) {
+    @Test(arguments: zip(AccessModifierDescriptor.allCases, ["public", "package", "internal", "fileprivate", "private"])) func `render import with access modifier`(accessModifier: AccessModifierDescriptor, rendered: String) {
         let descriptor = ImportDescriptor("Foundation", accessModifier: accessModifier)
         let output = RenderTest.render { writer in
             ImportRenderer.render(descriptor, to: &writer)
@@ -48,8 +47,7 @@ import SwiftStructureKitTestSupport
         (.class, "class"), (.enum, "enum"), (.function, "func"), (.protocol, "protocol"),
         (.struct, "struct"), (.typealias, "typealias"), (.var, "var"), (.let, "let"),
     ]
-    @Test("Render every kind-qualified import and suppress duplicate attributes", arguments: Self.kinds)
-    func renderKindQualifiedImports(kind: ImportDescriptor.Kind, renderedKind: String) {
+    @Test(arguments: Self.kinds) func `render every kind-qualified import and suppress duplicate attributes`(kind: ImportDescriptor.Kind, renderedKind: String) {
         let descriptor = ImportDescriptor(
             "Foundation",
             submodule: "Date",

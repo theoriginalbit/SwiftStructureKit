@@ -7,8 +7,7 @@ import Testing
 import SwiftStructureKitTestSupport
 
 @Suite(.tags(.renderer)) struct ProtocolRendererTests {
-    @Test("Render empty protocol")
-    func renderEmptyProtocol() {
+    @Test func `render empty protocol`() {
         let descriptor = ProtocolDescriptor("Marker") {}
         let output = RenderTest.render { writer in
             ProtocolRenderer.render(descriptor, to: &writer)
@@ -20,8 +19,7 @@ import SwiftStructureKitTestSupport
             """)
     }
 
-    @Test("Sanitize protocol and property identifiers")
-    func sanitizeProtocolAndPropertyIdentifiers() {
+    @Test func `sanitize protocol and property identifiers`() {
         let descriptor = ProtocolDescriptor("$Readable") {
             ProtocolPropertyDescriptor(
                 comment: nil,
@@ -42,8 +40,7 @@ import SwiftStructureKitTestSupport
             """)
     }
 
-    @Test("Render protocol header and documentation comment")
-    func renderProtocolHeader() {
+    @Test func `render protocol header and documentation comment`() {
         let descriptor = ProtocolDescriptor(
             "Sequence",
             comment: "A sequence of values.",
@@ -64,8 +61,7 @@ import SwiftStructureKitTestSupport
             """)
     }
 
-    @Test("Render protocol associated types, properties, and function requirements")
-    func renderProtocolMembers() throws {
+    @Test func `render protocol associated types, properties, and function requirements`() throws {
         let descriptor = ProtocolDescriptor("Readable") {
             ProtocolAssociatedtypeDescriptor(
                 "Content",
@@ -145,8 +141,7 @@ import SwiftStructureKitTestSupport
             """))
     }
 
-    @Test("Render result builders on protocol properties and function parameters")
-    func renderResultBuildersOnProtocolMembers() {
+    @Test func `render result builders on protocol properties and function parameters`() {
         let descriptor = ProtocolDescriptor("Renderable") {
             ProtocolPropertyDescriptor(
                 comment: nil,

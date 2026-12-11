@@ -7,7 +7,7 @@ import Testing
 import SwiftStructureKitTestSupport
 
 @Suite(.tags(.renderer)) struct InitializerRendererTests {
-    @Test("Render standard initializer") func renderStandardInitializer() {
+    @Test func `render standard initializer`() {
         let signature = InitializerSignatureDescriptor(
             accessModifier: .public,
             parameters: [.init("name", type: .string)]
@@ -18,7 +18,7 @@ import SwiftStructureKitTestSupport
         expectRendered(output, equals: "public init(name: String)\n")
     }
 
-    @Test("Render failable initializer") func renderFailableInitializers() {
+    @Test func `render failable initializer`() {
         let signature = InitializerSignatureDescriptor(
             accessModifier: .fileprivate,
             failable: .optional,
@@ -30,7 +30,7 @@ import SwiftStructureKitTestSupport
         expectRendered(output, equals: "fileprivate init?(_ raw: Int)\n")
     }
 
-    @Test("Render forced initializer") func renderForcedInitializers() {
+    @Test func `render forced initializer`() {
         let signature = InitializerSignatureDescriptor(
             accessModifier: .fileprivate,
             failable: .forced,

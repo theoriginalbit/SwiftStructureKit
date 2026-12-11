@@ -8,8 +8,7 @@ import Foundation
 import SwiftStructureKitTestSupport
 
 @Suite(.tags(.renderer)) struct CodeWriterTests {
-    @Test("Test all major functions of the writer")
-    func wholeContract() throws {
+    @Test func `test all major functions of the writer`() throws {
         var writer = CodeWriter(indentUsing: .spaces(4))
 
         writer.writeLine("import Foundation")
@@ -65,8 +64,7 @@ import SwiftStructureKitTestSupport
 
     // MARK: - Indents
 
-    @Test("indent: false skips indentation even when indent level > 0")
-    func skipsIndentationWhenRequested() {
+    @Test func `indent: false skips indentation even when indent level > 0`() {
         var writer = CodeWriter(indentUsing: .spaces(2))
         writer.indented { file in
             file.writeLine("no indent", indent: false)
@@ -74,8 +72,7 @@ import SwiftStructureKitTestSupport
         expectRendered(String(decoding: writer.rendered(), as: UTF8.self), equals: "no indent\n")
     }
 
-    @Test("indented(_:) restores the previous indent level after the closure returns")
-    func indentedRestoresLevel() {
+    @Test func `indented(_:) restores the previous indent level after the closure returns`() {
         var writer = CodeWriter(indentUsing: .spaces(2))
         writer.indented { file in
             file.writeLine("inner")
@@ -84,8 +81,7 @@ import SwiftStructureKitTestSupport
         expectRendered(String(decoding: writer.rendered(), as: UTF8.self), equals: "  inner\nouter\n")
     }
 
-    @Test("indented(to:) sets an absolute level and restores the previous one afterward")
-    func indentedToAbsoluteLevel() {
+    @Test func `indented(to:) sets an absolute level and restores the previous one afterward`() {
         var writer = CodeWriter(indentUsing: .spaces(2))
         writer.indented { file in            // level 1
             file.indented(to: 3) { inner in  // level 3
@@ -96,8 +92,7 @@ import SwiftStructureKitTestSupport
         expectRendered(String(decoding: writer.rendered(), as: UTF8.self), equals: "      deep\n  back to one\n")
     }
 
-    @Test("Nested indented(_:) calls accumulate indent level")
-    func nestedIndentedAccumulates() {
+    @Test func `nested indented(_:) calls accumulate indent level`() {
         var writer = CodeWriter(indentUsing: .spaces(2))
         writer.indented { outer in
             outer.indented { inner in
@@ -109,8 +104,7 @@ import SwiftStructureKitTestSupport
 
     // MARK: - Multiline strings
 
-    @Test("A string with newlines gets indentation re-applied on each embedded line")
-    func newlineContentIndentsEachLine() {
+    @Test func `a string with newlines gets indentation re-applied on each embedded line`() {
         var writer = CodeWriter(indentUsing: .spaces(2))
         writer.indented { file in
             file.writeLine("line one\nline two")
@@ -118,8 +112,7 @@ import SwiftStructureKitTestSupport
         expectRendered(String(decoding: writer.rendered(), as: UTF8.self), equals: "  line one\n  line two\n")
     }
 
-    @Test("A multi-line string gets indentation re-applied on each embedded line")
-    func multilineContentIndentsEachLine() {
+    @Test func `a multi-line string gets indentation re-applied on each embedded line`() {
         var writer = CodeWriter(indentUsing: .spaces(2))
         writer.indented { file in
             file.writeLine("""
@@ -130,8 +123,7 @@ import SwiftStructureKitTestSupport
         expectRendered(String(decoding: writer.rendered(), as: UTF8.self), equals: "  line one\n  line two\n")
     }
 
-    @Test("Tab indentation beyond the prebuilt run remains complete and restores afterward")
-    func indentationBeyondPrebuiltTabRun() {
+    @Test func `tab indentation beyond the prebuilt run remains complete and restores afterward`() {
         var writer = CodeWriter(indentUsing: .tabs)
         writer.indented(to: 65) { file in
             file.writeLine("deep")
@@ -144,8 +136,7 @@ import SwiftStructureKitTestSupport
         #expect(lines.dropLast().last == "outer")
     }
 
-    @Test("Empty physical lines trim trailing prefix whitespace")
-    func emptyLineTrimsPrefixWhitespace() {
+    @Test func `empty physical lines trim trailing prefix whitespace`() {
         var writer = CodeWriter(indentUsing: .spaces(2))
         writer.indented { file in
             file.writeLine("", prefix: "//  ")

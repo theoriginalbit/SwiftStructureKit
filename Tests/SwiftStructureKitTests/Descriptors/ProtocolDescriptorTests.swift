@@ -6,8 +6,7 @@ import Testing
 @testable import SwiftStructureKit
 
 @Suite(.tags(.declaration)) struct ProtocolDescriptorTests {
-    @Test("Add primary associated types after explicit generic types")
-    func addPrimaryAssociatedTypesToGenericParameters() {
+    @Test func `add primary associated types after explicit generic types`() {
         let descriptor = ProtocolDescriptor(
             "Collection",
             genericParameters: ["Index", "Element"],

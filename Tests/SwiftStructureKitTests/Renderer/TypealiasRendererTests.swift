@@ -7,8 +7,7 @@ import Testing
 import SwiftStructureKitTestSupport
 
 @Suite(.tags(.renderer)) struct TypealiasRendererTests {
-    @Test("Render typealias")
-    func renderTypealias() {
+    @Test func `render typealias`() {
         let descriptor = TypealiasDescriptor(
             "StringAlias",
             assignedType: .string,
@@ -23,8 +22,7 @@ import SwiftStructureKitTestSupport
             """)
     }
 
-    @Test("Render access modifier and composed assigned types")
-    func renderAccessModifierAndComposedTypes() {
+    @Test func `render access modifier and composed assigned types`() {
         let descriptor = TypealiasDescriptor(
             "Value",
             accessModifier: .public,
@@ -42,8 +40,7 @@ import SwiftStructureKitTestSupport
             """)
     }
 
-    @Test("Render generic typealias")
-    func renderGenericTypealias() {
+    @Test func `render generic typealias`() {
         let descriptor = TypealiasDescriptor(
             "Pair",
             genericParameters: [

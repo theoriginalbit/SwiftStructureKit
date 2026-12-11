@@ -7,7 +7,7 @@ import Testing
 import SwiftStructureKitTestSupport
 
 @Suite(.tags(.renderer)) struct ExpressionRendererTests {
-    @Test func ifElseExpression() {
+    @Test func `if else expression`() {
         let input = ExpressionDescriptor.if(
             .raw("value > 0"),
             .literal(.integer(1))
@@ -32,7 +32,7 @@ import SwiftStructureKitTestSupport
         """)
     }
 
-    @Test func ifExpressionUsesConfiguredIndentation() {
+    @Test func `if expression uses configured indentation`() {
 
         let input = ExpressionDescriptor.if(
             .identifier("isEnabled"),
@@ -65,7 +65,7 @@ import SwiftStructureKitTestSupport
             """)
     }
 
-    @Test func optionalTry() {
+    @Test func `optional try`() {
         let input = StatementDescriptor.optionalTry(.functionCall("fn"))
         let output = RenderTest.render { writer in
             StatementRenderer.render(input, to: &writer)
@@ -76,7 +76,7 @@ import SwiftStructureKitTestSupport
             """)
     }
 
-    @Test func forcedTry() {
+    @Test func `forced try`() {
         let input = StatementDescriptor.forcedTry(.functionCall("fn"))
         let output = RenderTest.render { writer in
             StatementRenderer.render(input, to: &writer)
@@ -87,7 +87,7 @@ import SwiftStructureKitTestSupport
             """)
     }
 
-    @Test func inOut() {
+    @Test func `in out`() {
         let input = ExpressionDescriptor.inOut(.identifier("writer"))
         let output = RenderTest.renderLine { writer in
             ExpressionRenderer.render(input, to: &writer)
@@ -95,7 +95,7 @@ import SwiftStructureKitTestSupport
         expectRendered(output, equals: "&writer")
     }
 
-    @Test func forcedValue() {
+    @Test func `forced value`() {
         let input = ExpressionDescriptor.memberAccess(
             .forcedValue(.identifier("provider")),
             "value"
@@ -106,7 +106,7 @@ import SwiftStructureKitTestSupport
         expectRendered(output, equals: "provider!.value")
     }
 
-    @Test func optionalChaining() {
+    @Test func `optional chaining`() {
         let input = ExpressionDescriptor.memberAccess(
             .optionalChaining(.identifier("provider")),
             "value"
@@ -125,7 +125,7 @@ import SwiftStructureKitTestSupport
         expectRendered(output, equals: "completionHandler?()")
     }
 
-    @Test(arguments: [
+    static let nilCoalescingArguments = [
         (.nilCoalescing("a", "b"), "a ?? b"),
         (.nilCoalescing(.nilCoalescing("a", "b"), "c"), "a ?? b ?? c"),
         (.nilCoalescing("a", .nilCoalescing("b", "c")), "a ?? b ?? c"),
@@ -134,15 +134,16 @@ import SwiftStructureKitTestSupport
             .memberAccess(.parenthesized(.optionalTry(.nilCoalescing("v", .literal(.integer(6))))), "hashValue"),
             "(try? v ?? 6).hashValue"
         ),
-    ] as [(ExpressionDescriptor, String)])
-    func nilCoalescing(input: ExpressionDescriptor, expected: String) {
+    ] as [(ExpressionDescriptor, String)]
+
+    @Test(arguments: Self.nilCoalescingArguments) func `nil coalescing`(input: ExpressionDescriptor, expected: String) {
         let output = RenderTest.renderLine { writer in
             ExpressionRenderer.render(input, to: &writer)
         }
         expectRendered(output, equals: expected)
     }
 
-    @Test func tuple() {
+    @Test func `tuple`() {
         let input = ExpressionDescriptor.tuple(TupleExpressionDescriptor(
             ExpressionDescriptor.literal("1"),
             ExpressionDescriptor.literal(2),
@@ -158,7 +159,7 @@ import SwiftStructureKitTestSupport
         """)
     }
 
-    @Test func memberAccess() {
+    @Test func `member access`() {
         let input = ExpressionDescriptor.memberAccess(.identifier("service"), "send")
         let output = RenderTest.renderLine { writer in
             ExpressionRenderer.render(input, to: &writer)
@@ -166,7 +167,7 @@ import SwiftStructureKitTestSupport
         expectRendered(output, equals: "service.send")
     }
 
-    @Test func selfMemberAccess() {
+    @Test func `self member access`() {
         let input = ExpressionDescriptor.memberAccess(.selfMember("foo"))
         let output = RenderTest.renderLine { writer in
             ExpressionRenderer.render(input, to: &writer)
@@ -174,7 +175,7 @@ import SwiftStructureKitTestSupport
         expectRendered(output, equals: "self.foo")
     }
 
-    @Test func superMemberAccess() {
+    @Test func `super member access`() {
         let input = ExpressionDescriptor.memberAccess(.superMember("foo"))
         let output = RenderTest.renderLine { writer in
             ExpressionRenderer.render(input, to: &writer)
@@ -182,7 +183,7 @@ import SwiftStructureKitTestSupport
         expectRendered(output, equals: "super.foo")
     }
 
-    @Test func typeCastingIs() {
+    @Test func `type casting is`() {
         let input = ExpressionDescriptor.identifier("name").is("String")
         let output = RenderTest.renderLine { writer in
             ExpressionRenderer.render(input, to: &writer)
@@ -190,7 +191,7 @@ import SwiftStructureKitTestSupport
         expectRendered(output, equals: "name is String")
     }
 
-    @Test func typeCastingAs() {
+    @Test func `type casting as`() {
         let input = ExpressionDescriptor.identifier("name").as("NameProtocol")
         let output = RenderTest.renderLine { writer in
             ExpressionRenderer.render(input, to: &writer)
@@ -198,7 +199,7 @@ import SwiftStructureKitTestSupport
         expectRendered(output, equals: "name as NameProtocol")
     }
 
-    @Test func typeCastingAsOptionally() {
+    @Test func `type casting as optionally`() {
         let input = ExpressionDescriptor.identifier("object").as("ToyProtocol", .optionally)
         let output = RenderTest.renderLine { writer in
             ExpressionRenderer.render(input, to: &writer)
@@ -206,7 +207,7 @@ import SwiftStructureKitTestSupport
         expectRendered(output, equals: "object as? ToyProtocol")
     }
 
-    @Test func typeCastingAsForced() {
+    @Test func `type casting as forced`() {
         let input = ExpressionDescriptor.identifier("pet").as("HeadOfHousehold", .forced)
         let output = RenderTest.renderLine { writer in
             ExpressionRenderer.render(input, to: &writer)
@@ -214,7 +215,7 @@ import SwiftStructureKitTestSupport
         expectRendered(output, equals: "pet as! HeadOfHousehold")
     }
 
-    @Test func postfixSelfWithTypeIdentifier() {
+    @Test func `postfix self with type identifier`() {
         let input = ExpressionDescriptor.postfixSelf(.identifier("Foo"))
         let output = RenderTest.renderLine { writer in
             ExpressionRenderer.render(input, to: &writer)
@@ -222,7 +223,7 @@ import SwiftStructureKitTestSupport
         expectRendered(output, equals: "Foo.self")
     }
 
-    @Test func postfixSelfWithVariableIdentifier() {
+    @Test func `postfix self with variable identifier`() {
         let input = ExpressionDescriptor.postfixSelf(.identifier("bar"))
         let output = RenderTest.renderLine { writer in
             ExpressionRenderer.render(input, to: &writer)
@@ -230,7 +231,7 @@ import SwiftStructureKitTestSupport
         expectRendered(output, equals: "bar.self")
     }
 
-    @Test func postfixSelfWithArbitraryExpression() {
+    @Test func `postfix self with arbitrary expression`() {
         let input = ExpressionDescriptor.postfixSelf(.parenthesized(
             .await(.functionCall(.identifier("fizzBuzz")))
         ))

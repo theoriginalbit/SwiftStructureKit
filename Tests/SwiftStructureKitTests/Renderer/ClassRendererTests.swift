@@ -7,7 +7,7 @@ import Testing
 import SwiftStructureKitTestSupport
 
 @Suite(.tags(.renderer)) struct ClassRendererTests {
-    @Test("Render basic empty class") func renderEmptyClass() {
+    @Test func `render basic empty class`() {
         let descriptor = ClassDescriptor("Simple")
         let output = RenderTest.render { writer in
             ClassRenderer.render(descriptor, to: &writer)
@@ -19,8 +19,7 @@ import SwiftStructureKitTestSupport
         expectRendered(output, equals: expected)
     }
 
-    @Test("Render with attributes, modifiers, generics, and conformances")
-    func renderClassWithMore() {
+    @Test func `render with attributes, modifiers, generics, and conformances`() {
         let descriptor = ClassDescriptor(
             "WithMore",
             accessModifier: .open,
@@ -40,8 +39,7 @@ import SwiftStructureKitTestSupport
         expectRendered(output, equals: expected)
     }
 
-    @Test("Render generic parameter constraints and where requirements")
-    func renderGenericConstraints() {
+    @Test func `render generic parameter constraints and where requirements`() {
         let descriptor = ClassDescriptor(
             "F",
             genericParameters: ["T", "N"],
@@ -59,8 +57,7 @@ import SwiftStructureKitTestSupport
         expectRendered(output, equals: expected)
     }
 
-    @Test("Render class with doc comment")
-    func renderWithDocComment() {
+    @Test func `render class with doc comment`() {
         let descriptor = ClassDescriptor(
             "UserModel",
             comment: """
@@ -83,8 +80,7 @@ import SwiftStructureKitTestSupport
         expectRendered(output, equals: expected)
     }
 
-    @Test("Render class with members")
-    func renderClassWithMembers() {
+    @Test func `render class with members`() {
         let descriptor = ClassDescriptor("User") {
             InitializerDescriptor(
                 accessModifier: .public,
@@ -116,7 +112,7 @@ import SwiftStructureKitTestSupport
         expectRendered(output, equals: expected)
     }
 
-    @Test func renderClassWithEmptyDeinit() {
+    @Test func `render class with empty deinit`() {
         let descriptor = ClassDescriptor("User") {
             InitializerDescriptor(
                 accessModifier: .public,
@@ -137,7 +133,7 @@ import SwiftStructureKitTestSupport
             """)
     }
 
-    @Test func renderClassWithDeinit() {
+    @Test func `render class with deinit`() {
         let descriptor = ClassDescriptor("ContentService") {
             DeinitializerDescriptor {
                 StatementDescriptor.functionCall(.memberAccess("GlobalRegistry", "unregister")) {
@@ -158,15 +154,16 @@ import SwiftStructureKitTestSupport
             """)
     }
 
-    @Test("Render each class access modifier", arguments: [
+    static let renderAccessModifierArguments = [
         (ClassAccessModifierDescriptor.open, "open"),
         (ClassAccessModifierDescriptor.public, "public"),
         (ClassAccessModifierDescriptor.package, "package"),
         (ClassAccessModifierDescriptor.internal, "internal"),
         (ClassAccessModifierDescriptor.fileprivate, "fileprivate"),
         (ClassAccessModifierDescriptor.private, "private"),
-    ])
-    func renderAccessModifier(accessModifier: ClassAccessModifierDescriptor, expectedModifier: String) {
+    ]
+
+    @Test(arguments: Self.renderAccessModifierArguments) func `render each class access modifier`(accessModifier: ClassAccessModifierDescriptor, expectedModifier: String) {
         let descriptor = ClassDescriptor("Visible", accessModifier: accessModifier)
         let output = RenderTest.render { writer in
             ClassRenderer.render(descriptor, to: &writer)
@@ -177,11 +174,12 @@ import SwiftStructureKitTestSupport
             """)
     }
 
-    @Test("Sanitize class identifiers", arguments: [
+    static let sanitizeClassIdentifierArguments = [
         ("default", "`default`"),
         ("$User", "_dollar_User"),
-    ])
-    func sanitizeClassIdentifier(identifier: String, expectedIdentifier: String) {
+    ]
+
+    @Test(arguments: Self.sanitizeClassIdentifierArguments) func `sanitize class identifiers`(identifier: String, expectedIdentifier: String) {
         let descriptor = ClassDescriptor(identifier)
         let output = RenderTest.render { writer in
             ClassRenderer.render(descriptor, to: &writer)
@@ -193,8 +191,7 @@ import SwiftStructureKitTestSupport
         expectRendered(output, equals: expected)
     }
 
-    @Test("Remove duplicate class conformances")
-    func removeDuplicateConformances() {
+    @Test func `remove duplicate class conformances`() {
         let descriptor = ClassDescriptor("UniqueConformances", conformances: [
             .sendable,
             .equatable,
@@ -210,8 +207,7 @@ import SwiftStructureKitTestSupport
         expectRendered(output, equals: expected)
     }
 
-    @Test("Render nested class members")
-    func renderNestedClassMember() {
+    @Test func `render nested class members`() {
         let descriptor = ClassDescriptor("Outer") {
             ClassDescriptor("Inner")
         }

@@ -7,18 +7,19 @@ import Testing
 import SwiftStructureKitTestSupport
 
 @Suite(.tags(.renderer)) struct CodeRenderingSupportTests {
-    @Test("Render every access modifier", arguments: [
+    static let renderAccessModifiersArguments = [
         (.public, "public"),
         (.package, "package"),
         (.internal, "internal"),
         (.fileprivate, "fileprivate"),
         (.private, "private"),
-    ] as [(AccessModifierDescriptor, String)])
-    func renderAccessModifiers(modifier: AccessModifierDescriptor, expected: String) {
+    ] as [(AccessModifierDescriptor, String)]
+
+    @Test(arguments: Self.renderAccessModifiersArguments) func `render every access modifier`(modifier: AccessModifierDescriptor, expected: String) {
         #expect(CodeRenderingSupport.renderedAccessModifier(modifier) == expected)
     }
 
-    @Test("Render every attribute kind", arguments: [
+    static let renderAttributesArguments = [
         (AttributeDescriptor("Observable"), "@Observable"),
         (AttributeDescriptor("@Observable"), "@Observable"),
         (.resultBuilder("ViewBuilder"), "@ViewBuilder"),
@@ -36,8 +37,9 @@ import SwiftStructureKitTestSupport
         (.inlinable, "@inlinable"),
         (.discardableResult, "@discardableResult"),
         (.disfavoredOverload, "@_disfavoredOverload"),
-    ])
-    func renderAttributes(attribute: AttributeDescriptor, expected: String) {
+    ]
+
+    @Test(arguments: Self.renderAttributesArguments) func `render every attribute kind`(attribute: AttributeDescriptor, expected: String) {
         let result = RenderTest.renderLine { writer in
             AttributeRenderer.render(attribute, to: &writer)
         }
@@ -72,8 +74,7 @@ import SwiftStructureKitTestSupport
         expectRendered(output, equals: expected)
     }
 
-    @Test("Sanitize identifiers in rendered types and tuple labels")
-    func sanitizeRenderedTypes() {
+    @Test func `sanitize identifiers in rendered types and tuple labels`() {
         let output = CodeRenderingSupport.renderedTypesList([
             .identifier("$Response"),
             .tuple([TupleElementDescriptor(label: "try", type: .identifier("Value"))]),
@@ -82,26 +83,25 @@ import SwiftStructureKitTestSupport
         expectRendered(output, equals: "_dollar_Response, (try: Value)")
     }
 
-    @Test("Qualified identifiers only escape the leading component", arguments: [
+    static let qualifiedIdentifierEscapingArguments = [
         ((TypeIdentifier("Color.default"), "Color.default")),
         (TypeIdentifier("self.init"), "self.init"),
         (TypeIdentifier("default.value"), "`default`.value"),
         (TypeIdentifier("self.$binding"), "self.$binding"),
         (TypeIdentifier("$binding.wrappedValue"), "$binding.wrappedValue"),
-    ] as [(TypeIdentifier, String)])
-    func qualifiedIdentifierEscaping(identifier: TypeIdentifier, expected: String) {
+    ] as [(TypeIdentifier, String)]
+
+    @Test(arguments: Self.qualifiedIdentifierEscapingArguments) func `qualified identifiers only escape the leading component`(identifier: TypeIdentifier, expected: String) {
         #expect(CodeRenderingSupport.renderedIdentifier(identifier) == expected)
     }
 
-    @Test("Type names never carry a $ prefix even where expressions may")
-    func typeIdentifiersRejectDollarPrefix() {
+    @Test func `type names never carry a $ prefix even where expressions may`() {
         #expect(CodeRenderingSupport.renderedIdentifier(TypeIdentifier("$Response"), as: .type) == "_dollar_Response")
         #expect(CodeRenderingSupport.renderedIdentifier(TypeIdentifier("Outer.$Inner"), as: .type) == "Outer._dollar_Inner")
         #expect(CodeRenderingSupport.renderedType(.generic("$Box", arguments: [.int])) == "_dollar_Box<Int>")
     }
 
-    @Test("Render generic parameters and where constraints separately")
-    func renderGenericParametersAndConstraints() {
+    @Test func `render generic parameters and where constraints separately`() {
         let parameter = GenericParameterDescriptor(
             "Element",
             constraint: TypeComposition([.equatable, .sendable])
@@ -115,7 +115,7 @@ import SwiftStructureKitTestSupport
         #expect(CodeRenderingSupport.renderedConstraint(requirement) == "T: Equatable")
     }
 
-    @Test("Render closure attributes and effects", arguments: [
+    static let renderClosureArguments = [
         ([], EffectSpecifiers<ThrowingSpecifier>.none, "(Int) -> Void"),
         ([.init("Sendable")], EffectSpecifiers<ThrowingSpecifier>.none, "@Sendable (Int) -> Void"),
         ([.mainActor, .init("Sendable")], EffectSpecifiers<ThrowingSpecifier>.none, "@MainActor @Sendable (Int) -> Void"),
@@ -123,8 +123,9 @@ import SwiftStructureKitTestSupport
         ([.init("Sendable")], .throws, "@Sendable (Int) throws(any Error) -> Void"),
         ([.init("Sendable")], .throws(.identifier("ReadError")), "@Sendable (Int) throws(ReadError) -> Void"),
         ([.init("Sendable")], EffectSpecifiers<ThrowingSpecifier>(isAsync: true, throwingSpecifier: .throws), "@Sendable (Int) async throws(any Error) -> Void"),
-    ] as [([AttributeDescriptor], EffectSpecifiers<ThrowingSpecifier>, String)])
-    func renderClosure(
+    ] as [([AttributeDescriptor], EffectSpecifiers<ThrowingSpecifier>, String)]
+
+    @Test(arguments: Self.renderClosureArguments) func `render closure attributes and effects`(
         attributes: [AttributeDescriptor],
         effects: EffectSpecifiers<ThrowingSpecifier>,
         expected: String
@@ -139,7 +140,7 @@ import SwiftStructureKitTestSupport
         #expect(CodeRenderingSupport.renderedType(closure) == expected)
     }
 
-    @Test(arguments: [
+    static let namedConstantsArguments = [
         (Double.infinity, "Double.infinity"),
         (-Double.infinity, "-Double.infinity"),
         (Double.pi, "Double.pi"),
@@ -151,37 +152,37 @@ import SwiftStructureKitTestSupport
         (-Double.greatestFiniteMagnitude, "-Double.greatestFiniteMagnitude"),
         (Double.leastNonzeroMagnitude, "Double.leastNonzeroMagnitude"),
         (Double.leastNormalMagnitude, "Double.leastNormalMagnitude"),
-    ])
-    func namedConstants(value: Double, expected: String) {
+    ]
+
+    @Test(arguments: Self.namedConstantsArguments) func `named constants`(value: Double, expected: String) {
         let result = RenderTest.renderLine { writer in
             CodeRenderingSupport.renderLiteral(.double(value), into: &writer)
         }
         #expect(result == expected)
     }
 
-    @Test func nan() {
+    @Test func `Double.nan renders as Double.nan instead of literal value`() {
         let result = RenderTest.renderLine { writer in
             CodeRenderingSupport.renderLiteral(.double(.nan), into: &writer)
         }
         #expect(result == "Double.nan")
     }
 
-    @Test func signalingNaN() {
+    @Test func `Double.signalingNaN renders as Double.signalingNaN instead of literal value`() {
         let result = RenderTest.renderLine { writer in
             CodeRenderingSupport.renderLiteral(.double(.signalingNaN), into: &writer)
         }
         #expect(result == "Double.signalingNaN")
     }
 
-    @Test func negativeNaNHasNoSign() {
+    @Test func `negative nan has no sign`() {
         let result = RenderTest.renderLine { writer in
             CodeRenderingSupport.renderLiteral(.double(-Double.nan), into: &writer)
         }
         #expect(result == "Double.nan")
     }
 
-    @Test(arguments: [1.0, -1.0, 1.5, -1.5, 0.1, 1e-5, 1e300, -1e300, 123456789.123456789])
-    func ordinaryValuesRoundTrip(value: Double) throws {
+    @Test(arguments: [1.0, -1.0, 1.5, -1.5, 0.1, 1e-5, 1e300, -1e300, 123456789.123456789]) func `ordinary values round trip`(value: Double) throws {
         let output = RenderTest.renderLine { writer in
             CodeRenderingSupport.renderLiteral(.double(value), into: &writer)
         }
@@ -190,8 +191,7 @@ import SwiftStructureKitTestSupport
         #expect(parsed == value)
     }
 
-    @Test(arguments: [0.5, 2.0, 1e-5])
-    func negativeHasExactlyOneMinus(value: Double) {
+    @Test(arguments: [0.5, 2.0, 1e-5]) func `negative has exactly one minus`(value: Double) {
         let pos = RenderTest.renderLine { writer in
             CodeRenderingSupport.renderLiteral(.double(value), into: &writer)
         }
@@ -201,50 +201,49 @@ import SwiftStructureKitTestSupport
         #expect(result == "-" + pos)
     }
 
-    @Test(arguments: [.nan, .infinity, -.infinity, 0, -0.0, 42])
-    func outputIsAlwaysNonEmpty(value: Double) {
+    @Test(arguments: [.nan, .infinity, -.infinity, 0, -0.0, 42]) func `output is always non empty`(value: Double) {
         let result = RenderTest.renderLine { writer in
             CodeRenderingSupport.renderLiteral(.double(value), into: &writer)
         }
         #expect(result.isEmpty == false)
     }
 
-    @Test func decimalIntegerLiteral() {
+    @Test func `decimal integer literal`() {
         let result = RenderTest.renderLine { writer in
             CodeRenderingSupport.renderLiteral(.integer(.decimal(1234)), into: &writer)
         }
         #expect(result == "1234")
     }
 
-    @Test func hexadecimalIntegerLiteral() {
+    @Test func `hexadecimal integer literal`() {
         let result = RenderTest.renderLine { writer in
             CodeRenderingSupport.renderLiteral(.integer(.hexadecimal(0x4096Ee)), into: &writer)
         }
         #expect(result == "0x4096ee")
     }
 
-    @Test func binaryIntegerLiteral() {
+    @Test func `binary integer literal`() {
         let result = RenderTest.renderLine { writer in
             CodeRenderingSupport.renderLiteral(.integer(.binary(0b100)), into: &writer)
         }
         #expect(result == "0b100")
     }
 
-    @Test func octalIntegerLiteral() {
+    @Test func `octal integer literal`() {
         let result = RenderTest.renderLine { writer in
             CodeRenderingSupport.renderLiteral(.integer(.octal(0o12345)), into: &writer)
         }
         #expect(result == "0o12345")
     }
 
-    @Test func renderEmptyArrayLiteral() {
+    @Test func `render empty array literal`() {
         let result = RenderTest.renderLine { writer in
             CodeRenderingSupport.renderLiteral(.array([]), into: &writer)
         }
         #expect(result == "[]")
     }
 
-    @Test func renderArrayLiteral() {
+    @Test func `render array literal`() {
         func int(_ value: Int) -> ExpressionDescriptor {
             .literal(.integer(.decimal(value)))
         }
@@ -263,14 +262,14 @@ import SwiftStructureKitTestSupport
         #expect(result == expected)
     }
 
-    @Test func renderEmptyDictionaryLiteral() {
+    @Test func `render empty dictionary literal`() {
         let result = RenderTest.renderLine { writer in
             CodeRenderingSupport.renderLiteral(.dictionary([]), into: &writer)
         }
         #expect(result == "[:]")
     }
 
-    @Test func renderDictionaryLiteral() {
+    @Test func `render dictionary literal`() {
         let result = RenderTest.renderLine { writer in
             CodeRenderingSupport.renderLiteral(.dictionary([
                 .init(key: .literal(.string("foo")), value: .literal(.integer(1))),

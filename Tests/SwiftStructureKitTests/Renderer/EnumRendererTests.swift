@@ -7,8 +7,7 @@ import Testing
 import SwiftStructureKitTestSupport
 
 @Suite(.tags(.renderer)) struct EnumRendererTests {
-    @Test("Render uninhabited enum")
-    func renderUninhabitedEnum() {
+    @Test func `render uninhabited enum`() {
         let enumDescriptor = PlainEnumDescriptor("Direction")
 
         let output = RenderTest.render { writer in
@@ -21,8 +20,7 @@ import SwiftStructureKitTestSupport
         expectRendered(output, equals: expected)
     }
 
-    @Test("Sanitize enum, case, and associated value identifiers")
-    func sanitizeEnumIdentifiers() {
+    @Test func `sanitize enum, case, and associated value identifiers`() {
         let descriptor = AssociatedValueEnumDescriptor("$Response") {
             AssociatedValueEnumCaseDescriptor(
                 "class",
@@ -44,8 +42,7 @@ import SwiftStructureKitTestSupport
         expectRendered(output, equals: expected)
     }
 
-    @Test("Render complex enum header with access modifier, generic types, and conformances")
-    func renderComplexEnumHeader() {
+    @Test func `render complex enum header with access modifier, generic types, and conformances`() {
         let enumDescriptor = PlainEnumDescriptor(
             "Result",
             accessModifier: .public,
@@ -65,8 +62,7 @@ import SwiftStructureKitTestSupport
         expectRendered(output, equals: expected)
     }
 
-    @Test("Render plain enum with cases and doc comments")
-    func renderPlainEnumWithCases() {
+    @Test func `render plain enum with cases and doc comments`() {
         let enumDescriptor = PlainEnumDescriptor(
             "CompassDirection",
             comment: "A compass direction.",
@@ -95,8 +91,7 @@ import SwiftStructureKitTestSupport
         expectRendered(output, equals: expected)
     }
 
-    @Test("Render raw value enum with explicit and implicit raw values")
-    func renderRawValueEnum() {
+    @Test func `render raw value enum with explicit and implicit raw values`() {
         let enumDescriptor = RawValueEnumDescriptor<String>(
             "HTTPMethod",
             accessModifier: .public,
@@ -120,8 +115,7 @@ import SwiftStructureKitTestSupport
         expectRendered(output, equals: expected)
     }
 
-    @Test("Render raw value enum with integer raw values")
-    func renderIntegerRawValueEnum() {
+    @Test func `render raw value enum with integer raw values`() {
         let enumDescriptor = RawValueEnumDescriptor(
             "StatusCode",
             conformances: [.int]
@@ -142,8 +136,7 @@ import SwiftStructureKitTestSupport
         expectRendered(output, equals: expected)
     }
 
-    @Test("Render associated value enum with labeled and unlabelled values")
-    func renderAssociatedValueEnum() {
+    @Test func `render associated value enum with labeled and unlabelled values`() {
         let enumDescriptor = AssociatedValueEnumDescriptor("NetworkState") {
             "idle"
             AssociatedValueEnumCaseDescriptor(
@@ -174,8 +167,7 @@ import SwiftStructureKitTestSupport
         expectRendered(output, equals: expected)
     }
 
-    @Test("Render enum with cases and members")
-    func renderEnumWithCasesAndMembers() {
+    @Test func `render enum with cases and members`() {
         let enumDescriptor = PlainEnumDescriptor(
             "State",
             accessModifier: .public,
@@ -210,8 +202,7 @@ import SwiftStructureKitTestSupport
         expectRendered(output, equals: expected)
     }
 
-    @Test("Render associated value enum with labeled and unlabelled values")
-    func renderAssociatedValueEnumWithDefaultValues() {
+    @Test func `render associated value enum with default values`() {
         let enumDescriptor = AssociatedValueEnumDescriptor("NetworkResult") {
             AssociatedValueEnumCaseDescriptor(
                 "success",
@@ -248,7 +239,7 @@ import SwiftStructureKitTestSupport
         expectRendered(output, equals: expected)
     }
 
-    @Test("Render namespace enum") func renderNamespaceEnum() throws {
+    @Test func `render namespace enum`() throws {
         let enumDescriptor = PlainEnumDescriptor("L10n") {} members: {
             DeclarationDescriptor.mark("Screen-based localization")
 

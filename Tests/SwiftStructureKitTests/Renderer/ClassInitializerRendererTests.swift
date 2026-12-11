@@ -7,7 +7,7 @@ import Testing
 import SwiftStructureKitTestSupport
 
 @Suite(.tags(.renderer)) struct ClassInitializerRendererTests {
-    @Test("Render standard class initializer") func renderStandardInitializer() {
+    @Test func `render standard class initializer`() {
         let descriptor = ClassInitializerDescriptor(
             accessModifier: .public,
             parameters: [.init("name", type: .string)]
@@ -18,7 +18,7 @@ import SwiftStructureKitTestSupport
         expectRendered(output, equals: "public init(name: String) {}\n")
     }
 
-    @Test("Render failable class initializer") func renderFailableInitializer() {
+    @Test func `render failable class initializer`() {
         let descriptor = ClassInitializerDescriptor(
             accessModifier: .fileprivate,
             failable: .optional,
@@ -30,7 +30,7 @@ import SwiftStructureKitTestSupport
         expectRendered(output, equals: "fileprivate init?(_ raw: Int) {}\n")
     }
 
-    @Test("Render forced class initializer") func renderForcedInitializer() {
+    @Test func `render forced class initializer`() {
         let descriptor = ClassInitializerDescriptor(
             accessModifier: .fileprivate,
             failable: .forced,
@@ -42,7 +42,7 @@ import SwiftStructureKitTestSupport
         expectRendered(output, equals: "fileprivate init!(_ raw: Int) {}\n")
     }
 
-    @Test("Render required convenience class initializer") func renderRequiredConvenienceInitializer() {
+    @Test func `render required convenience class initializer`() {
         let descriptor = ClassInitializerDescriptor(
             accessModifier: .public,
             inheritance: .required,
@@ -55,7 +55,7 @@ import SwiftStructureKitTestSupport
         expectRendered(output, equals: "public required convenience init(name: String) {}\n")
     }
 
-    @Test("Render override class initializer") func renderOverrideInitializer() {
+    @Test func `render override class initializer`() {
         let descriptor = ClassInitializerDescriptor(inheritance: .override)
         let output = RenderTest.render { writer in
             ClassInitializerRenderer.render(descriptor, to: &writer)

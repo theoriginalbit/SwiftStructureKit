@@ -7,7 +7,7 @@ import Testing
 import SwiftStructureKitTestSupport
 
 @Suite(.tags(.renderer)) struct SubscriptRendererTests {
-    @Test func renderSubscripts() {
+    @Test func `render subscripts`() {
         let descriptor = ProtocolSubscriptDescriptor(
             parameters: [.init("index", label: "for", type: .int)],
             returns: .string,

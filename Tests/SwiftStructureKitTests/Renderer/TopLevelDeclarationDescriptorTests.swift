@@ -9,7 +9,7 @@ import SwiftStructureKitTestSupport
 private typealias Decl = TopLevelDeclarationDescriptor
 
 @Suite struct TopLevelDeclarationDescriptorTests {
-    @Test("Render a file with some conditional top-level declarations") func compilerConditionals() throws {
+    @Test func `render a file with some conditional top-level declarations`() throws {
         let descriptor = SwiftFile(
             headerComment: "Generated source.",
             imports: [

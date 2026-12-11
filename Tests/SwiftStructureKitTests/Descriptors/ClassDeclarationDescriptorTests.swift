@@ -6,7 +6,7 @@ import Testing
 @testable import SwiftStructureKit
 
 @Suite(.tags(.declaration)) struct ClassDeclarationDescriptorTests {
-    @Test func declarationDescriptorConvenienceConstruction() throws {
+    @Test func `declaration descriptor convenience construction`() throws {
         let descriptor = DeclarationDescriptor.deinitializer(
             comment: "This is a comment",
             body: CodeBlockDescriptor {
@@ -28,7 +28,7 @@ import Testing
         #expect(comment.value == "...")
     }
 
-    @Test func declarationDescriptorConvenienceConstructionWithBuilder() throws {
+    @Test func `declaration descriptor convenience construction with builder`() throws {
         let descriptor = DeclarationDescriptor.deinitializer(comment: "This is a comment") {
                 StatementDescriptor.comment("...")
             }
@@ -47,13 +47,13 @@ import Testing
         #expect(comment.value == "...")
     }
 
-    @Test func classInitializerCompatibilityWithNonClassAccessModifier() {
+    @Test func `class initializer compatibility with non class access modifier`() {
         let accessModifier: AccessModifierDescriptor = .public
         let fromBaseAccess = ClassInitializerDescriptor(accessModifier: accessModifier)
         #expect(fromBaseAccess.accessModifier == .public)
     }
 
-    @Test func classInitializerCompatibilityWithNonClassInitializerDescriptor() {
+    @Test func `class initializer compatibility with non class initializer descriptor`() {
         let initializer = InitializerDescriptor(
             accessModifier: .private,
             failable: .optional,

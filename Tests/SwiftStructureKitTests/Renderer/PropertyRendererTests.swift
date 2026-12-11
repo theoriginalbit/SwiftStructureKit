@@ -7,8 +7,7 @@ import Testing
 import SwiftStructureKitTestSupport
 
 @Suite(.tags(.renderer)) struct PropertyRendererTests {
-    @Test("Render properties created with convenience builders")
-    func renderPropertiesCreatedWithConvenienceBuilders() {
+    @Test func `render properties created with convenience builders`() {
         let descriptor = StructDescriptor("Convenient") {
             PropertyDescriptor.var(
                 "stored",
@@ -79,8 +78,7 @@ import SwiftStructureKitTestSupport
             """)
     }
 
-    @Test("Render stored properties")
-    func renderStoredProperties() {
+    @Test func `render stored properties`() {
         let descriptor = StructDescriptor("Settings") {
             PropertyDescriptor(
                 "name",
@@ -111,8 +109,7 @@ import SwiftStructureKitTestSupport
             """)
     }
 
-    @Test("Sanitize property and accessor parameter identifiers")
-    func sanitizePropertyAndAccessorIdentifiers() {
+    @Test func `sanitize property and accessor parameter identifiers`() {
         let property = PropertyDescriptor(
             "default",
             type: .string,
@@ -134,8 +131,7 @@ import SwiftStructureKitTestSupport
             """)
     }
 
-    @Test("Render stored properties with observers")
-    func renderStoredPropertiesWithObservers() {
+    @Test func `render stored properties with observers`() {
         let property = PropertyDescriptor(
             "value",
             type: .int,
@@ -169,8 +165,7 @@ import SwiftStructureKitTestSupport
             """)
     }
 
-    @Test("Render computed property getter and setter")
-    func renderComputedProperty() {
+    @Test func `render computed property getter and setter`() {
         let property = PropertyDescriptor(
             "value",
             accessModifier: .private,
@@ -205,8 +200,7 @@ import SwiftStructureKitTestSupport
             """)
     }
 
-    @Test("Render result builder on a computed property, not its getter")
-    func renderResultBuilderOnComputedProperty() {
+    @Test func `render result builder on a computed property, not its getter`() {
         let property = PropertyDescriptor.computed(
             "body",
             comment: "The rendered body.",
@@ -229,8 +223,7 @@ import SwiftStructureKitTestSupport
             """)
     }
 
-    @Test("Render async getter with typed throws")
-    func renderGetterWithTypedThrows() {
+    @Test func `render async getter with typed throws`() {
         let property = PropertyDescriptor(
             "value",
             type: .string,
@@ -250,8 +243,7 @@ import SwiftStructureKitTestSupport
             """)
     }
 
-    @Test("Render async throwing getter")
-    func renderAsyncThrowingGetter() {
+    @Test func `render async throwing getter`() {
         let property = PropertyDescriptor(
             "value",
             type: .string,
@@ -271,8 +263,7 @@ import SwiftStructureKitTestSupport
             """)
     }
 
-    @Test("Render async getter")
-    func renderAsyncGetter() {
+    @Test func `render async getter`() {
         let property = PropertyDescriptor(
             "value",
             type: .string,

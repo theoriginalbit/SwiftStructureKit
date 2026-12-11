@@ -7,8 +7,7 @@ import Testing
 import SwiftStructureKitTestSupport
 
 @Suite(.tags(.renderer)) struct ParametersListRendererTests {
-    @Test("Render empty parameters list")
-    func renderEmptyParametersList() {
+    @Test func `render empty parameters list`() {
         let list = ParametersList()
         let output = RenderTest.render { writer in
             ParametersListRenderer.render(list, to: &writer)
@@ -16,8 +15,7 @@ import SwiftStructureKitTestSupport
         expectRendered(output, equals: "()\n")
     }
 
-    @Test("Render single parameter with implicit label")
-    func renderSingleParameterWithoutLabel() {
+    @Test func `render single parameter with implicit label`() {
         let list: ParametersList = [.init("name", type: .string)]
         let output = RenderTest.render { writer in
             ParametersListRenderer.render(list, to: &writer)
@@ -25,8 +23,7 @@ import SwiftStructureKitTestSupport
         expectRendered(output, equals: "(name: String)\n")
     }
 
-    @Test("Render single parameter with explicit custom label")
-    func renderSingleParameterWithCustomLabel() {
+    @Test func `render single parameter with explicit custom label`() {
         let list: ParametersList = [.init("key", label: "for", type: .string)]
         let output = RenderTest.render { writer in
             ParametersListRenderer.render(list, to: &writer)
@@ -34,8 +31,7 @@ import SwiftStructureKitTestSupport
         expectRendered(output, equals: "(for key: String)\n")
     }
 
-    @Test("Render single parameter with wildcard label")
-    func renderSingleParameterWithWildcardLabel() {
+    @Test func `render single parameter with wildcard label`() {
         let list: ParametersList = [.init("raw", label: "_", type: .int)]
         let output = RenderTest.render { writer in
             ParametersListRenderer.render(list, to: &writer)
@@ -43,8 +39,7 @@ import SwiftStructureKitTestSupport
         expectRendered(output, equals: "(_ raw: Int)\n")
     }
 
-    @Test("Render single parameter with default value")
-    func renderSingleParameterWithDefaultValue() {
+    @Test func `render single parameter with default value`() {
         let list: ParametersList = [.init("count", type: .int, defaultValue: .literal(.integer(10)))]
         let output = RenderTest.render { writer in
             ParametersListRenderer.render(list, to: &writer)
@@ -65,8 +60,7 @@ import SwiftStructureKitTestSupport
         expectRendered(output, equals: expected)
     }
 
-    @Test("Render multiple parameters with mixed labels, default values, and types")
-    func renderMultipleParametersWithMixedOptions() {
+    @Test func `render multiple parameters with mixed labels, default values, and types`() {
         let list: ParametersList = [
             .init("key", label: "for", type: .string),
             .init("count", type: .int, defaultValue: .literal(.integer(10))),

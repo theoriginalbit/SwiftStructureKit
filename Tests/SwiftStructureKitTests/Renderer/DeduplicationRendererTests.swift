@@ -9,8 +9,7 @@ import SwiftStructureKitTestSupport
 @Suite(.tags(.renderer)) struct DeduplicationRendererTests {
     // MARK: - Conformances De-duplication
 
-    @Test("De-duplicate conformances when rendering struct")
-    func deduplicateStructConformances() {
+    @Test func `de-duplicate conformances when rendering struct`() {
         let descriptor = StructDescriptor(
             "Widget",
             conformances: [
@@ -31,8 +30,7 @@ import SwiftStructureKitTestSupport
         expectRendered(output, equals: expected)
     }
 
-    @Test("De-duplicate conformances when rendering plain enum")
-    func deduplicatePlainEnumConformances() {
+    @Test func `de-duplicate conformances when rendering plain enum`() {
         let descriptor = PlainEnumDescriptor(
             "Status",
             conformances: [
@@ -51,8 +49,7 @@ import SwiftStructureKitTestSupport
         expectRendered(output, equals: expected)
     }
 
-    @Test("De-duplicate conformances when rendering raw value enum")
-    func deduplicateRawValueEnumConformances() {
+    @Test func `de-duplicate conformances when rendering raw value enum`() {
         let descriptor = RawValueEnumDescriptor<String>(
             "State",
             conformances: [
@@ -72,8 +69,7 @@ import SwiftStructureKitTestSupport
         expectRendered(output, equals: expected)
     }
 
-    @Test("De-duplicate conformances when rendering protocol")
-    func deduplicateProtocolConformances() {
+    @Test func `de-duplicate conformances when rendering protocol`() {
         let descriptor = ProtocolDescriptor(
             "MyProtocol",
             conformances: [
@@ -92,8 +88,7 @@ import SwiftStructureKitTestSupport
         expectRendered(output, equals: expected)
     }
 
-    @Test("De-duplicate conformances when rendering extension")
-    func deduplicateExtensionConformances() {
+    @Test func `de-duplicate conformances when rendering extension`() {
         let descriptor = ExtensionDescriptor(
             "Widget",
             conformances: [
@@ -190,8 +185,7 @@ import SwiftStructureKitTestSupport
         expectRendered(output, equals: expected)
     }
 
-    @Test("De-duplicate generic parameters when rendering enum")
-    func deduplicateEnumGenericParameters() {
+    @Test func `de-duplicate generic parameters when rendering enum`() {
         let descriptor = PlainEnumDescriptor(
             "Box",
             genericParameters: [
@@ -211,8 +205,7 @@ import SwiftStructureKitTestSupport
 
     // MARK: - Type Composition De-duplication
 
-    @Test("De-duplicate types in typealias composition")
-    func deduplicateTypealiasComposition() {
+    @Test func `de-duplicate types in typealias composition`() {
         let descriptor = TypealiasDescriptor(
             "Composite",
             assignedTypes: [
@@ -233,8 +226,7 @@ import SwiftStructureKitTestSupport
         expectRendered(output, equals: expected)
     }
 
-    @Test("De-duplicate types in where clause constraints")
-    func deduplicateWhereClauseConstraintComposition() {
+    @Test func `de-duplicate types in where clause constraints`() {
         let requirement = TypeConstraintDescriptor(
             "T",
             conformsTo: [
@@ -247,8 +239,7 @@ import SwiftStructureKitTestSupport
         expectRendered(output, equals: "T: Sendable & Equatable")
     }
 
-    @Test("De-duplicate types in protocol associatedtype constraint")
-    func deduplicateProtocolAssociatedtypeConstraint() {
+    @Test func `de-duplicate types in protocol associatedtype constraint`() {
         let descriptor = ProtocolDescriptor("Container") {
             ProtocolAssociatedtypeDescriptor(
                 "Element",
@@ -273,8 +264,7 @@ import SwiftStructureKitTestSupport
 
     // MARK: - Closure Attributes De-duplication
 
-    @Test("De-duplicate closure attributes")
-    func deduplicateClosureAttributes() {
+    @Test func `de-duplicate closure attributes`() {
         let closure = TypeReference.closure(
             parameters: [.int],
             returns: .identifier("Void"),
@@ -289,8 +279,7 @@ import SwiftStructureKitTestSupport
         expectRendered(output, equals: "@MainActor @Sendable (Int) -> Void")
     }
 
-    @Test("De-duplicate escaping attribute when isEscaping is true and attribute is also present")
-    func deduplicateEscapingAttribute() {
+    @Test func `de-duplicate escaping attribute when isescaping is true and attribute is also present`() {
         let closure = TypeReference.closure(
             parameters: [.int],
             returns: .identifier("Void"),

@@ -7,8 +7,7 @@ import Testing
 import SwiftStructureKitTestSupport
 
 @Suite(.tags(.renderer)) struct StructRendererTests {
-    @Test("Render basic empty struct")
-    func renderBasicEmptyStruct() {
+    @Test func `render basic empty struct`() {
         let structDescriptor = StructDescriptor("SimpleStruct") {}
         let output = RenderTest.render { writer in
             StructRenderer.render(structDescriptor, to: &writer)
@@ -19,8 +18,7 @@ import SwiftStructureKitTestSupport
             """)
     }
 
-    @Test("Render struct with access modifier, generic types, and conformances")
-    func renderComplexStructHeader() {
+    @Test func `render struct with access modifier, generic types, and conformances`() {
         let structDescriptor = StructDescriptor(
             "GenericContainer",
             accessModifier: .public,
@@ -40,8 +38,7 @@ import SwiftStructureKitTestSupport
             """)
     }
 
-    @Test("Render generic parameter constraints and where requirements")
-    func renderGenericConstraints() {
+    @Test func `render generic parameter constraints and where requirements`() {
         let structDescriptor = StructDescriptor(
             "F",
             genericParameters: ["T", "N"],
@@ -59,8 +56,7 @@ import SwiftStructureKitTestSupport
             """)
     }
 
-    @Test("Render struct with doc comment")
-    func renderStructWithDocComment() {
+    @Test func `render struct with doc comment`() {
         let structDescriptor = StructDescriptor(
             "UserModel",
             comment: "A user model.\n\nReplicates the server model.",
@@ -77,8 +73,7 @@ import SwiftStructureKitTestSupport
             """)
     }
 
-    @Test("Render struct with members")
-    func renderStructWithMembers() {
+    @Test func `render struct with members`() {
         let structDescriptor = StructDescriptor("User") {
             DeclarationDescriptor.initializer(
                 accessModifier: .public,

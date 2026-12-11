@@ -6,11 +6,11 @@ import Testing
 @testable import SwiftStructureKit
 
 @Suite(.tags(.declaration)) struct ArrayBuilderTests {
-    @Test func buildsEmptyBlock() {
+    @Test func `builds empty block`() {
         #expect(makeArray {}.isEmpty)
     }
 
-    @Test func buildsExpressionsAndBlocks() {
+    @Test func `builds expressions and blocks`() {
         let values = makeArray {
             1
             2
@@ -20,7 +20,7 @@ import Testing
         #expect(values == [1, 2, 3])
     }
 
-    @Test func buildsOptionalComponents() {
+    @Test func `builds optional components`() {
         let optionalValue1: Int? = 68
         let optionalValue2: Int? = nil
         let values = makeArray {
@@ -34,7 +34,7 @@ import Testing
         #expect(values == [1, 2, 3, 68])
     }
 
-    @Test func buildsIfComponents() {
+    @Test func `builds if components`() {
         let included = true
         let excluded = false
 
@@ -52,7 +52,7 @@ import Testing
         #expect(values == [1, 2, 4])
     }
 
-    @Test func buildsEitherBranch() {
+    @Test func `builds either branch`() {
         let condition = false
 
         let values = makeArray {
@@ -67,7 +67,7 @@ import Testing
         #expect(values == [2, 3])
     }
 
-    @Test func buildsArrayComponents() {
+    @Test func `builds array components`() {
         let values = makeArray {
             for value in 1...3 {
                 value
@@ -78,7 +78,7 @@ import Testing
         #expect(values == [1, 10, 2, 20, 3, 30])
     }
 
-    @Test func buildsAllowsVoidFunctionCalls() {
+    @Test func `builds allows void function calls`() {
         var printCalled = false
         func print() {
             printCalled = true

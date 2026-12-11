@@ -6,7 +6,7 @@ import Testing
 @testable import SwiftStructureKit
 
 @Suite(.tags(.renderer)) struct SwiftIdentifierTests {
-    @Test("Sanitize Swift identifiers defensively", arguments: [
+    static let sanitizeSwiftDeclarationIdentifiersArguments = [
         ("$nake…", "_dollar_nake_x2026_"),
         ("9-$patch", "_9_hyphen__dollar_patch"),
         ("$0", "_dollar_0"),
@@ -17,14 +17,15 @@ import Testing
         ("_", "_"),
         ("café", "café"),
         ("snake_case_9", "snake_case_9"),
-    ])
-    func sanitizeSwiftDeclarationIdentifiers(input: String, expected: String) {
+    ]
+
+    @Test(arguments: Self.sanitizeSwiftDeclarationIdentifiersArguments) func `sanitize swift identifiers defensively`(input: String, expected: String) {
         #expect(SwiftIdentifier.sanitized(input) == expected)
     }
 
     private typealias IOArgs = Array<(String, SwiftIdentifier.Position, String)>
 
-    @Test("Escape keywords according to syntactic position", arguments: IOArgs([
+    private static let escapeByPositionArguments = IOArgs([
         ("default", .declaration, "`default`"),
         ("Any", .declaration, "`Any`"),
         ("self", .declaration, "`self`"),
@@ -46,12 +47,13 @@ import Testing
         ("let", .argumentLabel, "`let`"),
         ("in", .documentation, "in"),
         ("9-x", .documentation, "_9_hyphen_x"),
-    ]))
-    func escapeByPosition(input: String, position: SwiftIdentifier.Position, expected: String) {
+    ])
+
+    @Test(arguments: Self.escapeByPositionArguments) func `escape keywords according to syntactic position`(input: String, position: SwiftIdentifier.Position, expected: String) {
         #expect(SwiftIdentifier.sanitized(input, position: position) == expected)
     }
 
-    @Test("A leading $ is allowed only where projected values can be referenced", arguments: IOArgs([
+    private static let dollarPrefixByPositionArguments = IOArgs([
         ("$binding", .reference, "$binding"),
         ("$binding", .memberAccess, "$binding"),
         ("$0", .reference, "$0"),
@@ -64,8 +66,9 @@ import Testing
         ("$Response", .type, "_dollar_Response"),
         ("$Response", .nestedType, "_dollar_Response"),
         ("$0", .declaration, "_dollar_0"),
-    ]))
-    func dollarPrefixByPosition(input: String, position: SwiftIdentifier.Position, expected: String) {
+    ])
+
+    @Test(arguments: Self.dollarPrefixByPositionArguments) func `a leading $ is allowed only where projected values can be referenced`(input: String, position: SwiftIdentifier.Position, expected: String) {
         #expect(SwiftIdentifier.sanitized(input, position: position) == expected)
     }
 }

@@ -7,8 +7,7 @@ import Testing
 import SwiftStructureKitTestSupport
 
 @Suite(.tags(.renderer)) struct ExtensionRendererTests {
-    @Test("Render an empty extension")
-    func renderEmptyExtension() {
+    @Test func `render an empty extension`() {
         let descriptor = ExtensionDescriptor("Point")
         let output = RenderTest.render { writer in
             ExtensionRenderer.render(descriptor, to: &writer)
@@ -20,8 +19,7 @@ import SwiftStructureKitTestSupport
             """)
     }
 
-    @Test("Render conformances before the where clause, with no generic parameter clause")
-    func renderConformancesAndRequirements() {
+    @Test func `render conformances before the where clause, with no generic parameter clause`() {
         let descriptor = ExtensionDescriptor(
             "Array",
             comment: "Describes every element.",
@@ -48,8 +46,7 @@ import SwiftStructureKitTestSupport
             """)
     }
 
-    @Test("Render an access modifier on an extension without conformances")
-    func renderAccessModifier() {
+    @Test func `render an access modifier on an extension without conformances`() {
         let descriptor = ExtensionDescriptor(
             "Array",
             accessModifier: .public,
@@ -70,14 +67,15 @@ import SwiftStructureKitTestSupport
             """)
     }
 
-    @Test("Render the extended type as a type reference", arguments: [
+    static let renderExtendedTypeArguments = [
         (TypeReference.identifier("Foundation.Date"), "extension Foundation.Date {}\n"),
         (.generic("Dictionary", arguments: [.string, .int]), "extension Dictionary<String, Int> {}\n"),
         (.array(.int), "extension Array<Int> {}\n"),
         (.optional("Wrapped"), "extension Optional<Wrapped> {}\n"),
         (.identifier("protocol"), "extension `protocol` {}\n"),
-    ])
-    func renderExtendedType(type: TypeReference, expected: String) {
+    ]
+
+    @Test(arguments: Self.renderExtendedTypeArguments) func `render the extended type as a type reference`(type: TypeReference, expected: String) {
         let descriptor = ExtensionDescriptor(type)
         let output = RenderTest.render { writer in
             ExtensionRenderer.render(descriptor, to: &writer)
@@ -86,8 +84,7 @@ import SwiftStructureKitTestSupport
         expectRendered(output, equals: expected)
     }
 
-    @Test("Render members separated by blank lines, including static storage")
-    func renderMembers() {
+    @Test func `render members separated by blank lines, including static storage`() {
         let descriptor = ExtensionDescriptor("Point", conformances: ["CustomStringConvertible"]) {
             PropertyDescriptor.let("origin", isStatic: true, type: "Point", defaultValue: .raw("Point()"))
 

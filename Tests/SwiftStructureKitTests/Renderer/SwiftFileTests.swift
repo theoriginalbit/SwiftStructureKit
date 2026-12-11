@@ -7,15 +7,13 @@ import Testing
 import SwiftStructureKitTestSupport
 
 @Suite(.tags(.renderer)) struct SwiftFileTests {
-    @Test("Render an empty file as empty data")
-    func renderEmptyFile() {
+    @Test func `render an empty file as empty data`() {
         let descriptor = SwiftFile {}
 
         #expect(descriptor.render().isEmpty)
     }
 
-    @Test("Render a file header and top-level declarations")
-    func renderFile() throws {
+    @Test func `render a file header and top-level declarations`() throws {
         let descriptor = SwiftFile(
             headerComment: "Generated source.",
             imports: [
@@ -50,7 +48,7 @@ import SwiftStructureKitTestSupport
         )
     }
 
-    @Test("Render extensions alongside other top-level declarations") func renderExtensions() {
+    @Test func `render extensions alongside other top-level declarations`() {
         let file = SwiftFile {
             StructDescriptor("Point") {}
 
@@ -75,7 +73,7 @@ import SwiftStructureKitTestSupport
             """)
     }
 
-    @Test("Render a complex file sourced from this repo") func renderComplexFile() throws {
+    @Test func `render a complex file sourced from this repo`() throws {
         let docCommentDescriptor: TypeReference = .optional(.identifier("DocCommentDescriptor"))
         let accessModifierDescriptor: TypeReference = .optional(.identifier("AccessModifierDescriptor"))
 
