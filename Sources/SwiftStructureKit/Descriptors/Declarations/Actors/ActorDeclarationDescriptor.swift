@@ -9,4 +9,5 @@ public typealias ActorDeclarationBuilder = ArrayBuilder<ActorDeclarationDescript
 public typealias ActorDeclarationDescriptor = BaseDeclarationDescriptor<
     ActorFunctionDescriptor,
     InitializerDescriptor,
+    ActorSubscriptDescriptor,
 >

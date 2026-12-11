@@ -66,7 +66,7 @@ enum ClassRenderer {
             DeinitializerRenderer.render(descriptor, to: &writer)
 
         case let .function(descriptor):
-            descriptor.storage.render(to: &writer)
+            descriptor.render(to: &writer)
 
         case let .initializer(descriptor):
             ClassInitializerRenderer.render(descriptor, to: &writer)
@@ -84,7 +84,7 @@ enum ClassRenderer {
             StructRenderer.render(descriptor, to: &writer)
 
         case let .subscript(descriptor):
-            SubscriptRenderer.render(descriptor, to: &writer)
+            descriptor.render(to: &writer)
 
         case let .typealias(descriptor):
             TypealiasRenderer.render(descriptor, to: &writer)

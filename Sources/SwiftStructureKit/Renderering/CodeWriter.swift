@@ -130,7 +130,7 @@ public struct CodeWriter: ~Copyable {
     ///
     /// The line may span several physical lines when it contains a multi-line token or a
     /// ``CodeWriter/block(_:)``; it is terminated once `work` returns.
-    mutating func writeLine(_ work: (_ line: inout CodeWriter) -> Void) {
+    mutating func writeLine(_ work: (_ writer: inout CodeWriter) -> Void) {
         beginLine()
         work(&self)
         breakLine()

@@ -2,34 +2,9 @@
 // Copyright © 2026 SwiftStructureKit. All rights reserved.
 //
 
-/// A subscript function signature.
-public struct SubscriptSignatureDescriptor: Sendable {
-    /// A comment to document the function.
-    public let comment: DocCommentDescriptor?
-
-    /// The attributes applied to the function.
-    public let attributes: [AttributeDescriptor]
-
-    /// An access modifier.
-    public let accessModifier: AccessModifierDescriptor?
-
-    /// Whether the subscript is statically accessible.
-    public let isStatic: Bool
-
-    /// The function parameters that would be accepted as arguments.
-    public let parameters: ParametersList
-
-    /// The generic parameters declared by the function.
-    public let genericParameters: [GenericParameterDescriptor]
-
-    /// The generic `where` requirements declared by the function.
-    public let genericRequirements: [TypeConstraintDescriptor]
-
-    /// The effect specifiers of the function, such as `async` and `throws`.
-    public let effects: EffectSpecifiers<FunctionThrowingSpecifier>
-
-    /// A ``TypeReference`` describing the subscripts's return type.
-    public let returns: TypeReference
+/// A subscript signature descriptor.
+public struct ProtocolSubscriptDescriptor: Sendable {
+    let storage: _SubscriptStorage
 
     /// Creates a subscript function signature.
     ///
@@ -41,8 +16,8 @@ public struct SubscriptSignatureDescriptor: Sendable {
     ///   - parameters: The parameters accepted by the function.
     ///   - genericParameters: The generic parameters declared by the function.
     ///   - genericRequirements: The generic `where` requirements declared by the function.
-    ///   - effects: The function's `async` and throwing specifiers.
     ///   - returns: A ``TypeReference`` describing the subscripts's return type.
+    ///   - effects: The `get` body's `async` and throwing specifiers.
     public init(
         comment: DocCommentDescriptor? = nil,
         attributes: [AttributeDescriptor] = [],
@@ -51,22 +26,28 @@ public struct SubscriptSignatureDescriptor: Sendable {
         parameters: ParametersList = [],
         genericParameters: [GenericParameterDescriptor] = [],
         genericRequirements: [TypeConstraintDescriptor] = [],
+        returns: TypeReference = .void,
         effects: EffectSpecifiers<FunctionThrowingSpecifier> = .none,
-        returns: TypeReference
     ) {
-        self.comment = comment
-        self.attributes = attributes
-        self.accessModifier = accessModifier
-        self.isStatic = isStatic
-        self.parameters = parameters
-        self.genericParameters = genericParameters
-        self.genericRequirements = genericRequirements
-        self.effects = effects
-        self.returns = returns
+        storage = _SubscriptStorage(
+            comment: comment,
+            attributes: attributes,
+            modifiersMutator: _FunctionDescriptorMutatorsList {
+                if let accessModifier {
+                    _AccessModifierMutator(accessModifier)
+                }
+                if isStatic {
+                    _StaticKeywordMutator()
+                }
+            },
+            parameters: parameters,
+            genericParameters: genericParameters,
+            genericRequirements: genericRequirements,
+            returns: returns,
+            kind: .signature(.effects(effects))
+        )
     }
-}
 
-public extension ProtocolMemberDescriptor {
     /// Creates a subscript function signature.
     ///
     /// - Parameters:
@@ -77,9 +58,9 @@ public extension ProtocolMemberDescriptor {
     ///   - parameters: The parameters accepted by the function.
     ///   - genericParameters: The generic parameters declared by the function.
     ///   - genericRequirements: The generic `where` requirements declared by the function.
-    ///   - effects: The function's `async` and throwing specifiers.
     ///   - returns: A ``TypeReference`` describing the subscripts's return type.
-    static func `subscript`(
+    ///   - hasSetter: The statements in the subscript `set` body.
+    public init(
         comment: DocCommentDescriptor? = nil,
         attributes: [AttributeDescriptor] = [],
         accessModifier: AccessModifierDescriptor? = nil,
@@ -87,25 +68,45 @@ public extension ProtocolMemberDescriptor {
         parameters: ParametersList = [],
         genericParameters: [GenericParameterDescriptor] = [],
         genericRequirements: [TypeConstraintDescriptor] = [],
-        effects: EffectSpecifiers<FunctionThrowingSpecifier> = .none,
-        returns: TypeReference,
-    ) -> Self {
-        Self.subscript(SubscriptSignatureDescriptor(
+        returns: TypeReference = .void,
+        hasSetter: Bool,
+    ) {
+        storage = _SubscriptStorage(
             comment: comment,
             attributes: attributes,
-            accessModifier: accessModifier,
-            isStatic: isStatic,
+            modifiersMutator: _FunctionDescriptorMutatorsList {
+                if let accessModifier {
+                    _AccessModifierMutator(accessModifier)
+                }
+                if isStatic {
+                    _StaticKeywordMutator()
+                }
+            },
             parameters: parameters,
             genericParameters: genericParameters,
             genericRequirements: genericRequirements,
-            effects: effects,
             returns: returns,
-        ))
+            kind: .signature(.setter(hasSetter))
+        )
+    }
+
+    init(copying descriptor: _SubscriptStorage) {
+        self.storage = descriptor
     }
 }
 
-extension ArrayBuilder<ProtocolMemberDescriptor> {
-    public static func buildExpression(_ expression: SubscriptSignatureDescriptor) -> Result {
+extension ProtocolSubscriptDescriptor: Renderable {
+    public func render(to writer: inout CodeWriter) {
+        storage.render(to: &writer)
+    }
+}
+
+public extension ArrayBuilder<ProtocolMemberDescriptor> {
+    static func buildExpression(_ expression: ProtocolSubscriptDescriptor) -> [T] {
         [.subscript(expression)]
+    }
+
+    static func buildExpression(_ expression: SubscriptDescriptor) -> [T] {
+        [.subscript(ProtocolSubscriptDescriptor(copying: expression.storage))]
     }
 }

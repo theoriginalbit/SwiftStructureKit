@@ -9,4 +9,5 @@ public typealias ClassDeclarationBuilder = ArrayBuilder<ClassDeclarationDescript
 public typealias ClassDeclarationDescriptor = BaseDeclarationDescriptor<
     ClassFunctionDescriptor,
     ClassInitializerDescriptor,
+    ClassSubscriptDescriptor,
 >

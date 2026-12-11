@@ -108,7 +108,7 @@ import SwiftStructureKitTestSupport
                 name: "read",
                 returns: .identifier("Content"),
             )
-            SubscriptSignatureDescriptor(
+            ProtocolSubscriptDescriptor(
                 parameters: [.init("index", label: "at", type: .int)],
                 returns: .identifier("Content"),
             )

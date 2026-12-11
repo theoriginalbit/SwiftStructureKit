@@ -9,10 +9,15 @@ public typealias DeclarationBuilder = ArrayBuilder<DeclarationDescriptor>
 public typealias DeclarationDescriptor = BaseDeclarationDescriptor<
     FunctionDescriptor,
     InitializerDescriptor,
+    SubscriptDescriptor,
 >
 
 /// A descriptor for a member of a type, such as a function or initializer.
-public enum BaseDeclarationDescriptor<Func: Sendable, Init: Sendable>: Sendable {
+public enum BaseDeclarationDescriptor<
+    Func: Sendable,
+    Init: Sendable,
+    Sub: Sendable,
+>: Sendable {
     /// A member that is an actor, represented by its ``ActorDescriptor``.
     case `actor`(ActorDescriptor)
 
@@ -44,7 +49,7 @@ public enum BaseDeclarationDescriptor<Func: Sendable, Init: Sendable>: Sendable 
     case `struct`(StructDescriptor)
 
     /// A member that is a subscript function, represented by its ``SubscriptDescriptor``
-    case `subscript`(SubscriptDescriptor)
+    case `subscript`(Sub)
 
     /// A member that is a typealias, represented by its ``TypealiasDescriptor``.
     case `typealias`(TypealiasDescriptor)

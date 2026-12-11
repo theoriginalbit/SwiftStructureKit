@@ -17,7 +17,7 @@ public enum ProtocolMemberDescriptor: Sendable {
     case property(ProtocolPropertyDescriptor)
 
     /// A subscript requirement.
-    case `subscript`(SubscriptSignatureDescriptor)
+    case `subscript`(ProtocolSubscriptDescriptor)
 
     /// A typealias declaration.
     case `typealias`(ProtocolTypealiasDescriptor)

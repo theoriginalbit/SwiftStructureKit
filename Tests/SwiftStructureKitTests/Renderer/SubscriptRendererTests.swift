@@ -8,15 +8,13 @@ import SwiftStructureKitTestSupport
 
 @Suite(.tags(.renderer)) struct SubscriptRendererTests {
     @Test func renderSubscripts() {
-        let descriptor = SubscriptSignatureDescriptor(
+        let descriptor = ProtocolSubscriptDescriptor(
             parameters: [.init("index", label: "for", type: .int)],
             returns: .string,
         )
-
-        let output = RenderTest.render { writer in
-            SubscriptRenderer.renderSignature(descriptor, to: &writer)
+        let output = RenderTest.render {
+            descriptor
         }
-
         expectRendered(output, equals: """
             subscript(for index: Int) -> String { get }
 
@@ -24,16 +22,14 @@ import SwiftStructureKitTestSupport
     }
 
     @Test func `render static subscripts`() {
-        let descriptor = SubscriptSignatureDescriptor(
+        let descriptor = ProtocolSubscriptDescriptor(
             isStatic: true,
             parameters: [.init("index", type: .int)],
             returns: .identifier("Element"),
         )
-
-        let output = RenderTest.render { writer in
-            SubscriptRenderer.renderSignature(descriptor, to: &writer)
+        let output = RenderTest.render {
+            descriptor
         }
-
         expectRendered(output, equals: """
             static subscript(index: Int) -> Element { get }
 
@@ -42,14 +38,13 @@ import SwiftStructureKitTestSupport
 
     @Test func `render subscript function`() {
         let function = SubscriptDescriptor(
-            signature: SubscriptSignatureDescriptor(
-                parameters: [.init("index", label: "for", type: .int)],
-                returns: .string,
-            )) {
-                StatementDescriptor.return(.raw("internal[index]"))
-            }
-        let output = RenderTest.render { writer in
-            SubscriptRenderer.render(function, to: &writer)
+            parameters: [.init("index", label: "for", type: .int)],
+            returns: .string,
+        ) {
+            StatementDescriptor.return(.raw("internal[index]"))
+        }
+        let output = RenderTest.render {
+            function
         }
         expectRendered(output, equals: """
             subscript(for index: Int) -> String {

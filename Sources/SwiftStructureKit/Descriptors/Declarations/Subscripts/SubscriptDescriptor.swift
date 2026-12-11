@@ -2,23 +2,9 @@
 // Copyright © 2026 SwiftStructureKit. All rights reserved.
 //
 
-/// A subscript function.
+/// A subscript descriptor.
 public struct SubscriptDescriptor: Sendable {
-    /// The signature of the subscript function.
-    public let signature: SubscriptSignatureDescriptor
-
-    /// The body definition of the subscript function.
-    public let body: CodeBlockDescriptor
-
-    /// A subscript function descriptor.
-    ///
-    /// - Parameters:
-    ///   - signature: The subscript function signature.
-    ///   - body: The statements in the subscript function body.
-    public init(signature: SubscriptSignatureDescriptor, body: CodeBlockDescriptor) {
-        self.signature = signature
-        self.body = body
-    }
+    let storage: _SubscriptStorage
 
     /// Creates a subscript function.
     ///
@@ -30,9 +16,9 @@ public struct SubscriptDescriptor: Sendable {
     ///   - parameters: The parameters accepted by the function.
     ///   - genericParameters: The generic parameters declared by the function.
     ///   - genericRequirements: The generic `where` requirements declared by the function.
-    ///   - effects: The function's `async` and throwing specifiers.
     ///   - returns: A ``TypeReference`` describing the subscripts's return type.
-    ///   - body: The statements in the subscript function body.
+    ///   - effects: The `get` body's `async` and throwing specifiers.
+    ///   - getter: The statements in the subscript function body.
     public init(
         comment: DocCommentDescriptor? = nil,
         attributes: [AttributeDescriptor] = [],
@@ -41,38 +27,30 @@ public struct SubscriptDescriptor: Sendable {
         parameters: ParametersList = [],
         genericParameters: [GenericParameterDescriptor] = [],
         genericRequirements: [TypeConstraintDescriptor] = [],
-        effects: EffectSpecifiers<FunctionThrowingSpecifier> = .none,
         returns: TypeReference = .void,
-        body: CodeBlockDescriptor = [],
+        effects: EffectSpecifiers<FunctionThrowingSpecifier> = .none,
+        @CodeBlockBuilder getter: () -> [StatementDescriptor] = { [] },
     ) {
-        self.init(
-            signature: SubscriptSignatureDescriptor(
-                comment: comment,
-                attributes: attributes,
-                accessModifier: accessModifier,
-                isStatic: isStatic,
-                parameters: parameters,
-                genericParameters: genericParameters,
-                genericRequirements: genericRequirements,
-                effects: effects,
-                returns: returns
-            ),
-            body: body,
+        storage = _SubscriptStorage(
+            comment: comment,
+            attributes: attributes,
+            modifiersMutator: _FunctionDescriptorMutatorsList {
+                if let accessModifier {
+                    _AccessModifierMutator(accessModifier)
+                }
+                if isStatic {
+                    _StaticKeywordMutator()
+                }
+            },
+            parameters: parameters,
+            genericParameters: genericParameters,
+            genericRequirements: genericRequirements,
+            returns: returns,
+            kind: .implementation(
+                getter: CodeBlockDescriptor(getter),
+                .effects(effects),
+            )
         )
-    }
-}
-
-public extension SubscriptDescriptor {
-    /// A subscript function descriptor.
-    ///
-    /// - Parameters:
-    ///   - signature: The subscript function signature.
-    ///   - body: The statements in the subscript function body.
-    init(
-        signature: SubscriptSignatureDescriptor,
-        @CodeBlockBuilder body: () -> [StatementDescriptor]
-    ) {
-        self.init(signature: signature, body: CodeBlockDescriptor(body))
     }
 
     /// Creates a subscript function.
@@ -85,10 +63,10 @@ public extension SubscriptDescriptor {
     ///   - parameters: The parameters accepted by the function.
     ///   - genericParameters: The generic parameters declared by the function.
     ///   - genericRequirements: The generic `where` requirements declared by the function.
-    ///   - effects: The function's `async` and throwing specifiers.
     ///   - returns: A ``TypeReference`` describing the subscripts's return type.
-    ///   - body: The statements in the subscript function body.
-    init(
+    ///   - getter: The statements in the subscript `get` body.
+    ///   - setter: The statements in the subscript `set` body.
+    public init(
         comment: DocCommentDescriptor? = nil,
         attributes: [AttributeDescriptor] = [],
         accessModifier: AccessModifierDescriptor? = nil,
@@ -96,116 +74,40 @@ public extension SubscriptDescriptor {
         parameters: ParametersList = [],
         genericParameters: [GenericParameterDescriptor] = [],
         genericRequirements: [TypeConstraintDescriptor] = [],
-        effects: EffectSpecifiers<FunctionThrowingSpecifier> = .none,
         returns: TypeReference = .void,
-        @CodeBlockBuilder body: () -> [StatementDescriptor],
+        @CodeBlockBuilder getter: () -> [StatementDescriptor],
+        @CodeBlockBuilder setter: () -> [StatementDescriptor],
     ) {
-        self.init(
-            signature: SubscriptSignatureDescriptor(
-                comment: comment,
-                attributes: attributes,
-                accessModifier: accessModifier,
-                isStatic: isStatic,
-                parameters: parameters,
-                genericParameters: genericParameters,
-                genericRequirements: genericRequirements,
-                effects: effects,
-                returns: returns
-            ),
-            body: body,
+        storage = _SubscriptStorage(
+            comment: comment,
+            attributes: attributes,
+            modifiersMutator: _FunctionDescriptorMutatorsList {
+                if let accessModifier {
+                    _AccessModifierMutator(accessModifier)
+                }
+                if isStatic {
+                    _StaticKeywordMutator()
+                }
+            },
+            parameters: parameters,
+            genericParameters: genericParameters,
+            genericRequirements: genericRequirements,
+            returns: returns,
+            kind: .implementation(
+                getter: CodeBlockDescriptor(getter),
+                .setter(CodeBlockDescriptor(setter)),
+            )
         )
     }
 }
 
-public extension DeclarationDescriptor {
-    /// Creates member descriptor for a subscript function.
-    ///
-    /// - Parameters:
-    ///   - comment: An optional documentation comment for the function.
-    ///   - attributes: The attributes applied to the function.
-    ///   - accessModifier: An optional access modifier for the function.
-    ///   - isStatic: Whether the subscript is statically accessible.
-    ///   - parameters: The parameters accepted by the function.
-    ///   - genericParameters: The generic parameters declared by the function.
-    ///   - genericRequirements: The generic `where` requirements declared by the function.
-    ///   - effects: The function's `async` and throwing specifiers.
-    ///   - returns: A ``TypeReference`` describing the subscripts's return type.
-    ///   - body: The statements in the subscript function body.
-    static func `subscript`(
-        comment: DocCommentDescriptor? = nil,
-        attributes: [AttributeDescriptor] = [],
-        accessModifier: AccessModifierDescriptor? = nil,
-        isStatic: Bool = false,
-        parameters: ParametersList = [],
-        genericParameters: [GenericParameterDescriptor] = [],
-        genericRequirements: [TypeConstraintDescriptor] = [],
-        effects: EffectSpecifiers<FunctionThrowingSpecifier> = .none,
-        returns: TypeReference = .void,
-        @CodeBlockBuilder body: () -> [StatementDescriptor],
-    ) -> Self {
-        Self.subscript(SubscriptDescriptor(
-            comment: comment,
-            attributes: attributes,
-            accessModifier: accessModifier,
-            isStatic: isStatic,
-            parameters: parameters,
-            genericParameters: genericParameters,
-            genericRequirements: genericRequirements,
-            effects: effects,
-            returns: returns,
-            body: body,
-        ))
+extension SubscriptDescriptor: Renderable {
+    public func render(to writer: inout CodeWriter) {
+        storage.render(to: &writer)
     }
 }
 
 public extension ArrayBuilder<DeclarationDescriptor> {
-    static func buildExpression(_ expression: SubscriptDescriptor) -> [T] {
-        [.subscript(expression)]
-    }
-}
-
-public extension ClassDeclarationDescriptor {
-    /// Creates member descriptor for a subscript function.
-    ///
-    /// - Parameters:
-    ///   - comment: An optional documentation comment for the function.
-    ///   - attributes: The attributes applied to the function.
-    ///   - accessModifier: An optional access modifier for the function.
-    ///   - isStatic: Whether the subscript is statically accessible.
-    ///   - parameters: The parameters accepted by the function.
-    ///   - genericParameters: The generic parameters declared by the function.
-    ///   - genericRequirements: The generic `where` requirements declared by the function.
-    ///   - effects: The function's `async` and throwing specifiers.
-    ///   - returns: A ``TypeReference`` describing the subscripts's return type.
-    ///   - body: The statements in the subscript function body.
-    static func `subscript`(
-        comment: DocCommentDescriptor? = nil,
-        attributes: [AttributeDescriptor] = [],
-        accessModifier: AccessModifierDescriptor? = nil,
-        isStatic: Bool = false,
-        parameters: ParametersList = [],
-        genericParameters: [GenericParameterDescriptor] = [],
-        genericRequirements: [TypeConstraintDescriptor] = [],
-        effects: EffectSpecifiers<FunctionThrowingSpecifier> = .none,
-        returns: TypeReference = .void,
-        @CodeBlockBuilder body: () -> [StatementDescriptor],
-    ) -> Self {
-        Self.subscript(SubscriptDescriptor(
-            comment: comment,
-            attributes: attributes,
-            accessModifier: accessModifier,
-            isStatic: isStatic,
-            parameters: parameters,
-            genericParameters: genericParameters,
-            genericRequirements: genericRequirements,
-            effects: effects,
-            returns: returns,
-            body: body,
-        ))
-    }
-}
-
-public extension ArrayBuilder<ClassDeclarationDescriptor> {
     static func buildExpression(_ expression: SubscriptDescriptor) -> [T] {
         [.subscript(expression)]
     }
