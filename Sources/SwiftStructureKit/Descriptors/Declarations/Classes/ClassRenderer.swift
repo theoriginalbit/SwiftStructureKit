@@ -69,7 +69,7 @@ enum ClassRenderer {
             descriptor.render(to: &writer)
 
         case let .initializer(descriptor):
-            ClassInitializerRenderer.render(descriptor, to: &writer)
+            descriptor.render(to: &writer)
 
         case let .mark(descriptor):
             CommentRenderer.render(descriptor, to: &writer)

@@ -53,7 +53,7 @@ enum ActorRenderer {
             descriptor.render(to: &writer)
 
         case let .initializer(descriptor):
-            InitializerRenderer.render(descriptor, to: &writer)
+            descriptor.render(to: &writer)
 
         case let .mark(descriptor):
             CommentRenderer.render(descriptor, to: &writer)

@@ -47,23 +47,27 @@ import Testing
         #expect(comment.value == "...")
     }
 
-    @Test func `class initializer compatibility with non class access modifier`() {
+    @Test func `class initializer compatibility with non class access modifier`() throws {
         let accessModifier: AccessModifierDescriptor = .public
-        let fromBaseAccess = ClassInitializerDescriptor(accessModifier: accessModifier)
-        #expect(fromBaseAccess.accessModifier == .public)
+        let standardInit = InitializerDescriptor(accessModifier: accessModifier)
+        let classInit = ClassInitializerDescriptor(standardInit)
+        print()
+        let mutator = try #require(classInit.storage.modifiersMutator?.extract(_AccessModifierMutator.self))
+        #expect(mutator.accessModifier == .public)
     }
 
-    @Test func `class initializer compatibility with non class initializer descriptor`() {
+    @Test func `class initializer compatibility with non class initializer descriptor`() throws {
         let initializer = InitializerDescriptor(
             accessModifier: .private,
             failable: .optional,
             parameters: [.init("value", type: .int)]
         )
-        let converted = ClassInitializerDescriptor(from: initializer)
-        #expect(converted.accessModifier == .private)
-        #expect(converted.inheritance == nil)
-        #expect(!converted.isConvenience)
-        #expect(converted.failable == .optional)
-        #expect(converted.parameters.count == 1)
+        let classInit = ClassInitializerDescriptor(initializer)
+        let accessModifierMutator = try #require(classInit.storage.modifiersMutator?.extract(_AccessModifierMutator.self))
+        #expect(accessModifierMutator.accessModifier == .private)
+        #expect(classInit.storage.modifiersMutator?.extract(_ClassInitializerInheritanceMutator.self) == nil)
+        #expect(classInit.storage.modifiersMutator?.extract(_ConvenienceKeywordMutator.self) == nil)
+        #expect(classInit.storage.failable == .optional)
+        #expect(classInit.storage.parameters.count == 1)
     }
 }

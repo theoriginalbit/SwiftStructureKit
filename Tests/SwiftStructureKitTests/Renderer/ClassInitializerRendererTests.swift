@@ -12,8 +12,8 @@ import SwiftStructureKitTestSupport
             accessModifier: .public,
             parameters: [.init("name", type: .string)]
         ) {}
-        let output = RenderTest.render { writer in
-            ClassInitializerRenderer.render(descriptor, to: &writer)
+        let output = RenderTest.render {
+            descriptor
         }
         expectRendered(output, equals: "public init(name: String) {}\n")
     }
@@ -24,8 +24,8 @@ import SwiftStructureKitTestSupport
             failable: .optional,
             parameters: [.init("raw", label: "_", type: .int)]
         ) {}
-        let output = RenderTest.render { writer in
-            ClassInitializerRenderer.render(descriptor, to: &writer)
+        let output = RenderTest.render {
+            descriptor
         }
         expectRendered(output, equals: "fileprivate init?(_ raw: Int) {}\n")
     }
@@ -36,8 +36,8 @@ import SwiftStructureKitTestSupport
             failable: .forced,
             parameters: [.init("raw", label: "_", type: .int)]
         ) {}
-        let output = RenderTest.render { writer in
-            ClassInitializerRenderer.render(descriptor, to: &writer)
+        let output = RenderTest.render {
+            descriptor
         }
         expectRendered(output, equals: "fileprivate init!(_ raw: Int) {}\n")
     }
@@ -49,16 +49,16 @@ import SwiftStructureKitTestSupport
             isConvenience: true,
             parameters: [.init("name", type: .string)]
         ) {}
-        let output = RenderTest.render { writer in
-            ClassInitializerRenderer.render(descriptor, to: &writer)
+        let output = RenderTest.render {
+            descriptor
         }
         expectRendered(output, equals: "public required convenience init(name: String) {}\n")
     }
 
     @Test func `render override class initializer`() {
         let descriptor = ClassInitializerDescriptor(inheritance: .override)
-        let output = RenderTest.render { writer in
-            ClassInitializerRenderer.render(descriptor, to: &writer)
+        let output = CodeRenderer {
+            descriptor
         }
         expectRendered(output, equals: "override init() {}\n")
     }

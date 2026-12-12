@@ -11,7 +11,7 @@ public enum ProtocolMemberDescriptor: Sendable {
     case function(ProtocolFunctionDescriptor)
 
     /// An initializer requirement.
-    case initializer(InitializerSignatureDescriptor)
+    case initializer(ProtocolInitializerDescriptor)
 
     /// A property requirement.
     case property(ProtocolPropertyDescriptor)

@@ -103,12 +103,12 @@ import SwiftStructureKitTestSupport
                 comment: "Reads the next value.",
                 name: "read",
                 returns: .identifier("Content"),
-            )
+            ) {}
             ProtocolSubscriptDescriptor(
                 parameters: [.init("index", label: "at", type: .int)],
                 returns: .identifier("Content"),
             )
-            InitializerSignatureDescriptor()
+            ProtocolInitializerDescriptor()
         }
         let output = RenderTest.render { writer in
             ProtocolRenderer.render(descriptor, to: &writer)
@@ -155,7 +155,7 @@ import SwiftStructureKitTestSupport
                 parameters: [
                     .init("content", type: .identifier("Content"), attributes: [.resultBuilder("ViewBuilder")])
                 ],
-            )
+            ) {}
         }
         let output = RenderTest.render { writer in
             ProtocolRenderer.render(descriptor, to: &writer)
@@ -177,8 +177,8 @@ import SwiftStructureKitTestSupport
                 accessModifier: .public,
                 isStatic: true,
                 name: "render",
-                returns: .string
-            )
+                returns: .string,
+            ) {}
             ActorFunctionDescriptor(
                 accessModifier: .public,
                 isNonisolated: true,

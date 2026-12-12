@@ -7,16 +7,16 @@ import Testing
 import SwiftStructureKitTestSupport
 
 @Suite(.tags(.renderer)) struct FunctionRendererTests {
-    @Test func `render basic function without body`() {
+    @Test func `render basic function without body content`() {
         let descriptor = FunctionDescriptor(
             name: "doSomething",
             parameters: [],
-        )
+        ) {}
         let output = RenderTest.render {
             descriptor
         }
         expectRendered(output, equals: """
-            func doSomething()
+            func doSomething() {}
 
             """)
     }
@@ -26,12 +26,12 @@ import SwiftStructureKitTestSupport
             name: "writer",
             genericParameters: ["T"],
             returns: .identifier("T"),
-        )
+        ) {}
         let output = RenderTest.render {
             descriptor
         }
         expectRendered(output, equals: """
-            func writer<T>() -> T
+            func writer<T>() -> T {}
 
             """)
     }
@@ -43,12 +43,12 @@ import SwiftStructureKitTestSupport
                 GenericParameterDescriptor("T", constraint: TypeComposition(.equatable))
             ],
             returns: .identifier("T"),
-        )
+        ) {}
         let output = RenderTest.render {
             descriptor
         }
         expectRendered(output, equals: """
-            func writer<T: Equatable>() -> T
+            func writer<T: Equatable>() -> T {}
 
             """)
     }
@@ -66,12 +66,12 @@ import SwiftStructureKitTestSupport
             genericRequirements: [
                 TypeConstraintDescriptor("T", conformsTo: .equatable)
             ],
-        )
+        ) {}
         let output = RenderTest.render {
             descriptor
         }
         expectRendered(output, equals: """
-            func writer<T>(input: Foo<Int.Stride, T>) where T: Equatable
+            func writer<T>(input: Foo<Int.Stride, T>) where T: Equatable {}
 
             """)
     }
@@ -86,7 +86,7 @@ import SwiftStructureKitTestSupport
                 .init("inout", type: .array(.int)),
             ],
             returns: .void,
-        )
+        ) {}
         let output = RenderTest.render {
             descriptor
         }
@@ -97,7 +97,7 @@ import SwiftStructureKitTestSupport
             ///   - _1value: The payload.
             ///   - raw_hyphen_value:
             ///   - inout:
-            func `default`(try _1value: _dollar_Payload, _ raw_hyphen_value: String, `inout`: Array<Int>) -> ()
+            func `default`(try _1value: _dollar_Payload, _ raw_hyphen_value: String, `inout`: Array<Int>) -> () {}
 
             """))
     }
@@ -112,12 +112,12 @@ import SwiftStructureKitTestSupport
                 .init("count", type: .int, defaultValue: .literal(.integer(10)))
             ],
             returns: .int,
-        )
+        ) {}
         let output = RenderTest.render {
             descriptor
         }
         expectRendered(output, equals: """
-            public static func calculate(for key: String, count: Int = 10) -> Int
+            public static func calculate(for key: String, count: Int = 10) -> Int {}
 
             """)
     }
@@ -134,13 +134,13 @@ import SwiftStructureKitTestSupport
                     attributes: [.resultBuilder("@ViewBuilder")],
                 )
             ],
-        )
+        ) {}
         let output = RenderTest.render {
             descriptor
         }
 
         expectRendered(output, equals: """
-            @ViewBuilder @inlinable @discardableResult @_disfavoredOverload @available(iOS 17, *) public func render(@ViewBuilder content: () -> String)
+            @ViewBuilder @inlinable @discardableResult @_disfavoredOverload @available(iOS 17, *) public func render(@ViewBuilder content: () -> String) {}
 
             """)
     }
@@ -160,61 +160,61 @@ import SwiftStructureKitTestSupport
                     ),
                 ),
             ],
-        )
+        ) {}
         let output = RenderTest.render {
             descriptor
         }
         expectRendered(output, equals: """
-            func perform(completion: @MainActor @Sendable @escaping (Int) async throws(any Error) -> Void)
+            func perform(completion: @MainActor @Sendable @escaping (Int) async throws(any Error) -> Void) {}
 
             """)
     }
 
-    @Test func `render inout parameters in function signatures`() {
+    @Test func `render inout parameters in function`() {
         let descriptor = FunctionDescriptor(
             name: "perform",
             parameters: [
                 .init("value", type: .identifier("SomeObj"), kind: .inout),
             ],
-        )
+        ) {}
         let output = RenderTest.render {
             descriptor
         }
         expectRendered(output, equals: """
-            func perform(value: inout SomeObj)
+            func perform(value: inout SomeObj) {}
 
             """)
     }
 
-    @Test func `render variadic parameters in function signatures`() {
+    @Test func `render variadic parameters in function`() {
         let descriptor = FunctionDescriptor(
             name: "perform",
             parameters: [
                 .init("value", type: .identifier("SomeObj"), kind: .variadic),
             ],
-        )
+        ) {}
         let output = RenderTest.render {
             descriptor
         }
         expectRendered(output, equals: """
-            func perform(value: SomeObj...)
+            func perform(value: SomeObj...) {}
 
             """)
     }
 
-    @Test func `render variadic parameters with following parameters function signatures`() {
+    @Test func `render variadic parameters with following parameters function`() {
         let descriptor = FunctionDescriptor(
             name: "perform",
             parameters: [
                 .init("value", type: .identifier("SomeObj"), kind: .variadic),
                 .init("base", type: .int),
             ],
-        )
+        ) {}
         let output = RenderTest.render {
             descriptor
         }
         expectRendered(output, equals: """
-            func perform(value: SomeObj..., base: Int)
+            func perform(value: SomeObj..., base: Int) {}
 
             """)
     }
@@ -224,12 +224,12 @@ import SwiftStructureKitTestSupport
             name: "fetchData",
             parameters: [],
             effects: EffectSpecifiers<FunctionThrowingSpecifier>(isAsync: true, throwingSpecifier: .throws),
-        )
+        ) {}
         let output = RenderTest.render {
             descriptor
         }
         expectRendered(output, equals: """
-            func fetchData() async throws(any Error)
+            func fetchData() async throws(any Error) {}
 
             """)
     }
@@ -239,12 +239,12 @@ import SwiftStructureKitTestSupport
             name: "performAction",
             parameters: [],
             effects: EffectSpecifiers<FunctionThrowingSpecifier>(isAsync: false, throwingSpecifier: .rethrows),
-        )
+        ) {}
         let output = RenderTest.render {
             descriptor
         }
         expectRendered(output, equals: """
-            func performAction() rethrows
+            func performAction() rethrows {}
 
             """)
     }
@@ -254,12 +254,12 @@ import SwiftStructureKitTestSupport
             name: "validate",
             parameters: [],
             effects: EffectSpecifiers<FunctionThrowingSpecifier>(isAsync: true, throwingSpecifier: .typed(.identifier("ValidationError")))
-        )
+        ) {}
         let output = RenderTest.render {
             descriptor
         }
         expectRendered(output, equals: """
-            func validate() async throws(ValidationError)
+            func validate() async throws(ValidationError) {}
 
             """)
     }
@@ -291,7 +291,7 @@ import SwiftStructureKitTestSupport
             parameters: [
                 .init("input", type: .Foundation.data, comment: "The input data to process.")
             ],
-        )
+        ) {}
         let output = RenderTest.render {
             descriptor
         }
@@ -299,7 +299,7 @@ import SwiftStructureKitTestSupport
             /// Performs process.
             ///
             /// - Parameter input: The input data to process.
-            func process(input: Data)
+            func process(input: Data) {}
 
             """))
     }
@@ -312,7 +312,7 @@ import SwiftStructureKitTestSupport
                 .init("name", label: "with", type: .string, comment: "The item name."),
                 .init("count", type: .int, comment: "The total count.")
             ],
-        )
+        ) {}
         let output = RenderTest.render {
             descriptor
         }
@@ -323,7 +323,7 @@ import SwiftStructureKitTestSupport
             /// - Parameters:
             ///   - name: The item name.
             ///   - count: The total count.
-            func configure(with name: String, count: Int)
+            func configure(with name: String, count: Int) {}
 
             """))
     }
@@ -335,12 +335,12 @@ import SwiftStructureKitTestSupport
             parameters: [
                 .init("step", type: .int, comment: "Step count")
             ],
-        )
+        ) {}
         let output = RenderTest.render {
             descriptor
         }
         expectRendered(output, equals: """
-            func run(step: Int)
+            func run(step: Int) {}
 
             """)
     }

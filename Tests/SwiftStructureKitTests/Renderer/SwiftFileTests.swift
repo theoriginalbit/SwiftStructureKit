@@ -146,7 +146,7 @@ import SwiftStructureKitTestSupport
                         type: .array("ProtocolMemberDescriptor"),
                     ))
 
-                    DeclarationDescriptor.initializer(
+                    InitializerDescriptor(
                         comment: "Creates a protocol descriptor using a result builder to define its members.",
                         parameters: ParametersList {
                             Parameter("identifier", label: "_", type: .string)
@@ -168,7 +168,7 @@ import SwiftStructureKitTestSupport
                             StatementDescriptor.assignment("self.members", .identifier("members"))
                         }
 
-                    DeclarationDescriptor.initializer(
+                    InitializerDescriptor(
                         comment: """
                         Creates a protocol descriptor using a result builder to define its members.
 
@@ -275,7 +275,7 @@ import SwiftStructureKitTestSupport
                     type: .identifier("ProtocolPropertyAccessorSpecifier")
                 )
 
-                DeclarationDescriptor.initializer(
+                InitializerDescriptor(
                     comment: "Creates a protocol property requirement.",
                     accessModifier: .public,
                     parameters: ParametersList {
@@ -341,7 +341,7 @@ import SwiftStructureKitTestSupport
                     type: .bool
                 )
 
-                DeclarationDescriptor.initializer(
+                InitializerDescriptor(
                     comment: "Creates an unconstrained associated type requirement.",
                     accessModifier: .public,
                     parameters: ParametersList {
@@ -351,7 +351,7 @@ import SwiftStructureKitTestSupport
                         StatementDescriptor.assignment("self.kind", .literal(nil))
                         StatementDescriptor.assignment("self.isPrimary", .literal(false))
                     }
-                DeclarationDescriptor.initializer(
+                InitializerDescriptor(
                     comment: "Creates an associated type requirement constrained to conform to a type.",
                     accessModifier: .public,
                     parameters: ParametersList {
@@ -388,7 +388,7 @@ import SwiftStructureKitTestSupport
                         )
                         StatementDescriptor.assignment("self.isPrimary", .identifier("isPrimary"))
                     }
-                DeclarationDescriptor.initializer(
+                InitializerDescriptor(
                     comment: "Creates an associated type requirement constrained to conform to a type.",
                     accessModifier: .public,
                     parameters: ParametersList {
@@ -425,7 +425,7 @@ import SwiftStructureKitTestSupport
                         )
                         StatementDescriptor.assignment("self.isPrimary", .identifier("isPrimary"))
                     }
-                DeclarationDescriptor.initializer(
+                InitializerDescriptor(
                     comment: "Creates an associated type requirement constrained to conform to a type composition.",
                     accessModifier: .public,
                     parameters: ParametersList {
@@ -445,7 +445,7 @@ import SwiftStructureKitTestSupport
                         )
                         StatementDescriptor.assignment("self.isPrimary", .identifier("isPrimary"))
                     }
-                DeclarationDescriptor.initializer(
+                InitializerDescriptor(
                     comment: "Creates an associated type requirement constrained to be another type.",
                     accessModifier: .public,
                     parameters: ParametersList {
@@ -491,7 +491,7 @@ import SwiftStructureKitTestSupport
                 ]
 
                 for assignedType in supportedAssignedTypes {
-                    DeclarationDescriptor.initializer(accessModifier: .public, parameters: ParametersList {
+                    InitializerDescriptor(accessModifier: .public, parameters: ParametersList {
                         Parameter("name", label: "_", type: .string)
                         Parameter("attributes", type: .generic("Array", arguments: ["AttributeDescriptor"]), defaultValue: .literal(.array([])))
                         Parameter("genericParameters", type: .generic("OrderedSet", arguments: ["GenericParameterDescriptor"]), defaultValue: .literal(.array([])))

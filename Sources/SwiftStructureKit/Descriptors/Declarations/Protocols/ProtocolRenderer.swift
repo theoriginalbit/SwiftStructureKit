@@ -34,7 +34,7 @@ enum ProtocolRenderer {
             descriptor.render(to: &writer)
 
         case let .initializer(descriptor):
-            InitializerRenderer.renderSignature(descriptor, to: &writer)
+            descriptor.render(to: &writer)
 
         case let .subscript(descriptor):
             descriptor.render(to: &writer)
