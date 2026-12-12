@@ -7,36 +7,12 @@ import Testing
 
 @Suite(.tags(.declaration)) struct ClassDeclarationDescriptorTests {
     @Test func `declaration descriptor convenience construction`() throws {
-        let descriptor = DeclarationDescriptor.deinitializer(
+        let descriptor = DeinitializerDescriptor(
             comment: "This is a comment",
-            body: CodeBlockDescriptor {
-                StatementDescriptor.comment("...")
-            }
-        )
-
-        guard case let .deinitializer(descriptor) = descriptor else {
-            Issue.record("Did not built deinitializer \(descriptor)")
-            return
+        ) {
+            StatementDescriptor.comment("...")
         }
-        #expect(descriptor.comment?.value == "This is a comment")
-        #expect(descriptor.body.statements.count == 1)
-        let first = try #require(descriptor.body.statements.first)
-        guard case let .comment(comment) = first else {
-            Issue.record("Invalid statement \(first) in \(descriptor.body.statements)")
-            return
-        }
-        #expect(comment.value == "...")
-    }
 
-    @Test func `declaration descriptor convenience construction with builder`() throws {
-        let descriptor = DeclarationDescriptor.deinitializer(comment: "This is a comment") {
-                StatementDescriptor.comment("...")
-            }
-
-        guard case let .deinitializer(descriptor) = descriptor else {
-            Issue.record("Did not built deinitializer \(descriptor)")
-            return
-        }
         #expect(descriptor.comment?.value == "This is a comment")
         #expect(descriptor.body.statements.count == 1)
         let first = try #require(descriptor.body.statements.first)

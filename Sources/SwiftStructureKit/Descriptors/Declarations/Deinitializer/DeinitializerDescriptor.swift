@@ -17,96 +17,27 @@ public struct DeinitializerDescriptor: Sendable {
     ///   - body: The statements in the deinitializer body.
     public init(
         comment: DocCommentDescriptor? = nil,
-        body: CodeBlockDescriptor = [],
-    ) {
-        self.comment = comment
-        self.body = body
-    }
-
-    /// Creates a deinitializer signature.
-    ///
-    /// - Parameters:
-    ///   - comment: An optional documentation comment for the deinitializer.
-    ///   - body: The statements in the deinitializer body.
-    public init(
-        comment: DocCommentDescriptor? = nil,
         @CodeBlockBuilder body: () -> [StatementDescriptor],
     ) {
-        self.init(comment: comment, body: CodeBlockDescriptor(body))
+        self.comment = comment
+        self.body = CodeBlockDescriptor(body)
     }
 }
 
-public extension DeclarationDescriptor {
-    /// Creates a member descriptor for an initializer.
-    ///
-    /// - Parameters:
-    ///   - comment: An optional documentation comment for the initializer.
-    ///   - body: A ``CodeBlockBuilder`` closure that produces the statements making up the initializer's body.
-    /// - Returns: A ``DeclarationDescriptor/initializer(_:)`` member descriptor configured as an initializer.
-    static func deinitializer(
-        comment: DocCommentDescriptor? = nil,
-        body: CodeBlockDescriptor = [],
-    ) -> Self {
-        Self.deinitializer(DeinitializerDescriptor(
-            comment: comment,
-            body: body,
-        ))
-    }
+extension DeinitializerDescriptor: Renderable {
+    public func render(to writer: inout CodeWriter) {
+        CommentRenderer.render(comment, to: &writer)
 
-    /// Creates a member descriptor for an initializer.
-    ///
-    /// - Parameters:
-    ///   - comment: An optional documentation comment for the initializer.
-    ///   - body: A ``CodeBlockBuilder`` closure that produces the statements making up the initializer's body.
-    /// - Returns: A ``DeclarationDescriptor/initializer(_:)`` member descriptor configured as an initializer.
-    static func deinitializer(
-        comment: DocCommentDescriptor? = nil,
-        @CodeBlockBuilder body: () -> [StatementDescriptor],
-    ) -> Self {
-        Self.deinitializer(DeinitializerDescriptor(
-            comment: comment,
-            body: body,
-        ))
+        writer.writeLine { writer in
+            writer.write("deinit")
+            writer.block(body)
+        }
     }
 }
 
 public extension ArrayBuilder<DeclarationDescriptor> {
     static func buildExpression(_ expression: DeinitializerDescriptor) -> [T] {
         [.deinitializer(expression)]
-    }
-}
-
-public extension ClassDeclarationDescriptor {
-    /// Creates a member descriptor for an initializer.
-    ///
-    /// - Parameters:
-    ///   - comment: An optional documentation comment for the initializer.
-    ///   - body: A ``CodeBlockBuilder`` closure that produces the statements making up the initializer's body.
-    /// - Returns: A ``DeclarationDescriptor/initializer(_:)`` member descriptor configured as an initializer.
-    static func deinitializer(
-        comment: DocCommentDescriptor? = nil,
-        body: CodeBlockDescriptor = [],
-    ) -> Self {
-        Self.deinitializer(DeinitializerDescriptor(
-            comment: comment,
-            body: body,
-        ))
-    }
-
-    /// Creates a member descriptor for an initializer.
-    ///
-    /// - Parameters:
-    ///   - comment: An optional documentation comment for the initializer.
-    ///   - body: A ``CodeBlockBuilder`` closure that produces the statements making up the initializer's body.
-    /// - Returns: A ``DeclarationDescriptor/initializer(_:)`` member descriptor configured as an initializer.
-    static func deinitializer(
-        comment: DocCommentDescriptor? = nil,
-        @CodeBlockBuilder body: () -> [StatementDescriptor],
-    ) -> Self {
-        Self.deinitializer(DeinitializerDescriptor(
-            comment: comment,
-            body: body,
-        ))
     }
 }
 

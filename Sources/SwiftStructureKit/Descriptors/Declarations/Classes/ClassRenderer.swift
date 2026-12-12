@@ -52,7 +52,7 @@ enum ClassRenderer {
             EnumRenderer.render(descriptor, to: &writer)
 
         case let .deinitializer(descriptor):
-            DeinitializerRenderer.render(descriptor, to: &writer)
+            descriptor.render(to: &writer)
 
         case let .function(descriptor):
             descriptor.render(to: &writer)
