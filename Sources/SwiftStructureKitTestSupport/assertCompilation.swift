@@ -8,13 +8,14 @@ import Testing
 public func assertCompilation(
     _ source: URL,
     flags: [String] = [],
-    diagnostics expected: [DiagnosticSpec] = [],
+    diagnostics specs: [DiagnosticSpec] = [],
     sourceLocation: SourceLocation = #_sourceLocation
 ) async {
     do {
         try await AttachmentRecorder.record(source, sourceLocation: sourceLocation)
-        let result = try CompilerTest.compile(CollectionOfOne(source), flags: flags)
-        try CompilerTest.assert(result, diagnostics: expected, sourceLocation: sourceLocation)
+        try CompilerTest.assert(diagnostics: specs, sourceLocation: sourceLocation) {
+            try CompilerTest.compile(CollectionOfOne(source), flags: flags)
+        }
     } catch {
         Issue.record(error, sourceLocation: sourceLocation)
     }
@@ -23,15 +24,16 @@ public func assertCompilation(
 public func assertCompilation(
     _ sources: some Collection<URL>,
     flags: [String] = [],
-    diagnostics expected: [DiagnosticSpec] = [],
+    diagnostics specs: [DiagnosticSpec] = [],
     sourceLocation: SourceLocation = #_sourceLocation
 ) async {
     do {
         for source in sources {
             try await AttachmentRecorder.record(source, sourceLocation: sourceLocation)
         }
-        let result = try CompilerTest.compile(sources, flags: flags)
-        try CompilerTest.assert(result, diagnostics: expected, sourceLocation: sourceLocation)
+        try CompilerTest.assert(diagnostics: specs, sourceLocation: sourceLocation) {
+            try CompilerTest.compile(sources, flags: flags)
+        }
     } catch {
         Issue.record(error, sourceLocation: sourceLocation)
     }
@@ -49,7 +51,7 @@ public func assertCompilation(
 public func assertCompilation(
     _ source: some ConvertibleToString,
     flags: [String] = [],
-    diagnostics expected: [DiagnosticSpec] = [],
+    diagnostics specs: [DiagnosticSpec] = [],
     sourceLocation: SourceLocation = #_sourceLocation
 ) async {
     do {
@@ -61,8 +63,9 @@ public func assertCompilation(
         try data.write(to: outputURL, atomically: true, encoding: .utf8)
         try await AttachmentRecorder.record(outputURL, sourceLocation: sourceLocation)
 
-        let result = try CompilerTest.compile(CollectionOfOne(outputURL), flags: flags)
-        try CompilerTest.assert(result, diagnostics: expected, sourceLocation: sourceLocation)
+        try CompilerTest.assert(diagnostics: specs, sourceLocation: sourceLocation) {
+            try CompilerTest.compile(CollectionOfOne(outputURL), flags: flags)
+        }
     } catch {
         Issue.record(error, sourceLocation: sourceLocation)
     }
@@ -71,7 +74,7 @@ public func assertCompilation(
 public func assertCompilation(
     _ sources: some Collection<some ConvertibleToString>,
     flags: [String] = [],
-    diagnostics expected: [DiagnosticSpec] = [],
+    diagnostics specs: [DiagnosticSpec] = [],
     sourceLocation: SourceLocation = #_sourceLocation
 ) async {
     do {
@@ -87,8 +90,9 @@ public func assertCompilation(
             outputURLs.append(outputURL)
         }
 
-        let result = try CompilerTest.compile(outputURLs, flags: flags)
-        try CompilerTest.assert(result, diagnostics: expected, sourceLocation: sourceLocation)
+        try CompilerTest.assert(diagnostics: specs, sourceLocation: sourceLocation) {
+            try CompilerTest.compile(outputURLs, flags: flags)
+        }
     } catch {
         Issue.record(error, sourceLocation: sourceLocation)
     }

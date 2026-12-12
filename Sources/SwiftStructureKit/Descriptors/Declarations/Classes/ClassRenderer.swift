@@ -11,8 +11,8 @@ enum ClassRenderer {
         AttributeRenderer.render(descriptor.attributes, to: &writer)
 
         writer.writeLine { writer in
-            if let accessModifier = descriptor.accessModifier {
-                writer.write(renderedAccessModifier(accessModifier, isFinal: descriptor.isFinal))
+            if let mutator = _ClassAccessModifierMutator(descriptor.accessModifier, isFinal: descriptor.isFinal) {
+                mutator.write(to: &writer)
             }
             if descriptor.isFinal {
                 writer.write("final")
@@ -33,17 +33,6 @@ enum ClassRenderer {
             writer.block { writer in
                 render(descriptor.members, to: &writer)
             }
-        }
-    }
-
-    static func renderedAccessModifier(_ accessModifier: ClassAccessModifierDescriptor, isFinal: Bool) -> String {
-        switch accessModifier {
-        case .open: if isFinal { "public" } else { "open" }
-        case .public: "public"
-        case .package: "package"
-        case .internal: "internal"
-        case .fileprivate: "fileprivate"
-        case .private: "private"
         }
     }
 

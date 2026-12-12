@@ -217,4 +217,123 @@ import SwiftStructureKitTestSupport
             """))
         await assertCompilation(output)
     }
+
+    @Test(.isolatedSettings) func `function signatures are not stripped of invalid mutators when settings are disabled`() async {
+        SwiftStructureKitSettings.AutoCorrection.autoCorrectForCompilerErrors = false
+
+        let descriptor = ProtocolDescriptor("Renderable") {
+            FunctionDescriptor(
+                accessModifier: .public,
+                isStatic: true,
+                name: "render",
+                returns: .string,
+            ) {}
+        }
+        let output = RenderTest.render { writer in
+            ProtocolRenderer.render(descriptor, to: &writer)
+        }
+        expectRendered(output, equals: RenderedExpectation("""
+            protocol Renderable {
+                public static func render() -> String
+            }
+
+            """))
+        await assertCompilation(output, diagnostics: [
+            DiagnosticSpec(line: 2, column: 5) {
+                DiagnosticMessageSpec(severity: "error", message: "'public' modifier cannot be used in protocols")
+                DiagnosticMessageSpec(severity: "note", message: "protocol requirements implicitly have the same access as the protocol itself")
+            }
+        ])
+    }
+
+    @Test(.isolatedSettings) func `actor function signatures are not stripped of invalid mutators when settings are disabled`() async {
+        SwiftStructureKitSettings.AutoCorrection.autoCorrectForCompilerErrors = false
+
+        let descriptor = ProtocolDescriptor("Renderable") {
+            ActorFunctionDescriptor(
+                accessModifier: .public,
+                isNonisolated: true,
+                isStatic: true,
+                name: "prepare",
+            ) {}
+        }
+        let output = RenderTest.render { writer in
+            ProtocolRenderer.render(descriptor, to: &writer)
+        }
+        expectRendered(output, equals: RenderedExpectation("""
+            protocol Renderable {
+                public nonisolated static func prepare()
+            }
+
+            """))
+        await assertCompilation(output, diagnostics: [
+            DiagnosticSpec(line: 2, column: 5) {
+                DiagnosticMessageSpec(severity: "error", message: "'public' modifier cannot be used in protocols")
+                DiagnosticMessageSpec(severity: "note", message: "protocol requirements implicitly have the same access as the protocol itself")
+            }
+        ])
+    }
+
+    @Test(.isolatedSettings) func `class function signatures are not stripped of invalid mutators when settings are disabled`() async {
+        SwiftStructureKitSettings.AutoCorrection.autoCorrectForCompilerErrors = false
+
+        let descriptor = ProtocolDescriptor("Renderable") {
+            ClassFunctionDescriptor(
+                accessModifier: .open,
+                isFinal: true,
+                isOverride: true,
+                staticModifier: .class,
+                name: "finalise",
+            ) {}
+        }
+        let output = RenderTest.render { writer in
+            ProtocolRenderer.render(descriptor, to: &writer)
+        }
+        expectRendered(output, equals: RenderedExpectation("""
+            protocol Renderable {
+                open final override class func finalise()
+            }
+
+            """))
+        await assertCompilation(output, diagnostics: [
+            DiagnosticSpec(line: 2, column: 5) {
+                DiagnosticMessageSpec(severity: "error", message: "'open' modifier cannot be used in protocols")
+                DiagnosticMessageSpec(severity: "note", message: "protocol requirements implicitly have the same access as the protocol itself")
+            },
+            DiagnosticSpec(line: 2, column: 10, severity: "error", message: "static method cannot be declared both 'final' and 'open'"),
+            DiagnosticSpec(line: 2, column: 31, severity: "error", message: "class methods are only allowed within classes; use 'static' to declare a requirement fulfilled by either a static or class method"),
+            DiagnosticSpec(line: 2, column: 36, severity: "error", message: "method does not override any method from its parent protocol"),
+        ])
+    }
+
+    @Test(.isolatedSettings) func `static class function signatures are not stripped of invalid mutators when settings are disabled`() async {
+        SwiftStructureKitSettings.AutoCorrection.autoCorrectForCompilerErrors = false
+
+        let descriptor = ProtocolDescriptor("Renderable") {
+            ClassFunctionDescriptor(
+                accessModifier: .open,
+                isFinal: true,
+                isOverride: true,
+                staticModifier: .static,
+                name: "finish",
+            ) {}
+        }
+        let output = RenderTest.render { writer in
+            ProtocolRenderer.render(descriptor, to: &writer)
+        }
+        expectRendered(output, equals: RenderedExpectation("""
+            protocol Renderable {
+                open final override static func finish()
+            }
+
+            """))
+        await assertCompilation(output, diagnostics: [
+            DiagnosticSpec(line: 2, column: 5) {
+                DiagnosticMessageSpec(severity: "error", message: "'open' modifier cannot be used in protocols")
+                DiagnosticMessageSpec(severity: "note", message: "protocol requirements implicitly have the same access as the protocol itself")
+            },
+            DiagnosticSpec(line: 2, column: 10, severity: "error", message: "static method cannot be declared both 'final' and 'open'"),
+            DiagnosticSpec(line: 2, column: 37, severity: "error", message: "method does not override any method from its parent protocol"),
+        ])
+    }
 }

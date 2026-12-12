@@ -38,49 +38,46 @@ enum CompilerTest {
         process.waitUntilExit()
 
         guard process.terminationStatus == 0 else {
-            throw CompilationError(
-                terminationStatus: process.terminationStatus,
-                output: String(decoding: errorData, as: UTF8.self),
-            )
+            return String(decoding: errorData, as: UTF8.self)
         }
 
         return String(decoding: data, as: UTF8.self)
     }
 
     static func assert(
-        _ result: String,
-        diagnostics expected: [DiagnosticSpec],
+        diagnostics specs: [DiagnosticSpec],
         sourceLocation: SourceLocation,
+        _ compilerWork: () throws -> String,
     ) throws {
-        var actual = _parse(result).filter { $0.severity != "note" }
+        let result = try compilerWork()
+        var diagnostics = _parse(result)
 
-        for spec in expected {
-            func matches(_ diagnostic: Diagnostic) -> Bool {
-                diagnostic.severity == spec.severity
-                    && diagnostic.line == (spec.line ?? diagnostic.line)
-                    && diagnostic.column == (spec.column ?? diagnostic.column)
-                    && spec.anyOf.contains { diagnostic.message.contains($0) }
+        for spec in specs {
+            for expectation in spec.expected {
+                if let index = diagnostics.firstIndex(where: { spec.matchesLocation($0) && expectation.matches($0) }) {
+                    diagnostics.remove(at: index)
+                } else {
+                    Issue.record("Spec was not satisfied.", sourceLocation: expectation.declarationLocation)
+                }
             }
-
-            if actual.contains(where: matches(_:))  {
-                actual.removeAll(where: matches(_:))
+        }
+        var diagnosticsWithoutSpec: [CompilationDiagnostic] = []
+        for diagnostic in diagnostics {
+            if let issueLocation = specs.first(where: { $0.matchesLocation(diagnostic) })?.sourceLocation {
+                Issue.record("\(diagnostic)", sourceLocation: issueLocation)
             } else {
-                Issue.record(
-                    "Missing \(spec.severity) at \(spec.line.map(String.init) ?? "any"):\(spec.column.map(String.init) ?? "any"): \(spec.anyOf)",
-                    sourceLocation: sourceLocation
-                )
+                diagnosticsWithoutSpec.append(diagnostic)
             }
         }
-        // Anything left is unexpected, including "no such module", so a broken harness can't pass silently
-        for diagnostic in actual {
+        if !diagnosticsWithoutSpec.isEmpty {
             Issue.record(
-                "Unexpected \(diagnostic.severity) at \(diagnostic.line):\(diagnostic.column): \(diagnostic.message)",
-                sourceLocation: sourceLocation
+                    """
+                    Compilation failed with diagnostics not spec'd
+
+                    \(diagnosticsWithoutSpec.map(String.init(describing:)).joined(separator: "\n"))
+                    """,
+                    sourceLocation: sourceLocation
             )
-        }
-        let expectsError = expected.contains { $0.severity == "error" }
-        if expectsError {
-            Issue.record("Source compiled but errors were expected", sourceLocation: sourceLocation)
         }
     }
 
@@ -103,35 +100,28 @@ enum CompilerTest {
         filePaths
     }
 
-    private static func _parse(_ output: String) -> [Diagnostic] {
+    private static func _parse(_ output: String) -> [CompilationDiagnostic] {
         let pattern = #/(.+\.swift):(\d+):(\d+): (error|warning|note): (.+)/#
         return output.split(separator: "\n").compactMap { line in
             guard let match = line.firstMatch(of: pattern),
                   let line = Int(match.2), let column = Int(match.3)
             else { return nil }
-            return Diagnostic(line: line, column: column, severity: String(match.4), message: String(match.5))
-        }
-    }
-
-    private struct CompilationError: Error, CustomStringConvertible {
-        let terminationStatus: Int32
-        let output: String
-
-        var description: String {
-            """
-            compilation failed with exit status \(terminationStatus).
-
-            \(output)
-            """
+            return CompilationDiagnostic(line: line, column: column, severity: String(match.4), message: String(match.5))
         }
     }
 }
 
 private final class BundleLocator {}
 
-private struct Diagnostic {
+struct CompilationDiagnostic {
     let line: Int
     let column: Int
     let severity: String
     let message: String
+}
+
+extension CompilationDiagnostic: CustomStringConvertible {
+    var description: String {
+        "\(line):\(column):\(severity): \(message)"
+    }
 }

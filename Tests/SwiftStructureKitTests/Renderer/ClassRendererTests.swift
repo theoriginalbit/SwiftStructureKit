@@ -275,7 +275,7 @@ import SwiftStructureKitTestSupport
         expectRendered(output, equals: expected)
     }
 
-    @Test func `render final function overrides`() {
+    @Test func `render final function`() {
         let descriptor = ClassDescriptor("User") {
             ClassFunctionDescriptor(
                 comment: "Gets the identifier.",

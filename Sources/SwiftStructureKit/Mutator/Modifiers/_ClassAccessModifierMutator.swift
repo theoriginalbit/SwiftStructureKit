@@ -23,12 +23,29 @@ extension _ClassAccessModifierMutator: _RendererMutator<DeclarationModifierScope
 
     private func rendered() -> String {
         switch accessModifier {
-        case .open: if isFinal { "public" } else { "open" }
-        case .public: "public"
-        case .package: "package"
-        case .internal: "internal"
-        case .fileprivate: "fileprivate"
-        case .private: "private"
+        case .open:
+            if SwiftStructureKitSettings.AutoCorrection.autoCorrectForCompilerErrors {
+                if isFinal {
+                    if SwiftStructureKitSettings.Diagnostics.warnOnAutoCorrection {
+                        logger.warning("Auto-correcting access modifier to `public` for final declaration")
+                    }
+                    return "public"
+                } else {
+                    return "open"
+                }
+            } else {
+                return "open"
+            }
+        case .public:
+            return "public"
+        case .package:
+            return "package"
+        case .internal:
+            return "internal"
+        case .fileprivate:
+            return "fileprivate"
+        case .private:
+            return "private"
         }
     }
 }
