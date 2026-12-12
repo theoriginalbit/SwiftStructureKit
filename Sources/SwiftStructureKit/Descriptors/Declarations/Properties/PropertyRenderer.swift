@@ -44,8 +44,8 @@ enum PropertyRenderer {
     }
 
     private static func renderDeclarationPrefix(_ property: PropertyDescriptor, to writer: inout CodeWriter) {
-        if let accessModifier = property.accessModifier {
-            writer.write(CodeRenderingSupport.renderedAccessModifier(accessModifier))
+        if let mutator = _AccessModifierMutator(property.accessModifier) {
+            mutator.write(to: &writer)
         }
         if property.isStatic {
             writer.write("static")

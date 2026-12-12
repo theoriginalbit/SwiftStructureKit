@@ -89,8 +89,8 @@ enum CodeRenderingSupport {
         AttributeRenderer.render(attributes, to: &writer)
 
         writer.writeLine { writer in
-            if let accessModifier {
-                writer.write(renderedAccessModifier(accessModifier))
+            if let mutator = _AccessModifierMutator(accessModifier) {
+                mutator.write(to: &writer)
             }
 
             writer.write(typeKeyword)
@@ -128,16 +128,6 @@ enum CodeRenderingSupport {
             return "rethrows"
         case let .typed(type):
             return renderedThrowingSpecifier(ThrowingSpecifier.typed(type))
-        }
-    }
-
-    static func renderedAccessModifier(_ accessModifier: AccessModifierDescriptor) -> String {
-        switch accessModifier {
-        case .public: "public"
-        case .package: "package"
-        case .internal: "internal"
-        case .fileprivate: "fileprivate"
-        case .private: "private"
         }
     }
 

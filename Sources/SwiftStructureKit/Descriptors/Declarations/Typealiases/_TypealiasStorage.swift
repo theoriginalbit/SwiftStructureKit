@@ -16,8 +16,8 @@ struct _TypealiasStorage: Sendable {
         AttributeRenderer.render(attributes, to: &writer)
 
         writer.writeLine { writer in
-            if let accessModifier {
-                writer.write(CodeRenderingSupport.renderedAccessModifier(accessModifier))
+            if let mutator = _AccessModifierMutator(accessModifier) {
+                mutator.write(to: &writer)
             }
             writer.write("typealias")
             writer.write(SwiftIdentifier.sanitized(identifier))

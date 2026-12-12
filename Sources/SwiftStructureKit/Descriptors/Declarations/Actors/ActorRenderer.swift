@@ -8,8 +8,8 @@ enum ActorRenderer {
         AttributeRenderer.render(descriptor.attributes, to: &writer)
 
         writer.writeLine { writer in
-            if let accessModifier = descriptor.accessModifier {
-                writer.write(CodeRenderingSupport.renderedAccessModifier(accessModifier))
+            if let mutator = _AccessModifierMutator(descriptor.accessModifier) {
+                mutator.write(to: &writer)
             }
             writer.write("final")
             writer.write("actor")

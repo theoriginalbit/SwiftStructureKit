@@ -16,7 +16,12 @@ import SwiftStructureKitTestSupport
     ] as [(AccessModifierDescriptor, String)]
 
     @Test(arguments: Self.renderAccessModifiersArguments) func `render every access modifier`(modifier: AccessModifierDescriptor, expected: String) {
-        #expect(CodeRenderingSupport.renderedAccessModifier(modifier) == expected)
+        let output = RenderTest.render { writer in
+            if let mutator = _AccessModifierMutator(modifier) {
+                mutator.write(to: &writer)
+            }
+        }
+        #expect(output == expected)
     }
 
     static let renderAttributesArguments = [
