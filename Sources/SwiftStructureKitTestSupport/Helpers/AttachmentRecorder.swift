@@ -6,7 +6,7 @@ import Foundation
 import Testing
 
 public enum AttachmentRecorder {
-    static func record(
+    public static func record(
         _ data: some ConvertibleToString,
         attachmentName: String,
         sourceLocation: SourceLocation,
@@ -21,7 +21,7 @@ public enum AttachmentRecorder {
         )
     }
 
-    static func record(
+    public static func record(
         _ fileURL: URL,
         attachmentName: String? = nil,
         sourceLocation: SourceLocation,

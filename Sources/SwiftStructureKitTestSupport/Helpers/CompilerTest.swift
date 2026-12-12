@@ -6,13 +6,6 @@ import Foundation
 import enum SwiftStructureKit.ArrayBuilder
 import Testing
 
-final class LockedBuffer: @unchecked Sendable {
-    private let lock = NSLock()
-    private var data = Data()
-    func append(_ d: Data) { lock.lock(); data.append(d); lock.unlock() }
-    var string: String { lock.lock(); defer { lock.unlock() }; return String(decoding: data, as: UTF8.self) }
-}
-
 enum CompilerTest {
     static func compile(
         _ sources: some Collection<URL>,
