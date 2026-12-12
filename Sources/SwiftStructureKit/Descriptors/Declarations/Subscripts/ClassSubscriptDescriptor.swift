@@ -38,18 +38,18 @@ public struct ClassSubscriptDescriptor: Sendable {
         storage = _SubscriptStorage(
             comment: comment,
             attributes: attributes,
-            modifiersMutator: _FunctionDescriptorMutatorsList {
+            modifiersMutator: _RendererMutatorList {
                 if let accessModifier {
                     _ClassAccessModifierMutator(accessModifier, isFinal: isFinal)
                 }
                 if isFinal {
-                    _FinalKeywordMutator()
+                    _FinalModifierMutator()
                 }
                 if isOverride {
-                    _OverrideKeywordMutator()
+                    _OverrideModifierMutator()
                 }
                 if let staticModifier {
-                    _ClassStaticModifierKeywordMutator(staticModifier)
+                    _ClassStaticModifierMutator(staticModifier)
                 }
             },
             parameters: parameters,
@@ -93,18 +93,18 @@ public struct ClassSubscriptDescriptor: Sendable {
         storage = _SubscriptStorage(
             comment: comment,
             attributes: attributes,
-            modifiersMutator: _FunctionDescriptorMutatorsList {
+            modifiersMutator: _RendererMutatorList {
                 if let accessModifier {
                     _ClassAccessModifierMutator(accessModifier, isFinal: isFinal)
                 }
                 if isFinal {
-                    _FinalKeywordMutator()
+                    _FinalModifierMutator()
                 }
                 if isOverride {
-                    _OverrideKeywordMutator()
+                    _OverrideModifierMutator()
                 }
                 if let staticModifier {
-                    _ClassStaticModifierKeywordMutator(staticModifier)
+                    _ClassStaticModifierMutator(staticModifier)
                 }
             },
             parameters: parameters,

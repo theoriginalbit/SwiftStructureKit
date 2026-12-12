@@ -36,15 +36,15 @@ public struct ActorSubscriptDescriptor: Sendable {
         storage = _SubscriptStorage(
             comment: comment,
             attributes: attributes,
-            modifiersMutator: _FunctionDescriptorMutatorsList {
+            modifiersMutator: _RendererMutatorList {
                 if let accessModifier {
                     _AccessModifierMutator(accessModifier)
                 }
                 if isNonisolated {
-                    _NonisolatedKeywordMutator()
+                    _NonisolatedModifierMutator()
                 }
                 if isStatic {
-                    _StaticKeywordMutator()
+                    _StaticModifierMutator()
                 }
             },
             parameters: parameters,
@@ -88,15 +88,15 @@ public struct ActorSubscriptDescriptor: Sendable {
         storage = _SubscriptStorage(
             comment: comment,
             attributes: attributes,
-            modifiersMutator: _FunctionDescriptorMutatorsList {
+            modifiersMutator: _RendererMutatorList {
                 if let accessModifier {
                     _AccessModifierMutator(accessModifier)
                 }
                 if isNonisolated {
-                    _NonisolatedKeywordMutator()
+                    _NonisolatedModifierMutator()
                 }
                 if isStatic {
-                    _StaticKeywordMutator()
+                    _StaticModifierMutator()
                 }
             },
             parameters: parameters,

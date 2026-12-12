@@ -2,9 +2,9 @@
 // Copyright © 2026 SwiftStructureKit. All rights reserved.
 //
 
-struct _ConvenienceKeywordMutator {}
+struct _ConvenienceModifierMutator {}
 
-extension _ConvenienceKeywordMutator: _FunctionDescriptorMutator {
+extension _ConvenienceModifierMutator: _RendererMutator<DeclarationModifierScope> {
     func write(to writer: inout CodeWriter) {
         writer.write("convenience")
     }

@@ -16,7 +16,7 @@ struct _ClassAccessModifierMutator {
     }
 }
 
-extension _ClassAccessModifierMutator: _FunctionDescriptorMutator {
+extension _ClassAccessModifierMutator: _RendererMutator<DeclarationModifierScope> {
     func write(to writer: inout CodeWriter) {
         writer.write(rendered())
     }

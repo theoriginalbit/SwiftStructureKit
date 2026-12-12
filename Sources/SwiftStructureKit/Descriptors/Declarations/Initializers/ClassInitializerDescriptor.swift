@@ -52,7 +52,7 @@ public struct ClassInitializerDescriptor: Sendable {
         storage = _InitializerStorage(
             comment: comment,
             attributes: attributes,
-            modifiersMutator: _FunctionDescriptorMutatorsList {
+            modifiersMutator: _RendererMutatorList {
                 if let accessModifier {
                     _ClassAccessModifierMutator(accessModifier, isFinal: false)
                 }
@@ -60,14 +60,14 @@ public struct ClassInitializerDescriptor: Sendable {
                     _ClassInitializerInheritanceMutator(inheritance)
                 }
                 if isConvenience {
-                    _ConvenienceKeywordMutator()
+                    _ConvenienceModifierMutator()
                 }
             },
             failable: failable,
             parameters: parameters,
             genericParameters: genericParameters,
             genericRequirements: genericRequirements,
-            effectsMutator: .mutate(with: effects),
+            effectsMutator: _FunctionEffectsMutator(effects),
             body: CodeBlockDescriptor(body)
         )
     }

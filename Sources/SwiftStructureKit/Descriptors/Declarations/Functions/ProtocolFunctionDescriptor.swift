@@ -58,17 +58,17 @@ public struct ProtocolFunctionDescriptor: Sendable {
         storage = _FunctionStorage(
             comment: comment,
             attributes: attributes,
-            modifiersMutator: _FunctionDescriptorMutatorsList {
+            modifiersMutator: _RendererMutatorList {
                 _AccessModifierMutator(accessModifier)
                 if isStatic {
-                    _StaticKeywordMutator()
+                    _StaticModifierMutator()
                 }
             },
             identifier: name,
             parameters: parameters,
             genericParameters: genericParameters,
             genericRequirements: genericRequirements,
-            effectsMutator: .mutate(with: effects),
+            effectsMutator: _FunctionEffectsMutator(effects),
             returns: returns,
             body: nil
         )

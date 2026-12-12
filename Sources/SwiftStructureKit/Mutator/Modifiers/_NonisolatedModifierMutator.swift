@@ -2,9 +2,9 @@
 // Copyright © 2026 SwiftStructureKit. All rights reserved.
 //
 
-struct _NonisolatedKeywordMutator {}
+struct _NonisolatedModifierMutator {}
 
-extension _NonisolatedKeywordMutator: _FunctionDescriptorMutator {
+extension _NonisolatedModifierMutator: _RendererMutator<DeclarationModifierScope> {
     func write(to writer: inout CodeWriter) {
         writer.write("nonisolated")
     }

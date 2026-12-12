@@ -2,7 +2,7 @@
 // Copyright © 2026 SwiftStructureKit. All rights reserved.
 //
 
-struct _FunctionEffectsMutator: _FunctionDescriptorMutator {
+struct _FunctionEffectsMutator: _RendererMutator<FunctionEffectsScope> {
     let effects: Either<
         EffectSpecifiers<ThrowingSpecifier>,
         EffectSpecifiers<FunctionThrowingSpecifier>,
@@ -36,15 +36,5 @@ struct _FunctionEffectsMutator: _FunctionDescriptorMutator {
                 writer.write(CodeRenderingSupport.renderedEffects(effects))
             }
         }
-    }
-}
-
-extension _FunctionDescriptorMutator where Self == _FunctionEffectsMutator {
-    static func mutate(with effects: EffectSpecifiers<FunctionThrowingSpecifier>) -> Self {
-        Self(effects)
-    }
-
-    static func mutate(with effects: EffectSpecifiers<ThrowingSpecifier>) -> Self {
-        Self(effects)
     }
 }

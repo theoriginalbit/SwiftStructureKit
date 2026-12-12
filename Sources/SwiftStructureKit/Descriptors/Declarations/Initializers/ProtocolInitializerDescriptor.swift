@@ -47,7 +47,7 @@ public struct ProtocolInitializerDescriptor: Sendable {
             parameters: parameters,
             genericParameters: genericParameters,
             genericRequirements: genericRequirements,
-            effectsMutator: .mutate(with: effects),
+            effectsMutator: _FunctionEffectsMutator(effects),
             body: nil
         )
     }

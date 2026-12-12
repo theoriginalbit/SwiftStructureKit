@@ -2,9 +2,9 @@
 // Copyright © 2026 SwiftStructureKit. All rights reserved.
 //
 
-struct _OverrideKeywordMutator {}
+struct _OverrideModifierMutator {}
 
-extension _OverrideKeywordMutator: _FunctionDescriptorMutator {
+extension _OverrideModifierMutator: _RendererMutator<DeclarationModifierScope> {
     func write(to writer: inout CodeWriter) {
         writer.write("override")
     }

@@ -34,12 +34,12 @@ public struct SubscriptDescriptor: Sendable {
         storage = _SubscriptStorage(
             comment: comment,
             attributes: attributes,
-            modifiersMutator: _FunctionDescriptorMutatorsList {
+            modifiersMutator: _RendererMutatorList {
                 if let accessModifier {
                     _AccessModifierMutator(accessModifier)
                 }
                 if isStatic {
-                    _StaticKeywordMutator()
+                    _StaticModifierMutator()
                 }
             },
             parameters: parameters,
@@ -81,12 +81,12 @@ public struct SubscriptDescriptor: Sendable {
         storage = _SubscriptStorage(
             comment: comment,
             attributes: attributes,
-            modifiersMutator: _FunctionDescriptorMutatorsList {
+            modifiersMutator: _RendererMutatorList {
                 if let accessModifier {
                     _AccessModifierMutator(accessModifier)
                 }
                 if isStatic {
-                    _StaticKeywordMutator()
+                    _StaticModifierMutator()
                 }
             },
             parameters: parameters,

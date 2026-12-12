@@ -30,9 +30,9 @@ public struct ProtocolSubscriptDescriptor: Sendable {
         storage = _SubscriptStorage(
             comment: comment,
             attributes: attributes,
-            modifiersMutator: _FunctionDescriptorMutatorsList {
+            modifiersMutator: _RendererMutatorList {
                 if isStatic {
-                    _StaticKeywordMutator()
+                    _StaticModifierMutator()
                 }
             },
             parameters: parameters,
@@ -67,9 +67,9 @@ public struct ProtocolSubscriptDescriptor: Sendable {
         storage = _SubscriptStorage(
             comment: comment,
             attributes: attributes,
-            modifiersMutator: _FunctionDescriptorMutatorsList {
+            modifiersMutator: _RendererMutatorList {
                 if isStatic {
-                    _StaticKeywordMutator()
+                    _StaticModifierMutator()
                 }
             },
             parameters: parameters,

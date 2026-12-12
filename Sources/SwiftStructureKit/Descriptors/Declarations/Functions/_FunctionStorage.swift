@@ -5,12 +5,12 @@
 struct _FunctionStorage: Sendable {
     let comment: DocCommentDescriptor?
     let attributes: [AttributeDescriptor]
-    let modifiersMutator: (any _FunctionDescriptorMutator)?
+    let modifiersMutator: (any _RendererMutator<DeclarationModifierScope>)?
     let identifier: String // TODO: replace with _Identifier
     let parameters: ParametersList
     let genericParameters: [GenericParameterDescriptor]
     let genericRequirements: [TypeConstraintDescriptor]
-    let effectsMutator: any _FunctionDescriptorMutator
+    let effectsMutator: _FunctionEffectsMutator
     let returns: TypeReference?
     let body: CodeBlockDescriptor?
 

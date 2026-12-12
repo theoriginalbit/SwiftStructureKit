@@ -2,9 +2,9 @@
 // Copyright © 2026 SwiftStructureKit. All rights reserved.
 //
 
-struct _FinalKeywordMutator {}
+struct _FinalModifierMutator {}
 
-extension _FinalKeywordMutator: _FunctionDescriptorMutator {
+extension _FinalModifierMutator: _RendererMutator<DeclarationModifierScope> {
     func write(to writer: inout CodeWriter) {
         writer.write("final")
     }

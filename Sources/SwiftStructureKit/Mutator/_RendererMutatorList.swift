@@ -2,14 +2,14 @@
 // Copyright © 2026 SwiftStructureKit. All rights reserved.
 //
 
-struct _FunctionDescriptorMutatorsList: _FunctionDescriptorMutator {
-    let mutators: [any _FunctionDescriptorMutator]
+struct _RendererMutatorList<Scope>: _RendererMutator<Scope> {
+    let mutators: [any _RendererMutator<Scope>]
 
-    init(_ mutators: [any _FunctionDescriptorMutator]) {
+    init(_ mutators: [any _RendererMutator<Scope>]) {
         self.mutators = mutators
     }
 
-    init(@ArrayBuilder<_FunctionDescriptorMutator> _ mutators: () -> [any _FunctionDescriptorMutator]) {
+    init(@ArrayBuilder<any _RendererMutator<Scope>> _ mutators: () -> [any _RendererMutator<Scope>]) {
         self.mutators = mutators()
     }
 

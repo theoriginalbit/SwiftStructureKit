@@ -4,12 +4,12 @@
 
 @testable import SwiftStructureKit
 
-extension _FunctionDescriptorMutator {
-    func extract<T: _FunctionDescriptorMutator>(_ type: T.Type) -> T? {
-        if self is T {
-            return self as? T
+extension _RendererMutator {
+    func extract<Mutator>(_ type: Mutator.Type) -> Mutator? where Mutator: _RendererMutator<Scope> {
+        if self is Mutator {
+            return self as? Mutator
         }
-        if let list = self as? _FunctionDescriptorMutatorsList {
+        if let list = self as? _RendererMutatorList<Scope> {
             for mutator in list.mutators {
                 if let result = mutator.extract(type) {
                     return result

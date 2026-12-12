@@ -2,9 +2,9 @@
 // Copyright © 2026 SwiftStructureKit. All rights reserved.
 //
 
-struct _StaticKeywordMutator {}
+struct _StaticModifierMutator {}
 
-extension _StaticKeywordMutator: _FunctionDescriptorMutator {
+extension _StaticModifierMutator: _RendererMutator<DeclarationModifierScope> {
     func write(to writer: inout CodeWriter) {
         writer.write("static")
     }

@@ -17,7 +17,7 @@ struct _SubscriptStorage: Sendable {
     }
     let comment: DocCommentDescriptor?
     let attributes: [AttributeDescriptor]
-    let modifiersMutator: (any _FunctionDescriptorMutator)?
+    let modifiersMutator: (any _RendererMutator<DeclarationModifierScope>)?
     let parameters: ParametersList
     let genericParameters: [GenericParameterDescriptor]
     let genericRequirements: [TypeConstraintDescriptor]
@@ -109,11 +109,11 @@ extension Either<CodeBlockDescriptor, _FunctionEffectsMutator> {
     }
 
     static func effects(_ effects: EffectSpecifiers<FunctionThrowingSpecifier>) -> Self {
-        .right(.mutate(with: effects))
+        .right(_FunctionEffectsMutator(effects))
     }
 
     static func effects(_ effects: EffectSpecifiers<ThrowingSpecifier>) -> Self {
-        .right(.mutate(with: effects))
+        .right(_FunctionEffectsMutator(effects))
     }
 }
 
@@ -130,10 +130,10 @@ extension Either<Bool, _FunctionEffectsMutator> {
     }
 
     static func effects(_ effects: EffectSpecifiers<FunctionThrowingSpecifier>) -> Self {
-        .right(.mutate(with: effects))
+        .right(_FunctionEffectsMutator(effects))
     }
 
     static func effects(_ effects: EffectSpecifiers<ThrowingSpecifier>) -> Self {
-        .right(.mutate(with: effects))
+        .right(_FunctionEffectsMutator(effects))
     }
 }

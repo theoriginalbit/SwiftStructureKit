@@ -2,7 +2,7 @@
 // Copyright © 2026 SwiftStructureKit. All rights reserved.
 //
 
-struct _ClassStaticModifierKeywordMutator {
+struct _ClassStaticModifierMutator {
     let modifier: ClassStaticModifier
 
     init(_ modifier: ClassStaticModifier) {
@@ -10,7 +10,7 @@ struct _ClassStaticModifierKeywordMutator {
     }
 }
 
-extension _ClassStaticModifierKeywordMutator: _FunctionDescriptorMutator {
+extension _ClassStaticModifierMutator: _RendererMutator<DeclarationModifierScope> {
     func write(to writer: inout CodeWriter) {
         switch modifier {
         case .static: writer.write("static")

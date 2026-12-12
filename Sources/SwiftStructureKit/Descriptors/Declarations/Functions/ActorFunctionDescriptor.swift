@@ -38,22 +38,22 @@ public struct ActorFunctionDescriptor: Sendable {
         storage = _FunctionStorage(
             comment: comment,
             attributes: attributes,
-            modifiersMutator: _FunctionDescriptorMutatorsList {
+            modifiersMutator: _RendererMutatorList {
                 if let accessModifier {
                     _AccessModifierMutator(accessModifier)
                 }
                 if isNonisolated {
-                    _NonisolatedKeywordMutator()
+                    _NonisolatedModifierMutator()
                 }
                 if isStatic {
-                    _StaticKeywordMutator()
+                    _StaticModifierMutator()
                 }
             },
             identifier: name,
             parameters: parameters,
             genericParameters: genericParameters,
             genericRequirements: genericRequirements,
-            effectsMutator: .mutate(with: effects),
+            effectsMutator: _FunctionEffectsMutator(effects),
             returns: returns,
             body: CodeBlockDescriptor(body),
         )

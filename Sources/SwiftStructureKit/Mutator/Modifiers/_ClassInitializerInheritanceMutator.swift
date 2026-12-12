@@ -10,7 +10,7 @@ struct _ClassInitializerInheritanceMutator {
     }
 }
 
-extension _ClassInitializerInheritanceMutator: _FunctionDescriptorMutator {
+extension _ClassInitializerInheritanceMutator: _RendererMutator<DeclarationModifierScope> {
     func write(to writer: inout CodeWriter) {
         switch descriptor {
         case .required:

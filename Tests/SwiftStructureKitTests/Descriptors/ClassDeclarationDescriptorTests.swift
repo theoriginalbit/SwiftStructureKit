@@ -66,7 +66,7 @@ import Testing
         let accessModifierMutator = try #require(classInit.storage.modifiersMutator?.extract(_AccessModifierMutator.self))
         #expect(accessModifierMutator.accessModifier == .private)
         #expect(classInit.storage.modifiersMutator?.extract(_ClassInitializerInheritanceMutator.self) == nil)
-        #expect(classInit.storage.modifiersMutator?.extract(_ConvenienceKeywordMutator.self) == nil)
+        #expect(classInit.storage.modifiersMutator?.extract(_ConvenienceModifierMutator.self) == nil)
         #expect(classInit.storage.failable == .optional)
         #expect(classInit.storage.parameters.count == 1)
     }

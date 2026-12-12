@@ -40,14 +40,14 @@ public struct InitializerDescriptor: Sendable {
         storage = _InitializerStorage(
             comment: comment,
             attributes: attributes,
-            modifiersMutator: _FunctionDescriptorMutatorsList {
+            modifiersMutator: _RendererMutatorList {
                 _AccessModifierMutator(accessModifier)
             },
             failable: failable,
             parameters: parameters,
             genericParameters: genericParameters,
             genericRequirements: genericRequirements,
-            effectsMutator: .mutate(with: effects),
+            effectsMutator: _FunctionEffectsMutator(effects),
             body: CodeBlockDescriptor(body),
         )
     }

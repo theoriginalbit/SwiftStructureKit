@@ -40,25 +40,25 @@ public struct ClassFunctionDescriptor: Sendable {
         storage = _FunctionStorage(
             comment: comment,
             attributes: attributes,
-            modifiersMutator: _FunctionDescriptorMutatorsList {
+            modifiersMutator: _RendererMutatorList {
                 if let accessModifier {
                     _ClassAccessModifierMutator(accessModifier, isFinal: isFinal)
                 }
                 if isFinal {
-                    _FinalKeywordMutator()
+                    _FinalModifierMutator()
                 }
                 if isOverride {
-                    _OverrideKeywordMutator()
+                    _OverrideModifierMutator()
                 }
                 if let staticModifier {
-                    _ClassStaticModifierKeywordMutator(staticModifier)
+                    _ClassStaticModifierMutator(staticModifier)
                 }
             },
             identifier: name,
             parameters: parameters,
             genericParameters: genericParameters,
             genericRequirements: genericRequirements,
-            effectsMutator: .mutate(with: effects),
+            effectsMutator: _FunctionEffectsMutator(effects),
             returns: returns,
             body: CodeBlockDescriptor(body)
         )

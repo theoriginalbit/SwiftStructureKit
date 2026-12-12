@@ -2,22 +2,27 @@
 // Copyright © 2026 SwiftStructureKit. All rights reserved.
 //
 
-protocol _FunctionDescriptorMutator: Sendable {
+enum DeclarationModifierScope {}
+enum FunctionEffectsScope {}
+
+protocol _RendererMutator<Scope>: Sendable {
+    associatedtype Scope: Sendable
+
     func write(to writer: inout CodeWriter)
 }
 
-extension _FunctionDescriptorMutator {
-    func stripProtocolInvalidModifiers() -> (any _FunctionDescriptorMutator)? {
-        Self.stripProtocolInvalidModifiers(self)
+extension _RendererMutator where Scope == DeclarationModifierScope {
+    func stripProtocolInvalidModifiers() -> (any _RendererMutator<DeclarationModifierScope>)? {
+        Self._stripProtocolInvalidModifiers(self)
     }
 
-    static func stripProtocolInvalidModifiers(_ mutator: any _FunctionDescriptorMutator) -> (any _FunctionDescriptorMutator)? {
+    private static func _stripProtocolInvalidModifiers(_ mutator: any _RendererMutator<DeclarationModifierScope>) -> (any _RendererMutator<DeclarationModifierScope>)? {
         switch mutator {
-        case let list as _FunctionDescriptorMutatorsList:
+        case let list as _RendererMutatorList<DeclarationModifierScope>:
             // Recursively sanitise lists
-            return _FunctionDescriptorMutatorsList {
+            return _RendererMutatorList {
                 for mutator in list.mutators {
-                    stripProtocolInvalidModifiers(mutator)
+                    _stripProtocolInvalidModifiers(mutator)
                 }
             }
         case is _AccessModifierMutator:
@@ -26,28 +31,28 @@ extension _FunctionDescriptorMutator {
         case is _ClassAccessModifierMutator:
             // Class access modifiers are not allowed
             return nil
-        case let mutator as _ClassStaticModifierKeywordMutator:
+        case let mutator as _ClassStaticModifierMutator:
             switch mutator.modifier {
             case .class:
                 // The class static modifier is not allowed, but static is so make it static
-                return _StaticKeywordMutator()
+                return _StaticModifierMutator()
             case .static:
                 // The static modifier is allowed
                 return mutator
             }
-        case is _FinalKeywordMutator:
+        case is _FinalModifierMutator:
             // The final keyword is not allowed
             return nil
         case is _FunctionEffectsMutator:
             assertionFailure("Function effects mutator found when processing modifiers mutator")
             return nil
-        case is _NonisolatedKeywordMutator:
+        case is _NonisolatedModifierMutator:
             // The nonisolated keyword is allowed
             return mutator
-        case is _OverrideKeywordMutator:
+        case is _OverrideModifierMutator:
             // The override keyword is not allowed
             return nil
-        case is _StaticKeywordMutator:
+        case is _StaticModifierMutator:
             // The static modifier is allowed
             return mutator
         default:
