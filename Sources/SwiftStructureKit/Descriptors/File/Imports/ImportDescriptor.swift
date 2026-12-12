@@ -69,6 +69,52 @@ public struct ImportDescriptor: Sendable {
     }
 }
 
+extension ImportDescriptor: Renderable {
+    public func render(to writer: inout CodeWriter) {
+        writer.writeLine { writer in
+            var seenAttributes: Set<AttributeDescriptor> = []
+            for attribute in attributes {
+                if seenAttributes.contains(attribute) { continue }
+                seenAttributes.insert(attribute)
+                AttributeRenderer.render(attribute, to: &writer)
+            }
+
+            if let mutator = _AccessModifierMutator(accessModifier) {
+                mutator.write(to: &writer)
+            }
+
+            writer.write("import")
+
+            switch kind {
+            case .none:
+                break
+            case .class:
+                writer.write("class")
+            case .enum:
+                writer.write("enum")
+            case .function:
+                writer.write("func")
+            case .protocol:
+                writer.write("protocol")
+            case .struct:
+                writer.write("struct")
+            case .typealias:
+                writer.write("typealias")
+            case .var:
+                writer.write("var")
+            case .let:
+                writer.write("let")
+            }
+
+            writer.write(moduleName)
+            if let submodule {
+                writer.write(.period)
+                writer.write(submodule)
+            }
+        }
+    }
+}
+
 public extension ImportDescriptor {
     static var foundation: Self { Self("Foundation") }
 

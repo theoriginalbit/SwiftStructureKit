@@ -26,7 +26,7 @@ enum SwiftFileRenderer {
         if !descriptor.imports.isEmpty {
             beginSection()
             for importDescriptor in descriptor.imports {
-                ImportRenderer.render(importDescriptor, to: &writer)
+                importDescriptor.render(to: &writer)
             }
         }
 
@@ -66,7 +66,7 @@ enum SwiftFileRenderer {
             descriptor.render(to: &writer)
 
         case let .import(descriptor):
-            ImportRenderer.render(descriptor, to: &writer)
+            descriptor.render(to: &writer)
 
         case let .mark(descriptor):
             CommentRenderer.render(descriptor, to: &writer)

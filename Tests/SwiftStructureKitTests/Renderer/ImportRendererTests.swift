@@ -9,10 +9,9 @@ import SwiftStructureKitTestSupport
 @Suite(.tags(.renderer)) struct ImportRendererTests {
     @Test func `render simple import`() {
         let descriptor = ImportDescriptor("Foundation")
-        let output = RenderTest.render { writer in
-            ImportRenderer.render(descriptor, to: &writer)
+        let output = RenderTest.render {
+            descriptor
         }
-
         expectRendered(output, equals: """
             import Foundation
 
@@ -21,10 +20,9 @@ import SwiftStructureKitTestSupport
 
     @Test func `render submodule import`() {
         let descriptor = ImportDescriptor("Darwin", submodule: "C")
-        let output = RenderTest.render { writer in
-            ImportRenderer.render(descriptor, to: &writer)
+        let output = RenderTest.render {
+            descriptor
         }
-
         expectRendered(output, equals: """
             import Darwin.C
 
@@ -33,10 +31,9 @@ import SwiftStructureKitTestSupport
 
     @Test(arguments: zip(AccessModifierDescriptor.allCases, ["public", "package", "internal", "fileprivate", "private"])) func `render import with access modifier`(accessModifier: AccessModifierDescriptor, rendered: String) {
         let descriptor = ImportDescriptor("Foundation", accessModifier: accessModifier)
-        let output = RenderTest.render { writer in
-            ImportRenderer.render(descriptor, to: &writer)
+        let output = RenderTest.render {
+            descriptor
         }
-
         expectRendered(output, equals: """
             \(rendered) import Foundation
 
@@ -54,10 +51,9 @@ import SwiftStructureKitTestSupport
             attributes: [.testable, .testable, .exported],
             kind: kind
         )
-        let output = RenderTest.render { writer in
-            ImportRenderer.render(descriptor, to: &writer)
+        let output = RenderTest.render {
+            descriptor
         }
-
         expectRendered(output, equals: """
             @testable @_exported import \(renderedKind) Foundation.Date
 
