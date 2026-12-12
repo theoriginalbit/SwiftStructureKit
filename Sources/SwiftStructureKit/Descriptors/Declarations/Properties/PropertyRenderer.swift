@@ -4,7 +4,7 @@
 
 enum PropertyRenderer {
     static func render(_ property: PropertyDescriptor, to writer: inout CodeWriter) {
-        CommentRenderer.render(property.comment, to: &writer)
+        property.comment?.render(to: &writer)
         AttributeRenderer.render(property.attributes, to: &writer)
 
         switch property.kind {

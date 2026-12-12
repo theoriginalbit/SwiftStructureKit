@@ -61,7 +61,7 @@ enum ProtocolRenderer {
     }
 
     private static func render(_ property: ProtocolPropertyDescriptor, to writer: inout CodeWriter) {
-        CommentRenderer.render(property.comment, to: &writer)
+        property.comment?.render(to: &writer)
         AttributeRenderer.render(property.attributes, to: &writer)
 
         writer.writeLine { writer in

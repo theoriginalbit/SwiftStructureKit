@@ -9,8 +9,8 @@ import SwiftStructureKitTestSupport
 @Suite(.tags(.renderer)) struct CommentRendererTests {
     @Test func `render inline comment`() {
         let descriptor = InlineCommentDescriptor("You were the Chosen One!\nIt was said that you would destroy the Sith, not join them!\nBring balance to the Force, not leave it in darkness!")
-        let output = RenderTest.render { writer in
-            CommentRenderer.render(descriptor, to: &writer)
+        let output = RenderTest.render {
+            descriptor
         }
         let expected = """
             // You were the Chosen One!
@@ -27,8 +27,8 @@ import SwiftStructureKitTestSupport
             I do not fear the Dark Side as you do!
             I have brought peace, freedom, justice and security to my new empire!
             """)
-        let output = RenderTest.render { writer in
-            CommentRenderer.render(descriptor, to: &writer)
+        let output = RenderTest.render {
+            descriptor
         }
         let expected = """
             // I see through the lies of the Jedi.
@@ -41,16 +41,16 @@ import SwiftStructureKitTestSupport
 
     @Test func `render mark comment`() {
         let descriptor = XcodeAnnotationCommentDescriptor(.mark, "It's over Anakin, \nI have the high ground")
-        let output = RenderTest.render { writer in
-            CommentRenderer.render(descriptor, to: &writer)
+        let output = RenderTest.render {
+            descriptor
         }
         expectRendered(output, equals: "// MARK: It's over Anakin, \\nI have the high ground\n")
     }
 
     @Test func `render mark comment with section break`() {
         let descriptor = XcodeAnnotationCommentDescriptor(.mark, "You were my brother, Anakin. \nI loved you!", separator: .above)
-        let output = RenderTest.render { writer in
-            CommentRenderer.render(descriptor, to: &writer)
+        let output = RenderTest.render {
+            descriptor
         }
         expectRendered(output, equals: "// MARK: - You were my brother, Anakin. \\nI loved you!\n")
     }

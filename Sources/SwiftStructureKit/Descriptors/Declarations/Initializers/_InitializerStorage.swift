@@ -14,7 +14,7 @@ struct _InitializerStorage: Sendable {
     let body: CodeBlockDescriptor?
 
     func render(to writer: inout CodeWriter) {
-        CommentRenderer.renderDocComment(comment, with: parameters, to: &writer)
+        comment?.render(with: parameters, to: &writer)
 
         writer.writeLine { writer in
             for attribute in attributes {

@@ -85,7 +85,7 @@ enum CodeRenderingSupport {
         to writer: inout CodeWriter,
         body: (inout CodeWriter) -> Void,
     ) {
-        CommentRenderer.render(comment, to: &writer)
+        comment?.render(to: &writer)
         AttributeRenderer.render(attributes, to: &writer)
 
         writer.writeLine { writer in

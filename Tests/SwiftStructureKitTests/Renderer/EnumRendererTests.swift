@@ -241,7 +241,7 @@ import SwiftStructureKitTestSupport
 
     @Test func `render namespace enum`() throws {
         let enumDescriptor = PlainEnumDescriptor("L10n") {} members: {
-            DeclarationDescriptor.mark("Screen-based localization")
+            XcodeAnnotationCommentDescriptor.mark("Screen-based localization")
 
             DeclarationDescriptor.enum("Screen") {} members: {
                 FunctionDescriptor(
@@ -253,10 +253,10 @@ import SwiftStructureKitTestSupport
                 }
             }
 
-            DeclarationDescriptor.mark("Ran out of ideas", separator: .above)
+            XcodeAnnotationCommentDescriptor.mark("Ran out of ideas", separator: .above)
 
             DeclarationDescriptor.struct("Foo") {
-                DeclarationDescriptor.todo("Add fizz buzz", separator: .aboveAndBelow)
+                XcodeAnnotationCommentDescriptor.todo("Add fizz buzz", separator: .aboveAndBelow)
                 FunctionDescriptor(
                     name: "bar",
                     returns: .string,

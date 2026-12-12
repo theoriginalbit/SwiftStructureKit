@@ -51,7 +51,7 @@ enum SwiftFileRenderer {
             ClassRenderer.render(descriptor, to: &writer)
 
         case let .comment(descriptor):
-            CommentRenderer.render(descriptor, to: &writer)
+            descriptor.render(to: &writer)
 
         case let .compilerControl(descriptor):
             TopLevelCompilerControlRenderer.render(descriptor, to: &writer)
@@ -68,8 +68,8 @@ enum SwiftFileRenderer {
         case let .import(descriptor):
             descriptor.render(to: &writer)
 
-        case let .mark(descriptor):
-            CommentRenderer.render(descriptor, to: &writer)
+        case let .xcodeAnnotation(descriptor):
+            descriptor.render(to: &writer)
 
         case let .property(descriptor):
             PropertyRenderer.render(descriptor, to: &writer)

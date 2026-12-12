@@ -26,7 +26,7 @@ public struct DeinitializerDescriptor: Sendable {
 
 extension DeinitializerDescriptor: Renderable {
     public func render(to writer: inout CodeWriter) {
-        CommentRenderer.render(comment, to: &writer)
+        comment?.render(to: &writer)
 
         writer.writeLine { writer in
             writer.write("deinit")

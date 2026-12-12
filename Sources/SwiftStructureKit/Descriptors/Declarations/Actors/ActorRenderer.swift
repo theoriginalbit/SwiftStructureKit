@@ -4,7 +4,7 @@
 
 enum ActorRenderer {
     static func render(_ descriptor: ActorDescriptor, to writer: inout CodeWriter) {
-        CommentRenderer.render(descriptor.comment, to: &writer)
+        descriptor.comment?.render(to: &writer)
         AttributeRenderer.render(descriptor.attributes, to: &writer)
 
         writer.writeLine { writer in
@@ -55,8 +55,8 @@ enum ActorRenderer {
         case let .initializer(descriptor):
             descriptor.render(to: &writer)
 
-        case let .mark(descriptor):
-            CommentRenderer.render(descriptor, to: &writer)
+        case let .xcodeAnnotation(descriptor):
+            descriptor.render(to: &writer)
 
         case let .property(descriptor):
             PropertyRenderer.render(descriptor, to: &writer)

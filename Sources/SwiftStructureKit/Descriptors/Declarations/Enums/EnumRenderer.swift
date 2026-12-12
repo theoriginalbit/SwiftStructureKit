@@ -38,7 +38,7 @@ enum EnumRenderer {
     }
 
     private static func render(_ descriptor: AnyEnumCaseDescriptor, to writer: inout CodeWriter) {
-        CommentRenderer.render(descriptor.comment, to: &writer)
+        descriptor.comment?.render(to: &writer)
 
         writer.writeLine { writer in
             writer.write("case")

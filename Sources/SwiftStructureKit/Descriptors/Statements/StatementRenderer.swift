@@ -26,7 +26,7 @@ enum StatementRenderer {
             PropertyRenderer.render(descriptor, to: &writer)
 
         case let .comment(descriptor):
-            CommentRenderer.render(descriptor, to: &writer)
+            descriptor.render(to: &writer)
 
         case let .compilerControl(descriptor):
             CompilerControlRenderer.render(descriptor, to: &writer)

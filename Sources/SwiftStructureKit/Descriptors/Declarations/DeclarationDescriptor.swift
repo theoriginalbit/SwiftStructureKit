@@ -36,8 +36,8 @@ public enum BaseDeclarationDescriptor<
     /// A member that is an initializer, represented by its ``InitializerDescriptor``.
     case initializer(Init)
 
-    /// A member that is a mark comment, represented by its ``MarkCommentDescriptor``
-    case mark(XcodeAnnotationCommentDescriptor)
+    /// A member that is an Xcode annotation, represented by its ``XcodeAnnotationCommentDescriptor``
+    case xcodeAnnotation(XcodeAnnotationCommentDescriptor)
 
     /// A member that is a property, represented by its ``PropertyDescriptor``.
     case property(PropertyDescriptor)

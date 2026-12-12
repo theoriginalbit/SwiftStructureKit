@@ -11,7 +11,7 @@ struct _TypealiasStorage: Sendable {
     let assignedType: TypeComposition
 
     func render(to writer: inout CodeWriter) {
-        CommentRenderer.render(comment, to: &writer)
+        comment?.render(to: &writer)
 
         AttributeRenderer.render(attributes, to: &writer)
 

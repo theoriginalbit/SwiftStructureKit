@@ -7,7 +7,7 @@ enum ClassRenderer {
         // The grammar of classes is different from other types, it would
         // make no sense to modify renderTypeDeclaration for classes. Nearly
         // duplicate implementation makes most sense.
-        CommentRenderer.render(descriptor.comment, to: &writer)
+        descriptor.comment?.render(to: &writer)
         AttributeRenderer.render(descriptor.attributes, to: &writer)
 
         writer.writeLine { writer in
@@ -60,8 +60,8 @@ enum ClassRenderer {
         case let .initializer(descriptor):
             descriptor.render(to: &writer)
 
-        case let .mark(descriptor):
-            CommentRenderer.render(descriptor, to: &writer)
+        case let .xcodeAnnotation(descriptor):
+            descriptor.render(to: &writer)
 
         case let .property(descriptor):
             PropertyRenderer.render(descriptor, to: &writer)

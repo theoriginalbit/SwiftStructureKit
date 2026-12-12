@@ -27,8 +27,8 @@ enum DeclarationDescriptorRenderer {
         case let .initializer(descriptor):
             descriptor.render(to: &writer)
 
-        case let .mark(descriptor):
-            CommentRenderer.render(descriptor, to: &writer)
+        case let .xcodeAnnotation(descriptor):
+            descriptor.render(to: &writer)
 
         case let .property(descriptor):
             PropertyRenderer.render(descriptor, to: &writer)
